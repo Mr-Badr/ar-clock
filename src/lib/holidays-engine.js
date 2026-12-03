@@ -10,7 +10,6 @@
  */
 
 import { HIJRI_MONTHS_AR as BASE_MONTHS } from '@/lib/hijri-utils';
-import { getCachedEventMeta } from '@/lib/event-cache';
 import { buildTemplateContext, resolveTemplate } from '@/lib/template-resolver';
 import { getCountryByCode } from '@/lib/events/country-dictionary';
 import { normalizeIslamicRichContentYears } from '@/lib/islamic-year-format';
@@ -75,15 +74,14 @@ export function replaceYears(str, gregorianYear, hijriYear) {
  * Call this at annotation time with the resolved target date.
  * Returns: { seoTitle, description, keywords, year, hijriYear }
  *
- * This function now uses caching to prevent duplicate processing.
+ * Resolve directly instead of retaining results in a process-wide Map.
  */
 export function resolveEventMeta(ev, targetDate, overrideHijriYear = null) {
-  return getCachedEventMeta(ev, targetDate, overrideHijriYear);
+  return _resolveEventMetaInternal(ev, targetDate, overrideHijriYear);
 }
 
 /**
  * Internal function that performs the actual meta resolution.
- * This is called by the cache when needed.
  */
 export function _resolveEventMetaInternal(ev, targetDate, overrideHijriYear = null) {
   const gr = getEventYear(targetDate);
