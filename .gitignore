@@ -56,3 +56,9 @@ AGENTS.md
 
 # Local SEO/API credentials
 .secrets/
+
+# Local folders - never push
+/.claude/
+/reports/
+/docs/
+/tests/
