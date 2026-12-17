@@ -146,7 +146,8 @@ export async function generateMetadata({
   const islamicEvents = getIslamicEventsForHijriDate(hYear, hMonth, hDay);
   const firstEvent = islamicEvents[0];
 
-  const title = `${hijriLabel} — ${dayName} | ${gregorian.formatted.ar}`;
+  // Answer-first, in the searcher's words: "1 رجب 1448 يوافق كم ميلادي".
+  const title = `${hDay} ${monthAr} ${hYear} هـ يوافق ${dayName} ${gregorian.formatted.ar}م`;
   const description = firstEvent
     ? `${hijriLabel} يوافق ${gregorian.formatted.ar}م — ${firstEvent.nameAr}. مع مقارنة طرق الحساب والتقويم الشهري.`
     : `${hijriLabel} يوافق ${gregorian.formatted.ar}م (أم القرى). يوم ${dayName}. مع مقارنة الطرق الثلاث والتقويم الهجري للشهر.`;

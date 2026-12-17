@@ -160,7 +160,7 @@
       }
     ],
     "seoMeta": {
-      "titleTag": "متى عيد الأضحى {{year}} - {{hijriYear}} هـ؟ | الموعد والأضحية",
+      "titleTag": "متى عيد الأضحى {{year}} - {{hijriYear}} هـ؟ {{formattedDate}} | يوم عرفة والأضحية",
       "metaDescription": "عيد الأضحى {{year}} - {{hijriYear}} هـ: {{formattedDate}}. عداد دقيق + الفرق مع يوم عرفة ووقت الأضحية وإجازات الدول العربية.",
       "h1": "عيد الأضحى {{year}} - {{hijriYear}} هـ | الموعد والأضحية",
       "canonicalPath": "/holidays/eid-al-adha",

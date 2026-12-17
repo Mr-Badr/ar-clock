@@ -82,7 +82,8 @@ export async function generateMetadata({
   const islamicEvents = getIslamicEventsForHijriDate(hijri.year, hijri.month, hijri.day);
   const firstEvent = islamicEvents[0];
 
-  const title = `${gregorianLabel} — ${dayName} | ${hijri.formatted.ar}`;
+  // Answer-first: "12 أكتوبر 2026 بالهجري".
+  const title = `${gregorianLabel} بالهجري: ${dayName} ${hijri.formatted.ar}`;
   const description = firstEvent
     ? `${gregorianLabel} يوافق ${hijri.formatted.ar} — ${firstEvent.nameAr}. مقارنة طرق الحساب الثلاث والتقويم الشهري.`
     : `${gregorianLabel} يوافق ${hijri.formatted.ar} (أم القرى). الطريقة المدنية قد تختلف يوماً. مع يوم الأسبوع والتقويم الشهري.`;

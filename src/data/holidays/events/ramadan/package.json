@@ -168,9 +168,9 @@
       }
     ],
     "seoMeta": {
-      "titleTag": "كم باقي على رمضان {{year}} - {{hijriYear}} هـ؟ | العد التنازلي",
-      "metaDescription": "رمضان {{year}} - {{hijriYear}} هـ: {{formattedDate}}. عداد مباشر + سبب اختلاف بداية الشهر بين الدول وإجازات شهر رمضان.",
-      "h1": "كم باقي على رمضان {{year}} - {{hijriYear}} هـ؟ | العد التنازلي",
+      "titleTag": "كم باقي على رمضان {{year}} - {{hijriYear}} هـ؟ يبدأ {{formattedDate}}",
+      "metaDescription": "متى رمضان {{year}} - {{hijriYear}} هـ؟ أول أيامه متوقع {{formattedDate}} بتقويم أم القرى. عداد تنازلي بالأيام والساعات وموعد رمضان في كل دولة.",
+      "h1": "كم باقي على رمضان {{year}} - {{hijriYear}} هـ؟",
       "canonicalPath": "/holidays/ramadan",
       "ogTitle": "كم باقي على رمضان {{year}} - {{hijriYear}} هـ؟ | العد التنازلي",
       "ogDescription": "رمضان {{year}} - {{hijriYear}} هـ: {{formattedDate}} — عداد مباشر وبداية الشهر.",

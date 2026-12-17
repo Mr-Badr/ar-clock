@@ -424,9 +424,9 @@
         }
       ],
       "seoMeta": {
-        "titleTag": "كم باقي على رمضان {{year}} - {{hijriYear}} هـ؟ | العد التنازلي",
-        "metaDescription": "رمضان {{year}} - {{hijriYear}} هـ: {{formattedDate}}. عداد مباشر + سبب اختلاف بداية الشهر بين الدول وإجازات شهر رمضان.",
-        "h1": "كم باقي على رمضان {{year}} - {{hijriYear}} هـ؟ | العد التنازلي",
+        "titleTag": "كم باقي على رمضان {{year}} - {{hijriYear}} هـ؟ يبدأ {{formattedDate}}",
+        "metaDescription": "متى رمضان {{year}} - {{hijriYear}} هـ؟ أول أيامه متوقع {{formattedDate}} بتقويم أم القرى. عداد تنازلي بالأيام والساعات وموعد رمضان في كل دولة.",
+        "h1": "كم باقي على رمضان {{year}} - {{hijriYear}} هـ؟",
         "canonicalPath": "/holidays/ramadan",
         "ogTitle": "كم باقي على رمضان {{year}} - {{hijriYear}} هـ؟ | العد التنازلي",
         "ogDescription": "رمضان {{year}} - {{hijriYear}} هـ: {{formattedDate}} — عداد مباشر وبداية الشهر.",
@@ -3908,7 +3908,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "eid-al-fitr": {
@@ -4331,9 +4331,9 @@
         }
       ],
       "seoMeta": {
-        "titleTag": "متى عيد الفطر {{year}} - {{hijriYear}} هـ؟ | الموعد والعد التنازلي",
+        "titleTag": "عيد الفطر {{year}} - {{hijriYear}} هـ: {{formattedDate}} وكم باقي عليه",
         "metaDescription": "متى عيد الفطر {{year}} - {{hijriYear}} هـ؟ متوقع {{formattedDate}}، وقد يختلف يوماً حسب الهلال في بلدك. مع العداد وصلاة العيد وزكاة الفطر والإجازة.",
-        "h1": "كم باقي على عيد الفطر {{year}} - {{hijriYear}} هـ؟ | العد التنازلي",
+        "h1": "كم باقي على عيد الفطر {{year}} - {{hijriYear}} هـ؟",
         "canonicalPath": "/holidays/eid-al-fitr",
         "ogTitle": "متى عيد الفطر {{year}} - {{hijriYear}} هـ؟ | الموعد والعد التنازلي وزكاة الفطر",
         "ogDescription": "عيد الفطر {{year}} - {{hijriYear}} هـ: {{formattedDate}} — زكاة الفطر وإجازات الدول.",
@@ -7762,7 +7762,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "eid-al-adha": {
@@ -8182,7 +8182,7 @@
         }
       ],
       "seoMeta": {
-        "titleTag": "متى عيد الأضحى {{year}} - {{hijriYear}} هـ؟ | الموعد والأضحية",
+        "titleTag": "متى عيد الأضحى {{year}} - {{hijriYear}} هـ؟ {{formattedDate}} | يوم عرفة والأضحية",
         "metaDescription": "عيد الأضحى {{year}} - {{hijriYear}} هـ: {{formattedDate}}. عداد دقيق + الفرق مع يوم عرفة ووقت الأضحية وإجازات الدول العربية.",
         "h1": "عيد الأضحى {{year}} - {{hijriYear}} هـ | الموعد والأضحية",
         "canonicalPath": "/holidays/eid-al-adha",
@@ -11605,7 +11605,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "day-of-arafa": {
@@ -15312,7 +15312,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "hajj-season": {
@@ -19126,7 +19126,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "islamic-new-year": {
@@ -22815,7 +22815,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "ashura": {
@@ -26528,7 +26528,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "laylat-al-qadr": {
@@ -30185,7 +30185,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "social-security-saudi": {
@@ -30529,7 +30529,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "isra-miraj": {
@@ -34211,7 +34211,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "oman-accession-day": {
@@ -34593,7 +34593,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "first-dhul-hijjah": {
@@ -38280,7 +38280,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "bac-results-tunisia": {
@@ -38615,7 +38615,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "winter-season": {
@@ -39007,7 +39007,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "spring-season": {
@@ -39369,7 +39369,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "spring-vacation": {
@@ -39738,7 +39738,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "summer-season": {
@@ -40100,7 +40100,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "summer-vacation": {
@@ -40476,7 +40476,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "back-to-school": {
@@ -40873,7 +40873,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "saudi-national-day": {
@@ -41281,7 +41281,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "saudi-founding-day": {
@@ -41695,7 +41695,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "school-start-saudi": {
@@ -42042,7 +42042,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "salary-day-saudi": {
@@ -42441,7 +42441,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "citizen-account-saudi": {
@@ -42855,7 +42855,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "sinai-liberation-day-egypt": {
@@ -43231,7 +43231,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "thanaweya-results": {
@@ -43626,7 +43626,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "hafez-saudi": {
@@ -44016,7 +44016,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "thanaweya-exams": {
@@ -44405,7 +44405,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "housing-support-saudi": {
@@ -44850,7 +44850,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "school-start-egypt": {
@@ -45192,7 +45192,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "salary-day-egypt": {
@@ -45554,7 +45554,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "bac-exams-algeria": {
@@ -45957,7 +45957,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "autumn-season": {
@@ -46360,7 +46360,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "school-start-algeria": {
@@ -46735,7 +46735,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "sham-nessim": {
@@ -47065,7 +47065,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "revolution-day-algeria": {
@@ -47429,7 +47429,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "school-start-morocco": {
@@ -47761,7 +47761,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "throne-day-morocco": {
@@ -48171,7 +48171,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-morocco": {
@@ -48542,7 +48542,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-algeria": {
@@ -48916,7 +48916,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "uae-national-day": {
@@ -49319,7 +49319,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "school-start-uae": {
@@ -49651,7 +49651,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "school-start-tunisia": {
@@ -49983,7 +49983,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-tunisia": {
@@ -50354,7 +50354,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "kuwait-national-day": {
@@ -50746,7 +50746,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "school-start-kuwait": {
@@ -51103,7 +51103,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "qatar-national-day": {
@@ -51469,7 +51469,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "school-start-qatar": {
@@ -51801,7 +51801,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "valentines-day": {
@@ -55475,7 +55475,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "labor-day": {
@@ -55848,7 +55848,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "sand-payment-saudi": {
@@ -56280,7 +56280,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "takaful-karama-egypt": {
@@ -56745,7 +56745,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "world-health-day": {
@@ -60406,7 +60406,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "earth-day": {
@@ -64047,7 +64047,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "world-diabetes-day": {
@@ -67755,7 +67755,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "international-womens-day": {
@@ -71500,7 +71500,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "world-teachers-day": {
@@ -75171,7 +75171,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "arabic-language-day": {
@@ -78813,7 +78813,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "saudi-flag-day": {
@@ -79198,7 +79198,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "jordan-independence-day": {
@@ -79575,7 +79575,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "bahrain-national-day": {
@@ -79946,7 +79946,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "liberation-day-kuwait": {
@@ -80289,7 +80289,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "oman-national-day": {
@@ -80652,7 +80652,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "martyrs-day-uae": {
@@ -80989,7 +80989,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "revolution-day-egypt": {
@@ -81357,7 +81357,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "armed-forces-day-egypt": {
@@ -81744,7 +81744,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "green-march-morocco": {
@@ -82110,7 +82110,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "thanksgiving-usa": {
@@ -82479,7 +82479,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "black-friday-usa": {
@@ -82855,7 +82855,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "cyber-monday-usa": {
@@ -83226,7 +83226,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "mawlid": {
@@ -86953,7 +86953,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "halloween-usa": {
@@ -87324,7 +87324,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "mothers-day": {
@@ -87642,7 +87642,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "christmas-usa": {
@@ -88018,7 +88018,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "national-exams-morocco": {
@@ -88366,7 +88366,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "new-year": {
@@ -88697,7 +88697,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "new-years-eve-new-york": {
@@ -89020,7 +89020,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "nisf-shaban": {
@@ -92671,7 +92671,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "pension-day-egypt": {
@@ -93006,7 +93006,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "pension-day-saudi": {
@@ -93349,7 +93349,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "world-childrens-day": {
@@ -97047,7 +97047,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "international-day-of-education": {
@@ -100745,7 +100745,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "world-mental-health-day": {
@@ -104443,7 +104443,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "world-environment-day": {
@@ -108140,7 +108140,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-manifesto-day-morocco": {
@@ -108516,7 +108516,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "amazigh-new-year-algeria": {
@@ -108906,7 +108906,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "amazigh-new-year-morocco": {
@@ -109293,7 +109293,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "january-25-egypt": {
@@ -109669,7 +109669,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "sudan-independence-day": {
@@ -109987,7 +109987,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "mauritania-independence-day": {
@@ -110306,7 +110306,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "christmas-sudan": {
@@ -110594,7 +110594,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "coptic-christmas-sudan": {
@@ -110882,7 +110882,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "national-day-switzerland": {
@@ -111182,7 +111182,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "national-day-austria": {
@@ -111481,7 +111481,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-finland": {
@@ -111781,7 +111781,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "constitution-day-denmark": {
@@ -112081,7 +112081,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "st-patricks-day-ireland": {
@@ -112381,7 +112381,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-brazil": {
@@ -112682,7 +112682,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-argentina": {
@@ -112983,7 +112983,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-chile": {
@@ -113284,7 +113284,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-georgia": {
@@ -113572,7 +113572,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-azerbaijan": {
@@ -113860,7 +113860,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-malaysia": {
@@ -114161,7 +114161,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-bosnia": {
@@ -114448,7 +114448,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "tiradentes-day-brazil": {
@@ -114723,7 +114723,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "republic-day-brazil": {
@@ -114998,7 +114998,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "black-consciousness-day-brazil": {
@@ -115273,7 +115273,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "may-revolution-day-argentina": {
@@ -115548,7 +115548,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "flag-day-argentina": {
@@ -115823,7 +115823,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "navy-day-chile": {
@@ -116098,7 +116098,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "army-day-chile": {
@@ -116373,7 +116373,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "st-georges-day-georgia": {
@@ -116648,7 +116648,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "national-unity-day-georgia": {
@@ -116923,7 +116923,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "republic-day-azerbaijan": {
@@ -117198,7 +117198,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "martyrs-day-azerbaijan": {
@@ -117473,7 +117473,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "malaysia-day": {
@@ -117748,7 +117748,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "federal-territory-day-malaysia": {
@@ -118023,7 +118023,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "statehood-day-bosnia": {
@@ -118298,7 +118298,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "nakba-day-palestine": {
@@ -118572,7 +118572,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "constitution-day-norway": {
@@ -118847,7 +118847,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "vappu-finland": {
@@ -119122,7 +119122,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "africa-day-mauritania": {
@@ -119397,7 +119397,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "all-saints-day-austria": {
@@ -119672,7 +119672,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "christmas-lebanon": {
@@ -119947,7 +119947,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "christmas-day-sweden": {
@@ -120222,7 +120222,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "second-day-christmas-sweden": {
@@ -120497,7 +120497,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "constitution-day-thailand": {
@@ -120772,7 +120772,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "chulalongkorn-day-thailand": {
@@ -121047,7 +121047,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-indonesia": {
@@ -121322,7 +121322,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "pancasila-day-indonesia": {
@@ -121597,7 +121597,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-maldives": {
@@ -121872,7 +121872,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "republic-day-maldives": {
@@ -122147,7 +122147,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-armenia": {
@@ -122422,7 +122422,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "constitution-day-armenia": {
@@ -122697,7 +122697,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "constitution-memorial-day-japan": {
@@ -122972,7 +122972,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "culture-day-japan": {
@@ -123247,7 +123247,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "liberation-day-korea": {
@@ -123522,7 +123522,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "hangul-day-korea": {
@@ -123797,7 +123797,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-uzbekistan": {
@@ -124086,7 +124086,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "constitution-day-uzbekistan": {
@@ -124373,7 +124373,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "nowruz-uzbekistan": {
@@ -124660,7 +124660,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "abu-simbel-sun-alignment-february": {
@@ -124966,7 +124966,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "abu-simbel-sun-alignment-october": {
@@ -125271,7 +125271,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "al-marbaaniya-saudi": {
@@ -125629,7 +125629,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "al-safari-saudi": {
@@ -125917,7 +125917,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "al-wasm-saudi": {
@@ -126274,7 +126274,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "all-saints-day-belgium": {
@@ -126632,7 +126632,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "all-saints-day-france": {
@@ -126915,7 +126915,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "all-saints-day-spain": {
@@ -127274,7 +127274,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "all-saints-sweden": {
@@ -127564,7 +127564,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "aman-social-tunisia": {
@@ -127857,7 +127857,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "annunciation-day-lebanon": {
@@ -128172,7 +128172,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "anzac-day-australia": {
@@ -128530,7 +128530,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "april-fools": {
@@ -132031,7 +132031,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "arab-orphan-day": {
@@ -135546,7 +135546,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "armed-forces-day-morocco": {
@@ -135896,7 +135896,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "armed-forces-day-oman": {
@@ -136187,7 +136187,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "armed-forces-day-uae": {
@@ -136547,7 +136547,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "armenian-christmas-lebanon": {
@@ -136826,7 +136826,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "armistice-day-belgium": {
@@ -137185,7 +137185,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "armistice-day-france": {
@@ -137464,7 +137464,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "army-day-iraq": {
@@ -137751,7 +137751,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "army-day-lebanon": {
@@ -138041,7 +138041,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "ars-france": {
@@ -138365,7 +138365,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "ascension-day-france": {
@@ -138647,7 +138647,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "ascension-day-germany": {
@@ -138924,7 +138924,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "asian-cup-2027": {
@@ -139205,7 +139205,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "asir-summer-season": {
@@ -139487,7 +139487,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "assumption-day-france": {
@@ -139766,7 +139766,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "assumption-day-lebanon": {
@@ -140032,7 +140032,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "australia-day": {
@@ -140390,7 +140390,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "autism-day": {
@@ -140671,7 +140671,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "babylon-international-festival-iraq": {
@@ -140976,7 +140976,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "bac-results-algeria": {
@@ -141312,7 +141312,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "bac-results-bahrain": {
@@ -141623,7 +141623,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "bac-results-jordan": {
@@ -141935,7 +141935,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "bac-results-kuwait": {
@@ -142245,7 +142245,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "bac-results-morocco": {
@@ -142556,7 +142556,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "bac-results-uae": {
@@ -142866,7 +142866,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "badr-day": {
@@ -146368,7 +146368,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "bahraini-womens-day": {
@@ -146667,7 +146667,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "barnbidrag-sweden": {
@@ -146992,7 +146992,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "barnetrygd-norway": {
@@ -147321,7 +147321,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "bastille-day-france": {
@@ -147610,7 +147610,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "battle-of-khandaq": {
@@ -147890,7 +147890,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "battle-of-uhud": {
@@ -151391,7 +151391,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "blood-donor-day": {
@@ -154891,7 +154891,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "bostadsbidrag-sweden": {
@@ -155212,7 +155212,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "boxing-day-canada": {
@@ -155489,7 +155489,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "boxing-day-uk": {
@@ -155850,7 +155850,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "buergergeld-germany": {
@@ -156174,7 +156174,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "caf-payment-france": {
@@ -156511,7 +156511,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "cairo-international-film-festival": {
@@ -156814,7 +156814,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "canada-day": {
@@ -157137,7 +157137,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "carthage-international-festival-tunisia": {
@@ -157440,7 +157440,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "ccb-canada": {
@@ -157768,7 +157768,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "charity-day": {
@@ -158049,7 +158049,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "child-benefit-oman": {
@@ -158368,7 +158368,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "childrens-day-uae": {
@@ -158656,7 +158656,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "christmas-canada": {
@@ -158939,7 +158939,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "christmas-eve-sweden": {
@@ -159216,7 +159216,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "christmas-germany": {
@@ -159494,7 +159494,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "christmas-jordan": {
@@ -159771,7 +159771,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "christmas-netherlands": {
@@ -160130,7 +160130,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "christmas-palestine": {
@@ -160407,7 +160407,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "christmas-syria": {
@@ -160681,7 +160681,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "christmas-uk": {
@@ -161021,7 +161021,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "cinco-de-mayo-usa": {
@@ -161307,7 +161307,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "columbus-day-usa": {
@@ -161586,7 +161586,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "conquest-of-andalusia": {
@@ -165097,7 +165097,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "constitution-day-kuwait": {
@@ -165455,7 +165455,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "constitution-day-lebanon": {
@@ -165770,7 +165770,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "constitution-day-spain": {
@@ -166128,7 +166128,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "coptic-christmas-egypt": {
@@ -166416,7 +166416,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "cost-of-living-allowance-bahrain": {
@@ -166714,7 +166714,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "crous-scholarship-france": {
@@ -167005,7 +167005,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "csn-payment-sweden": {
@@ -167293,7 +167293,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "democracy-day-turkey": {
@@ -167577,7 +167577,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "direct-social-support-morocco": {
@@ -167873,7 +167873,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "diriyah-season": {
@@ -168155,7 +168155,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "disability-day": {
@@ -168435,7 +168435,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "doctors-day-egypt": {
@@ -168739,7 +168739,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "dst-abolition-morocco": {
@@ -169055,7 +169055,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "dst-usa": {
@@ -169349,7 +169349,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "dubai-shopping-festival": {
@@ -169635,7 +169635,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "early-may-bank-holiday-uk": {
@@ -169922,7 +169922,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "easter-monday-france": {
@@ -170205,7 +170205,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "easter-monday-germany": {
@@ -170487,7 +170487,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "easter-monday-netherlands": {
@@ -170845,7 +170845,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "easter-monday-uk": {
@@ -171117,7 +171117,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "easter-syria": {
@@ -171403,7 +171403,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "education-day-uae": {
@@ -171763,7 +171763,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "eid-al-fitr-australia": {
@@ -172122,7 +172122,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "epiphany-spain": {
@@ -172481,7 +172481,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "epiphany-sweden": {
@@ -172763,7 +172763,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "evacuation-day-egypt": {
@@ -173052,7 +173052,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "evacuation-day-syria": {
@@ -173339,7 +173339,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "evacuation-day-tunisia": {
@@ -173628,7 +173628,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "fall-of-granada": {
@@ -177190,7 +177190,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "family-day": {
@@ -177469,7 +177469,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "family-day-canada": {
@@ -177753,7 +177753,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "fath-makkah": {
@@ -181255,7 +181255,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "ferragosto-italy": {
@@ -181613,7 +181613,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "fete-de-la-musique-france": {
@@ -181899,7 +181899,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "fete-du-travail-france": {
@@ -182185,7 +182185,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "final-exams-saudi": {
@@ -182472,7 +182472,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "flag-day-jordan": {
@@ -182830,7 +182830,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "flag-day-uae": {
@@ -183154,7 +183154,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "flag-day-usa": {
@@ -183512,7 +183512,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "food-day": {
@@ -187009,7 +187009,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "friendship-day": {
@@ -187346,7 +187346,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "geminids-meteor-shower": {
@@ -187644,7 +187644,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "good-friday-canada": {
@@ -187917,7 +187917,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "good-friday-germany": {
@@ -188194,7 +188194,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "good-friday-uk": {
@@ -188466,7 +188466,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "great-arab-revolt-day-jordan": {
@@ -188788,7 +188788,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "gulf-childrens-day": {
@@ -189087,7 +189087,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "guy-fawkes-night-uk": {
@@ -189448,7 +189448,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "hala-february-kuwait": {
@@ -189734,7 +189734,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "housing-allowance-kuwait": {
@@ -190031,7 +190031,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "human-rights-day": {
@@ -193561,7 +193561,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-bahrain": {
@@ -193858,7 +193858,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-kuwait": {
@@ -194167,7 +194167,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-lebanon": {
@@ -194482,7 +194482,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-qatar": {
@@ -194779,7 +194779,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-usa": {
@@ -195102,7 +195102,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "independence-day-yemen": {
@@ -195395,7 +195395,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "international-coffee-day": {
@@ -199013,7 +199013,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "international-peace-day": {
@@ -202543,7 +202543,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "international-youth-day": {
@@ -206043,7 +206043,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "invasion-remembrance-kuwait": {
@@ -206384,7 +206384,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "iraq-national-day": {
@@ -206639,7 +206639,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "jeddah-season": {
@@ -206925,7 +206925,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "jerash-festival-jordan": {
@@ -207228,7 +207228,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "job-security-oman": {
@@ -207539,7 +207539,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "june-30-revolution-egypt": {
@@ -207828,7 +207828,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "juneteenth-usa": {
@@ -208126,7 +208126,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "karameh-day-jordan": {
@@ -208414,7 +208414,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "khaleeji-27": {
@@ -208713,7 +208713,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "khareef-salalah": {
@@ -209015,7 +209015,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "kinderbijslag-netherlands": {
@@ -209344,7 +209344,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "kindergeld-germany": {
@@ -209678,7 +209678,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "king-abdulaziz-camel-festival-saudi": {
@@ -209966,7 +209966,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "king-salman-bayah-saudi": {
@@ -210344,7 +210344,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "kings-day-netherlands": {
@@ -210705,7 +210705,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "knowledge-day-algeria": {
@@ -210992,7 +210992,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "labor-day-canada": {
@@ -211278,7 +211278,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "labor-day-usa": {
@@ -211602,7 +211602,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "last-ten-nights-ramadan": {
@@ -214902,7 +214902,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "liberation-day-libya": {
@@ -215227,7 +215227,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "liberation-day-netherlands": {
@@ -215587,7 +215587,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "liberation-day-syria": {
@@ -215878,7 +215878,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "libya-independence-day": {
@@ -216133,7 +216133,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "literacy-day": {
@@ -219631,7 +219631,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "martyrs-day-algeria": {
@@ -219979,7 +219979,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "martyrs-day-lebanon": {
@@ -220352,7 +220352,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "martyrs-day-libya": {
@@ -220677,7 +220677,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "martyrs-day-tunisia": {
@@ -220964,7 +220964,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "memorial-day-usa": {
@@ -221255,7 +221255,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "midday-work-ban-bahrain": {
@@ -221577,7 +221577,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "midday-work-ban-kuwait": {
@@ -221900,7 +221900,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "midday-work-ban-oman": {
@@ -222222,7 +222222,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "midday-work-ban-qatar": {
@@ -222544,7 +222544,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "midday-work-ban-uae": {
@@ -222866,7 +222866,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "midsummer-sweden": {
@@ -223154,7 +223154,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "midyear-break-jordan": {
@@ -223442,7 +223442,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "midyear-break-saudi": {
@@ -223729,7 +223729,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "mlk-day-usa": {
@@ -224009,7 +224009,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "moroccan-womens-day": {
@@ -224333,7 +224333,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "mujahid-day-algeria": {
@@ -224657,7 +224657,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "muscat-festival-oman": {
@@ -224994,7 +224994,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "nafis-uae": {
@@ -225290,7 +225290,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "nakba-day": {
@@ -225577,7 +225577,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "national-aid-jordan": {
@@ -225871,7 +225871,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "national-charter-day-bahrain": {
@@ -226217,7 +226217,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "national-day-belgium": {
@@ -226575,7 +226575,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "national-day-spain": {
@@ -226935,7 +226935,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "national-day-sweden": {
@@ -227224,7 +227224,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "national-labor-support-kuwait": {
@@ -227535,7 +227535,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "national-press-day-algeria": {
@@ -227888,7 +227888,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "new-years-day-uk": {
@@ -228161,7 +228161,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "nowruz-iraq": {
@@ -228450,7 +228450,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "nurses-day": {
@@ -231950,7 +231950,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "october-14-revolution-yemen": {
@@ -232215,7 +232215,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "omani-womens-day": {
@@ -232539,7 +232539,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "orthodox-christmas-palestine": {
@@ -232813,7 +232813,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "orthodox-easter-syria": {
@@ -233086,7 +233086,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "oued-eddahab-day-morocco": {
@@ -233424,7 +233424,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "palestine-independence-day": {
@@ -233777,7 +233777,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "palestine-land-day": {
@@ -234032,7 +234032,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "palestine-solidarity-day": {
@@ -234322,7 +234322,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "pension-day-algeria": {
@@ -234621,7 +234621,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "pension-day-bahrain": {
@@ -234938,7 +234938,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "pension-day-france": {
@@ -235238,7 +235238,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "pension-day-jordan": {
@@ -235567,7 +235567,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "pension-day-kuwait": {
@@ -235883,7 +235883,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "pension-day-oman": {
@@ -236200,7 +236200,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "pension-day-uae": {
@@ -236511,7 +236511,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "pension-sweden": {
@@ -236833,7 +236833,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "perseids-meteor-shower": {
@@ -237141,7 +237141,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "prime-noel-france": {
@@ -237431,7 +237431,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "prisoners-day-palestine": {
@@ -237719,7 +237719,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "qatar-national-sport-day": {
@@ -238033,7 +238033,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "qurain-cultural-festival-kuwait": {
@@ -238338,7 +238338,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "rajab-start": {
@@ -241654,7 +241654,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "recapture-of-riyadh": {
@@ -241952,7 +241952,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "reef-support-saudi": {
@@ -242263,7 +242263,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "remembrance-day-canada": {
@@ -242541,7 +242541,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "remembrance-sunday-uk": {
@@ -242828,7 +242828,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "renaissance-day-oman": {
@@ -243094,7 +243094,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "republic-day-iraq": {
@@ -243417,7 +243417,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "republic-day-italy": {
@@ -243775,7 +243775,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "republic-day-tunisia": {
@@ -244123,7 +244123,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "republic-day-turkey": {
@@ -244417,7 +244417,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "retiree-salary-iraq": {
@@ -244721,7 +244721,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "revolution-day-libya": {
@@ -245008,7 +245008,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "revolution-day-morocco": {
@@ -245333,7 +245333,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "revolution-day-syria": {
@@ -245621,7 +245621,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "revolution-day-tunisia": {
@@ -245908,7 +245908,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "riyadh-season": {
@@ -246180,7 +246180,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "royal-accession-day-jordan": {
@@ -246541,7 +246541,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "saint-maroun-day-lebanon": {
@@ -246807,7 +246807,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "salary-day-bahrain": {
@@ -247122,7 +247122,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "salary-day-jordan": {
@@ -247449,7 +247449,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "salary-day-kuwait": {
@@ -247762,7 +247762,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "salary-day-oman": {
@@ -248078,7 +248078,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "salary-day-qatar": {
@@ -248392,7 +248392,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "salary-day-uae": {
@@ -248724,7 +248724,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "saned-saudi": {
@@ -249017,7 +249017,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "saudi-cup": {
@@ -249316,7 +249316,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "school-grant-algeria": {
@@ -249588,7 +249588,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "school-holidays-france": {
@@ -249901,7 +249901,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "school-start-bahrain": {
@@ -250225,7 +250225,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "school-start-jordan": {
@@ -250536,7 +250536,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "school-start-oman": {
@@ -250847,7 +250847,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "school-start-turkey": {
@@ -251181,7 +251181,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "semester-break-turkey": {
@@ -251468,7 +251468,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "september-26-revolution-yemen": {
@@ -251762,7 +251762,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "shaban-start": {
@@ -255077,7 +255077,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "six-days-shawwal": {
@@ -258428,7 +258428,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "social-assistance-bahrain": {
@@ -258726,7 +258726,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "social-assistance-kuwait": {
@@ -259026,7 +259026,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "social-security-qatar": {
@@ -259345,7 +259345,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "social-security-usa": {
@@ -259670,7 +259670,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "social-welfare-iraq": {
@@ -259968,7 +259968,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "solar-eclipse": {
@@ -260293,7 +260293,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "soundstorm-riyadh": {
@@ -260591,7 +260591,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "sovereignty-childrens-day-turkey": {
@@ -260876,7 +260876,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "spring-bank-holiday-uk": {
@@ -261163,7 +261163,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "st-francis-day-italy": {
@@ -261522,7 +261522,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "student-allowance-kuwait": {
@@ -261820,7 +261820,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "student-day-algeria": {
@@ -262093,7 +262093,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "suez-canal-nationalization-egypt": {
@@ -262459,7 +262459,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "suhail-star": {
@@ -262794,7 +262794,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "summer-bank-holiday-uk": {
@@ -263081,7 +263081,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "tarwiyah-day": {
@@ -266582,7 +266582,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "tashreeq-days": {
@@ -270083,7 +270083,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "tasua-day": {
@@ -273584,7 +273584,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "tax-day-usa": {
@@ -273873,7 +273873,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "tax-refund-france": {
@@ -274198,7 +274198,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "teachers-day-egypt": {
@@ -274522,7 +274522,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "teachers-day-saudi": {
@@ -274882,7 +274882,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "thanksgiving-canada": {
@@ -275169,7 +275169,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "tree-day-tunisia": {
@@ -275456,7 +275456,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "trillium-benefit-canada": {
@@ -275744,7 +275744,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "truth-reconciliation-day-canada": {
@@ -276023,7 +276023,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "tunisian-womens-day": {
@@ -276359,7 +276359,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "uae-founding-day": {
@@ -276685,7 +276685,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "uae-tolerance-day": {
@@ -276986,7 +276986,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "uae-womens-day": {
@@ -277268,7 +277268,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "unemployment-grant-algeria": {
@@ -277591,7 +277591,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "unity-day-germany": {
@@ -277880,7 +277880,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "unity-day-morocco": {
@@ -278158,7 +278158,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "unity-day-yemen": {
@@ -278446,7 +278446,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "university-stipend-saudi": {
@@ -278755,7 +278755,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "veterans-day-usa": {
@@ -279044,7 +279044,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "victoria-day-canada": {
@@ -279332,7 +279332,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "victory-day-algeria": {
@@ -279619,7 +279619,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "victory-day-france": {
@@ -279898,7 +279898,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "victory-day-iraq": {
@@ -280189,7 +280189,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "victory-day-turkey": {
@@ -280474,7 +280474,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "volunteer-day": {
@@ -283971,7 +283971,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "wafat-khadija": {
@@ -284251,7 +284251,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "washington-birthday-usa": {
@@ -284536,7 +284536,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "whit-monday-france": {
@@ -284818,7 +284818,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "whit-monday-germany": {
@@ -285100,7 +285100,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "white-friday": {
@@ -285367,7 +285367,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "wildlife-day": {
@@ -288864,7 +288864,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "winter-at-tantora-alula": {
@@ -289146,7 +289146,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "winter-break-qatar": {
@@ -289434,7 +289434,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "winter-time-egypt": {
@@ -289754,7 +289754,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "winter-time-france": {
@@ -290089,7 +290089,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "winter-time-germany": {
@@ -290416,7 +290416,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "world-book-day": {
@@ -293957,7 +293957,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "world-cancer-day": {
@@ -297472,7 +297472,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "world-cup-2030": {
@@ -297761,7 +297761,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "world-fathers-day": {
@@ -301573,7 +301573,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "world-happiness-day": {
@@ -305075,7 +305075,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "world-no-tobacco-day": {
@@ -308575,7 +308575,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "world-refugee-day": {
@@ -312104,7 +312104,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "world-tourism-day": {
@@ -315646,7 +315646,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "world-water-day": {
@@ -319146,7 +319146,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "youth-day-morocco": {
@@ -319470,7 +319470,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "youth-sports-day-turkey": {
@@ -319754,7 +319754,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   },
   "zayed-humanitarian-day": {
@@ -320047,7 +320047,7 @@
       },
       "hasResearch": true,
       "hasQa": true,
-      "lastModified": "2026-12-15T14:42:20.832Z"
+      "lastModified": "2026-12-17T19:56:57.432Z"
     }
   }
 }

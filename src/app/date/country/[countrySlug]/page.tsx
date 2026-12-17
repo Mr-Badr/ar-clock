@@ -9,6 +9,7 @@ import { getCapitalCity } from '@/lib/db/queries/cities';
 import { getCachedNowIso } from '@/lib/date-utils';
 import { convertDate, GREGORIAN_MONTH_NAMES_AR, type ConversionMethod } from '@/lib/date-adapter';
 import { getSafeTimezone } from '@/lib/country-utils';
+import { COUNTRY_HIJRI_METHOD_OVERRIDES, GLOBAL_HIJRI_METHOD, resolveCountryHijriDate } from '@/lib/country-hijri-today';
 import CountryFlag from '@/components/shared/CountryFlag';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { DateBreadcrumb, buildBreadcrumbJsonLd } from '@/components/date/DateBreadcrumb';
@@ -33,16 +34,7 @@ import { logger, serializeError } from '@/lib/logger';
 
 const BASE_URL = getSiteUrl();
 
-const GLOBAL_HIJRI_METHOD: ConversionMethod = 'astronomical';
 
-const COUNTRY_HIJRI_METHOD_OVERRIDES: Partial<Record<string, ConversionMethod>> = {
-  'SA': 'umalqura',      // Saudi Arabia
-  'AE': 'umalqura',      // UAE
-  'KW': 'umalqura',      // Kuwait
-  'QA': 'umalqura',      // Qatar
-  'BH': 'umalqura',      // Bahrain
-  'OM': 'umalqura',      // Oman
-};
 
 interface RelatedLink {
   href: string;
@@ -475,11 +467,13 @@ export async function generateMetadata({
       scope: policy.countryScope,
     });
     return {
-      title: `التاريخ اليوم في ${countryAr} | هجري وميلادي حسب الدولة`,
-      description: `اعرف التاريخ الهجري والميلادي اليوم في ${countryAr} حسب التوقيت المحلي، وافهم طريقة الحساب ومتى تراجع الوقت أو المحول أو الجهة الرسمية.`,
+      title: `التاريخ الهجري اليوم في ${countryAr} | تاريخ اليوم هجري وميلادي`,
+      description: `كم التاريخ الهجري اليوم في ${countryAr}؟ تاريخ اليوم هجري وميلادي حسب توقيت ${countryAr} وإعلان بداية الشهر فيها، مع سبب اختلافه يوماً عن دول أخرى وتحويل أي تاريخ.`,
       keywords: [
         ...buildDateKeywords({ countryNameAr: countryAr }),
         `التاريخ اليوم في ${countryAr}`,
+        `التاريخ الهجري اليوم في ${countryAr}`,
+        `تاريخ اليوم الهجري في ${countryAr}`,
         `كم التاريخ اليوم في ${countryAr}`,
         `التاريخ المحلي في ${countryAr}`,
         `التاريخ حسب الدولة ${countryAr}`,
@@ -496,7 +490,7 @@ export async function generateMetadata({
         },
       },
       openGraph: {
-        title: `التاريخ اليوم في ${countryAr} | هجري وميلادي`,
+        title: `التاريخ الهجري اليوم في ${countryAr} | هجري وميلادي`,
         description: `اقرأ التاريخ المحلي في ${countryAr} بصيغتيه الهجرية والميلادية مع روابط الوقت والتحويل.`,
         url: `${BASE_URL}/date/country/${countrySlug}`,
         locale: 'ar_SA',
@@ -601,11 +595,13 @@ export default async function CountryDatePage({
     });
   }
 
-  const { method, methodNameAr, methodNoteAr, isGlobalDefault } = resolveCountryHijriMethod(country.country_code);
+  const { method, methodNameAr: computedMethodNameAr, methodNoteAr: computedMethodNoteAr, isGlobalDefault } = resolveCountryHijriMethod(country.country_code);
 
   let hijri;
+  let announcedOffsetDays = 0;
   try {
-    hijri = convertDate({ date: localDateIso, toCalendar: 'hijri', method });
+    // Includes officially announced month starts (e.g. Morocco, Rajab 1448).
+    ({ hijri, announcedOffsetDays } = resolveCountryHijriDate(country.country_code, localDateIso));
   } catch (error) {
     logger.error('date-country-hijri-conversion-failed', {
       routePath: `/date/country/${countrySlug}`,
@@ -616,6 +612,10 @@ export default async function CountryDatePage({
     });
     notFound();
   }
+  const methodNameAr = announcedOffsetDays ? 'أم القرى معدّلاً بالإعلان الرسمي لبداية الشهر' : computedMethodNameAr;
+  const methodNoteAr = announcedOffsetDays
+    ? `بدأ ${hijri.monthNameAr} في ${country.name_ar} ${announcedOffsetDays > 0 ? "بعد" : "قبل"} تقويم أم القرى بيوم حسب الإعلان الرسمي، لذلك نعرض التاريخ المعلن محلياً.`
+    : computedMethodNoteAr;
 
   // Build Gregorian info manually from localDateIso to avoid convertDate range errors
   const [gy, gm, gd] = localDateIso.split('-').map(Number);
@@ -693,7 +693,7 @@ export default async function CountryDatePage({
                 <CountryFlag code={country.country_code} /> تاريخ محلي حسب الدولة
               </p>
               <h1 className="date-hero-title">
-                التاريخ اليوم في <span className="text-accent">{country.name_ar}</span>
+                التاريخ الهجري اليوم في <span className="text-accent">{country.name_ar}</span>
               </h1>
               <p className="date-hero-gregorian">
                 {hijri.formatted.ar}، يوافق <strong>{gregorian.formatted.ar}م</strong>

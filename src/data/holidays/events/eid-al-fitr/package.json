@@ -163,9 +163,9 @@
       }
     ],
     "seoMeta": {
-      "titleTag": "متى عيد الفطر {{year}} - {{hijriYear}} هـ؟ | الموعد والعد التنازلي",
+      "titleTag": "عيد الفطر {{year}} - {{hijriYear}} هـ: {{formattedDate}} وكم باقي عليه",
       "metaDescription": "متى عيد الفطر {{year}} - {{hijriYear}} هـ؟ متوقع {{formattedDate}}، وقد يختلف يوماً حسب الهلال في بلدك. مع العداد وصلاة العيد وزكاة الفطر والإجازة.",
-      "h1": "كم باقي على عيد الفطر {{year}} - {{hijriYear}} هـ؟ | العد التنازلي",
+      "h1": "كم باقي على عيد الفطر {{year}} - {{hijriYear}} هـ؟",
       "canonicalPath": "/holidays/eid-al-fitr",
       "ogTitle": "متى عيد الفطر {{year}} - {{hijriYear}} هـ؟ | الموعد والعد التنازلي وزكاة الفطر",
       "ogDescription": "عيد الفطر {{year}} - {{hijriYear}} هـ: {{formattedDate}} — زكاة الفطر وإجازات الدول.",

@@ -24,6 +24,8 @@ import AdTopBanner from '@/components/ads/AdTopBanner';
 import AdInArticle from '@/components/ads/AdInArticle';
 import { Moon, CalendarDays, ArrowLeftRight } from 'lucide-react';
 import { getCachedNowIso } from '@/lib/date-utils';
+import { buildArabHijriToday } from '@/lib/country-hijri-today';
+import CountryHijriToday from '@/components/date/CountryHijriToday';
 import { getSiteUrl } from '@/lib/site-config';
 import { buildDateKeywords } from '@/lib/seo/section-search-intent';
 import { logger, serializeError } from '@/lib/logger';
@@ -32,8 +34,8 @@ import styles from '../DateRoutePage.module.css';
 const BASE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: 'تاريخ اليوم هجري وميلادي | رقم الأسبوع واليوم من السنة',
-  description: 'اعرف تاريخ اليوم بالهجري والميلادي، رقم الأسبوع، اليوم من السنة، وما الذي تفعله إذا اختلف التاريخ الهجري أو توقيتك المحلي عن النتيجة العامة.',
+  title: 'تاريخ اليوم هجري وميلادي | التاريخ الهجري اليوم في كل دولة',
+  description: 'كم تاريخ اليوم هجري وميلادي؟ التاريخ الهجري اليوم حسب أم القرى وفي كل دولة عربية حسب إعلان بداية الشهر فيها، مع رقم الأسبوع واليوم من السنة.',
   keywords: buildDateKeywords(),
   alternates: { canonical: `${BASE_URL}/date/today` },
   openGraph: {
@@ -140,6 +142,7 @@ async function TodayDynamicContent() {
   }
 
   const hijri = umalqura;
+  const hijriByCountry = buildArabHijriToday(now.toISOString());
   const isRamadan = hijri ? checkRamadan(hijri.month) : false;
   const isSacred = hijri ? isSacredMonth(hijri.month) : false;
   const islamicEventsResult = hijri ? getIslamicEventsForHijriDate(hijri.year, hijri.month, hijri.day) : [];
@@ -356,6 +359,10 @@ async function TodayDynamicContent() {
             ))}
             </div>
           </section>
+
+          <div className={`container mx-auto px-4 ${styles.sectionBand}`}>
+            <CountryHijriToday rows={hijriByCountry} />
+          </div>
 
           {umalqura && astronomical && civil && (
             <section className={`container mx-auto px-4 ${styles.sectionBand} max-w-3xl`} aria-labelledby="date-methods-heading">

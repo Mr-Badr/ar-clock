@@ -413,9 +413,9 @@
       }
     ],
     "seoMeta": {
-      "titleTag": "كم باقي على رمضان {{year}} - {{hijriYear}} هـ؟ | العد التنازلي",
-      "metaDescription": "رمضان {{year}} - {{hijriYear}} هـ: {{formattedDate}}. عداد مباشر + سبب اختلاف بداية الشهر بين الدول وإجازات شهر رمضان.",
-      "h1": "كم باقي على رمضان {{year}} - {{hijriYear}} هـ؟ | العد التنازلي",
+      "titleTag": "كم باقي على رمضان {{year}} - {{hijriYear}} هـ؟ يبدأ {{formattedDate}}",
+      "metaDescription": "متى رمضان {{year}} - {{hijriYear}} هـ؟ أول أيامه متوقع {{formattedDate}} بتقويم أم القرى. عداد تنازلي بالأيام والساعات وموعد رمضان في كل دولة.",
+      "h1": "كم باقي على رمضان {{year}} - {{hijriYear}} هـ؟",
       "canonicalPath": "/holidays/ramadan",
       "ogTitle": "كم باقي على رمضان {{year}} - {{hijriYear}} هـ؟ | العد التنازلي",
       "ogDescription": "رمضان {{year}} - {{hijriYear}} هـ: {{formattedDate}} — عداد مباشر وبداية الشهر.",
@@ -4174,9 +4174,9 @@
       }
     ],
     "seoMeta": {
-      "titleTag": "متى عيد الفطر {{year}} - {{hijriYear}} هـ؟ | الموعد والعد التنازلي",
+      "titleTag": "عيد الفطر {{year}} - {{hijriYear}} هـ: {{formattedDate}} وكم باقي عليه",
       "metaDescription": "متى عيد الفطر {{year}} - {{hijriYear}} هـ؟ متوقع {{formattedDate}}، وقد يختلف يوماً حسب الهلال في بلدك. مع العداد وصلاة العيد وزكاة الفطر والإجازة.",
-      "h1": "كم باقي على عيد الفطر {{year}} - {{hijriYear}} هـ؟ | العد التنازلي",
+      "h1": "كم باقي على عيد الفطر {{year}} - {{hijriYear}} هـ؟",
       "canonicalPath": "/holidays/eid-al-fitr",
       "ogTitle": "متى عيد الفطر {{year}} - {{hijriYear}} هـ؟ | الموعد والعد التنازلي وزكاة الفطر",
       "ogDescription": "عيد الفطر {{year}} - {{hijriYear}} هـ: {{formattedDate}} — زكاة الفطر وإجازات الدول.",
@@ -7879,7 +7879,7 @@
       }
     ],
     "seoMeta": {
-      "titleTag": "متى عيد الأضحى {{year}} - {{hijriYear}} هـ؟ | الموعد والأضحية",
+      "titleTag": "متى عيد الأضحى {{year}} - {{hijriYear}} هـ؟ {{formattedDate}} | يوم عرفة والأضحية",
       "metaDescription": "عيد الأضحى {{year}} - {{hijriYear}} هـ: {{formattedDate}}. عداد دقيق + الفرق مع يوم عرفة ووقت الأضحية وإجازات الدول العربية.",
       "h1": "عيد الأضحى {{year}} - {{hijriYear}} هـ | الموعد والأضحية",
       "canonicalPath": "/holidays/eid-al-adha",
