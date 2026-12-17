@@ -31,7 +31,15 @@
  *   label:         string,       — Arabic display label for UI
  *   defaultMadhab: AdhanMadhab, — passed to Adhan.js engine (Shafi|Hanafi only)
  *   school:        SchoolKey,    — real dominant fiqh school (for MADHAB_INFO lookup)
+ *   custom?:       { fajrAngle: number, ishaAngle: number, adjustments?: Record<string, number> },
+ *                  — official angles/minute offsets when no Adhan.js preset matches (name: 'Other')
+ *   methodNoteAr?: string        — one-line Arabic description of the method for pages
  * }} CountryMethod
+ *
+ * Custom entries (verified 2026-12-17 against AlAdhan's method list + IslamicFinder +
+ * the Arabeyes ITL doc; see GROWTH_PLAN_2027 imsakiya notes). Maghrib offsets are kept
+ * where a source states them: showing iftar a few minutes after the official time is
+ * harmless, showing it before is not.
  */
 
 /** @type {Record<string, CountryMethod>} */
@@ -50,15 +58,23 @@ export const PRAYER_METHODS = {
   // ── North Africa ───────────────────────────────────────────────────────────
   EG: { name: 'Egyptian',              label: 'الهيئة المصرية العامة للمساحة',             defaultMadhab: 'Shafi',  school: 'Shafi'   },
   // FIX: 'Maliki' is not valid in Adhan.js → defaultMadhab must be 'Shafi'; school field carries the real school for the UI
-  MA: { name: 'Egyptian',              label: 'وزارة الأوقاف المغربية',                   defaultMadhab: 'Shafi',  school: 'Maliki'  },
-  DZ: { name: 'Egyptian',              label: 'وزارة الشؤون الدينية — الجزائر',            defaultMadhab: 'Shafi',  school: 'Maliki'  },
-  TN: { name: 'Egyptian',              label: 'وزارة الشؤون الدينية — تونس',               defaultMadhab: 'Shafi',  school: 'Maliki'  },
+  MA: { name: 'Other', label: 'وزارة الأوقاف والشؤون الإسلامية المغربية', defaultMadhab: 'Shafi', school: 'Maliki',
+        custom: { fajrAngle: 19, ishaAngle: 17, adjustments: { dhuhr: 5, maghrib: 5 } },
+        methodNoteAr: 'زاوية الفجر 19° والعشاء 17°، والمغرب بعد الغروب بـ5 دقائق' },
+  DZ: { name: 'Other', label: 'وزارة الشؤون الدينية والأوقاف الجزائرية', defaultMadhab: 'Shafi', school: 'Maliki',
+        custom: { fajrAngle: 18, ishaAngle: 17, adjustments: { maghrib: 3 } },
+        methodNoteAr: 'زاوية الفجر 18° والعشاء 17°، والمغرب بعد الغروب بـ3 دقائق' },
+  TN: { name: 'Other', label: 'وزارة الشؤون الدينية التونسية', defaultMadhab: 'Shafi', school: 'Maliki',
+        custom: { fajrAngle: 18, ishaAngle: 18 },
+        methodNoteAr: 'زاوية الفجر 18° والعشاء 18°' },
   LY: { name: 'Egyptian',              label: 'ليبيا',                                     defaultMadhab: 'Shafi',  school: 'Maliki'  },
   SD: { name: 'Egyptian',              label: 'السودان',                                   defaultMadhab: 'Shafi',  school: 'Maliki'  },
   MR: { name: 'Egyptian',              label: 'موريتانيا',                                 defaultMadhab: 'Shafi',  school: 'Maliki'  },
 
   // ── Levant & Iraq ─────────────────────────────────────────────────────────
-  JO: { name: 'MuslimWorldLeague',     label: 'رابطة العالم الإسلامي — الأردن',            defaultMadhab: 'Shafi',  school: 'Shafi'   },
+  JO: { name: 'Other', label: 'وزارة الأوقاف والشؤون والمقدسات الإسلامية — الأردن', defaultMadhab: 'Shafi', school: 'Shafi',
+        custom: { fajrAngle: 18, ishaAngle: 18, adjustments: { maghrib: 5 } },
+        methodNoteAr: 'زاوية الفجر 18° والعشاء 18°، والمغرب بعد الغروب بـ5 دقائق' },
   LB: { name: 'MuslimWorldLeague',     label: 'رابطة العالم الإسلامي — لبنان',             defaultMadhab: 'Shafi',  school: 'Shafi'   },
   SY: { name: 'MuslimWorldLeague',     label: 'رابطة العالم الإسلامي — سوريا',             defaultMadhab: 'Shafi',  school: 'Shafi'   },
   IQ: { name: 'MuslimWorldLeague',     label: 'رابطة العالم الإسلامي — العراق',            defaultMadhab: 'Hanafi', school: 'Hanafi'  },

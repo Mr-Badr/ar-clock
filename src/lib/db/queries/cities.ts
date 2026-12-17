@@ -3,6 +3,7 @@ import type { City, CityParams } from '@/lib/db/types'
 import fallback from '@/lib/db/fallback/cities-index.json'
 import snapshot from '../../../../public/geo/city-search-index.json'
 import { logger } from '@/lib/logger'
+import { fixCityNameAr } from '@/lib/geo/city-name-fixes'
 import { PRIORITY_COUNTRY_SLUGS } from '@/lib/db/constants'
 import {
   isLiveGeoDbEnabled,
@@ -59,13 +60,13 @@ function normalizeSearchableCity(city: Partial<SearchableCity | SnapshotCity>): 
 
   if (!citySlug || !countryCode || !countrySlug) return null
 
-  const nameAr = String(
+  const nameAr = fixCityNameAr(countryCode, citySlug, String(
     snapshotCity.city_name_ar
     || searchableCity.name_ar
     || snapshotCity.city_name_en
     || searchableCity.name_en
     || citySlug,
-  ).trim()
+  ).trim())
   const nameEn = String(
     snapshotCity.city_name_en
     || searchableCity.name_en

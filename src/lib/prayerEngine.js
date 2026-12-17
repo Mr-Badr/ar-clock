@@ -14,6 +14,7 @@
  *
  * NOTE: 'Gulf' is NOT a valid method name in Adhan.js — use 'Dubai' for Gulf-region countries.
  */
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 
 import { PrayerTimes, Coordinates, CalculationMethod, Madhab, PolarCircleResolution, HighLatitudeRule } from 'adhan';
 import { getMethodByCountry, MADHAB_INFO } from './prayer-methods';
@@ -26,7 +27,7 @@ const MAX_CACHE_SIZE = 500;
 function getLocalDateForCity(date, timezone) {
   // Extract year/month/day AS SEEN in the city's timezone
   const fmt = new Intl.DateTimeFormat('en-CA', {  // en-CA = YYYY-MM-DD format
-    timeZone: timezone,
+    timeZone: effectiveTimeZone(timezone),
     year: 'numeric', month: '2-digit', day: '2-digit',
   });
   const [year, month, day] = fmt.format(date).split('-').map(Number);
@@ -62,8 +63,9 @@ export function calculatePrayerTimes({ lat, lon, timezone, date, method, country
   const selectedMadhab = schoolInfo?.computesAs ?? 'Shafi';  // always 'Shafi'|'Hanafi' for Adhan.js
 
   // Build cache key — includes madhab so Shafi/Hanafi results are stored separately
-  const dateStr = date.toLocaleDateString('en-CA', { timeZone: timezone }); // YYYY-MM-DD
-  const key     = `${cacheKey || `${lat},${lon}`}::${dateStr}::${selectedMethod}::${selectedMadhab}`;
+  const dateStr = date.toLocaleDateString('en-CA', { timeZone: effectiveTimeZone(timezone) }); // YYYY-MM-DD
+  const customKey = !method && countryInfo?.custom ? `::${countryInfo.custom.fajrAngle}/${countryInfo.custom.ishaAngle}/${JSON.stringify(countryInfo.custom.adjustments || {})}` : '';
+  const key     = `${cacheKey || `${lat},${lon}`}::${dateStr}::${selectedMethod}${customKey}::${selectedMadhab}`;
 
   if (moduleCache.has(key)) {
     return moduleCache.get(key);
@@ -73,10 +75,20 @@ export function calculatePrayerTimes({ lat, lon, timezone, date, method, country
     const coordinates = new Coordinates(lat, lon);
     const localDate = getLocalDateForCity(date, timezone);
 
-    // Guard against an invalid method name — fall back to MWL instead of crashing
-    const params = CalculationMethod[selectedMethod]
-      ? CalculationMethod[selectedMethod]()
-      : CalculationMethod.MuslimWorldLeague();
+    // Country-official angles/offsets with no Adhan preset (MA, DZ, TN, JO): only when the
+    // caller did not force a method. Otherwise guard against an invalid method name.
+    const custom = !method ? countryInfo?.custom : null;
+    let params;
+    if (custom) {
+      params = CalculationMethod.Other();
+      params.fajrAngle = custom.fajrAngle;
+      params.ishaAngle = custom.ishaAngle;
+      params.methodAdjustments = { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, ...(custom.adjustments || {}) };
+    } else {
+      params = CalculationMethod[selectedMethod]
+        ? CalculationMethod[selectedMethod]()
+        : CalculationMethod.MuslimWorldLeague();
+    }
 
     // Apply madhab — only changes Asr calculation
     params.madhab = selectedMadhab === 'Hanafi' ? Madhab.Hanafi : Madhab.Shafi;
@@ -142,7 +154,7 @@ export function calculateAsrComparison({ lat, lon, timezone, date, method, count
  */
 export function formatTime(isoString, timezone, hour12 = false, locale = 'en-US') {
   return new Date(isoString).toLocaleTimeString(locale, {
-    timeZone: timezone,
+    timeZone: effectiveTimeZone(timezone),
     hour:     '2-digit',
     minute:   '2-digit',
     hour12,

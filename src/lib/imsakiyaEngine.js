@@ -6,9 +6,11 @@
  *
  * All times returned as ISO strings. City data must include { lat, lon, timezone, country_code }.
  */
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 
 import { convertDate } from '@/lib/date-adapter';
 import { calculatePrayerTimes } from '@/lib/prayerEngine';
+import { getMethodByCountry } from '@/lib/prayer-methods';
 
 const HIJRI_MONTHS_AR = [
   '', 'محرم', 'صفر', 'ربيع الأول', 'ربيع الثاني',
@@ -60,7 +62,7 @@ export function getRamadanDayCount(hijriYear) {
 export function formatTimeAr(isoString, timezone) {
   if (!isoString) return '—';
   return new Date(isoString).toLocaleTimeString('ar-SA-u-nu-latn', {
-    timeZone: timezone,
+    timeZone: effectiveTimeZone(timezone),
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
@@ -73,7 +75,7 @@ export function formatTimeAr(isoString, timezone) {
 export function formatTime12h(isoString, timezone) {
   if (!isoString) return '—';
   return new Date(isoString).toLocaleTimeString('ar-SA-u-nu-latn', {
-    timeZone: timezone,
+    timeZone: effectiveTimeZone(timezone),
     hour: '2-digit',
     minute: '2-digit',
     hour12: true,
@@ -134,6 +136,9 @@ export function generateImsakiya(city, hijriYear) {
       suhoorAr: times?.fajr ? formatTimeAr(times.fajr, city.timezone) : '—',
       iftarAr: times?.maghrib ? formatTimeAr(times.maghrib, city.timezone) : '—',
       fastingHours: fastingDuration(times?.fajr, times?.maghrib),
+      fastingMinutes: times?.fajr && times?.maghrib
+        ? Math.round((new Date(times.maghrib) - new Date(times.fajr)) / 60000)
+        : null,
     });
   }
 
@@ -144,6 +149,86 @@ export function generateImsakiya(city, hijriYear) {
     dayCount,
     days,
   };
+}
+
+// Fajr/Isha angles of the Adhan.js presets we use, for the visible method line.
+const PRESET_NOTES_AR = {
+  MuslimWorldLeague: 'زاوية الفجر 18° والعشاء 17°',
+  Egyptian: 'زاوية الفجر 19.5° والعشاء 17.5°',
+  UmmAlQura: 'زاوية الفجر 18.5°، والعشاء بعد المغرب بـ90 دقيقة و120 دقيقة في رمضان',
+  Dubai: 'زاوية الفجر 18.2° والعشاء 18.2°',
+  Kuwait: 'زاوية الفجر 18° والعشاء 17.5°',
+  Qatar: 'زاوية الفجر 18° والعشاء بعد المغرب بـ90 دقيقة',
+  Turkey: 'زاوية الفجر 18° والعشاء 17°',
+  Karachi: 'زاوية الفجر 18° والعشاء 18°',
+  NorthAmerica: 'زاوية الفجر 15° والعشاء 15°',
+  MoonsightingCommittee: 'زاوية الفجر 18° والعشاء 18° مع تعديل موسمي',
+  Singapore: 'زاوية الفجر 20° والعشاء 18°',
+  Tehran: 'زاوية الفجر 17.7° والعشاء 14°',
+};
+
+/** Body that defines each Adhan preset, and the countries whose own label already names it. */
+const PRESET_OWNER_LABEL_AR = {
+  MuslimWorldLeague: { label: 'رابطة العالم الإسلامي', owners: [] },
+  Dubai: { label: 'هيئة الإمارات للمواصفات (طريقة دبي)', owners: ['AE'] },
+  Egyptian: { label: 'الهيئة المصرية العامة للمساحة', owners: ['EG'] },
+  Karachi: { label: 'جامعة العلوم الإسلامية — كراتشي', owners: ['PK'] },
+  Turkey: { label: 'رئاسة الشؤون الدينية التركية (Diyanet)', owners: ['TR'] },
+  Singapore: { label: 'مجلس علماء سنغافورة (MUIS)', owners: ['SG', 'MY', 'ID'] },
+  NorthAmerica: { label: 'الجمعية الإسلامية لأمريكا الشمالية (ISNA)', owners: ['US', 'CA'] },
+};
+
+/** Method actually used for a country's times: { label, noteAr }. */
+export function getImsakiyaMethodInfo(countryCode) {
+  const info = getMethodByCountry(countryCode);
+  // Non-official MWL defaults carry a country prefix in prayer-methods.js
+  // (e.g. 'ألمانيا — رابطة العالم الإسلامي'), which reads like an official German
+  // method. Pages name the method plainly instead.
+  // Same for countries that borrow another body's preset (Oman → Dubai, Libya → Egyptian…):
+  // name the body whose method is actually used, not the country.
+  const code = String(countryCode || '').toUpperCase();
+  const borrowed = PRESET_OWNER_LABEL_AR[info.name];
+  const label = borrowed && !borrowed.owners.includes(code) ? borrowed.label : info.label;
+  return {
+    label,
+    noteAr: info.methodNoteAr || PRESET_NOTES_AR[info.name] || '',
+  };
+}
+
+const MAKKAH = { lat: 21.4225, lon: 39.8262, timezone: 'Asia/Riyadh' };
+
+/** Fasting minutes in Makkah on the same Gregorian day, for the comparison line. */
+export function getMakkahFastingMinutes(day) {
+  if (!day) return null;
+  const date = new Date(Date.UTC(day.gregYear, day.gregMonth - 1, day.gregDay, 12, 0, 0));
+  const t = calculatePrayerTimes({ ...MAKKAH, countryCode: 'SA', date, cacheKey: 'imsakiya::makkah' });
+  if (!t?.fajr || !t?.maghrib) return null;
+  return Math.round((new Date(t.maghrib) - new Date(t.fajr)) / 60000);
+}
+
+/**
+ * Duration for object/genitive positions ("تصوم ساعتين", "أطول بساعتين"):
+ * 754 → "12 ساعة و34 دقيقة"; 600 → "10 ساعات"; 147 → "ساعتين و27 دقيقة".
+ * Every sentence that uses it puts the duration after a verb or preposition.
+ */
+export function formatMinutesAr(total) {
+  if (!Number.isFinite(total)) return '—';
+  const abs = Math.abs(total);
+  const h = Math.floor(abs / 60);
+  const m = abs % 60;
+  const mins = m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : m <= 10 ? `${m} دقائق` : `${m} دقيقة`;
+  if (h === 0) return mins;
+  let hours = `${h} ساعة`;
+  if (h === 1) hours = 'ساعة';
+  else if (h === 2) hours = 'ساعتين';
+  else if (h <= 10) hours = `${h} ساعات`;
+  return m ? `${hours} و${mins}` : hours;
+}
+
+/** "بساعتين و27 دقيقة" / "بـ17 دقيقة": the preposition بـ joined correctly. */
+export function withBaAr(phrase) {
+  if (!phrase || phrase === '—') return phrase;
+  return /^\d/.test(phrase) ? `بـ${phrase}` : `ب${phrase}`;
 }
 
 export const GREGORIAN_MONTHS_AR = [

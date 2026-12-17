@@ -14,10 +14,16 @@ import { isRouteSlug, buildNoindexRouteMetadata, isRenderableCityData } from '@/
 import { buildCanonicalMetadata } from '@/lib/seo/metadata';
 import { getSiteUrl } from '@/lib/site-config';
 import {
+  formatMinutesAr,
+  withBaAr,
   generateImsakiya,
+  getImsakiyaMethodInfo,
+  getMakkahFastingMinutes,
   getUpcomingRamadanHijriYear,
   GREGORIAN_MONTHS_AR,
 } from '@/lib/imsakiyaEngine';
+import ImsakiyaToday from '@/components/imsakiya/ImsakiyaToday.client';
+import PrintImsakiyaButton from '@/components/imsakiya/PrintImsakiyaButton.client';
 import AdLayoutWrapper from '@/components/ads/AdLayoutWrapper';
 import AdTopBanner from '@/components/ads/AdTopBanner';
 import AdInArticle from '@/components/ads/AdInArticle';
@@ -29,6 +35,16 @@ import { SiteRelatedCardGrid } from '@/components/shared/SiteRelatedCardGrid';
 import '../../imsakiya.css';
 
 const SITE_URL = getSiteUrl();
+
+// Date the per-country methods in src/lib/prayer-methods.js were last checked against
+// official/independent sources (AlAdhan method list, IslamicFinder, ITL). Update on review.
+const IMSAKIYA_METHOD_REVIEWED_AR = '17 ديسمبر 2026';
+
+/** Arab League members: a national moon-sighting announcement exists for these. */
+const ARAB_COUNTRY_CODES = new Set([
+  'SA', 'AE', 'QA', 'KW', 'OM', 'BH', 'YE', 'IQ', 'SY', 'LB', 'JO', 'PS',
+  'EG', 'SD', 'LY', 'TN', 'DZ', 'MA', 'MR', 'SO', 'DJ', 'KM',
+]);
 
 // Precomputed at module load (build time) — avoids new Date() during render
 const _hijriYear = getUpcomingRamadanHijriYear();
@@ -92,15 +108,23 @@ export async function generateMetadata({ params }) {
 
   const { country, city } = resolved;
   const hijriYear = _hijriYear;
-  const { gregYear } = generateImsakiya(city, hijriYear);
+  const { gregYear, days } = generateImsakiya(city, hijriYear);
   const cityAr = city.name_ar || city.city_slug;
   const countryAr = country.name_ar || country.country_slug;
+  const firstDay = days[0];
 
-  const title = `إمساكية رمضان ${hijriYear} هـ / ${gregYear} في ${cityAr} — أوقات السحور والإفطار`;
-  const description = `إمساكية رمضان ${gregYear} في ${cityAr}، ${countryAr}: جدول كامل بأوقات السحور والإفطار وعدد ساعات الصيام لكل يوم — محسوبة فلكياً بدقة.`;
+  // Query data (GSC, 2026-12): searchers type "امساكية رمضان 2027 <city>" and
+  // "مواقيت الافطار رمضان 2027"; the Gregorian year leads, Hijri stays in brackets.
+  const title = `إمساكية رمضان ${gregYear} في ${cityAr} (${hijriYear} هـ): مواعيد السحور والإفطار`;
+  const description = firstDay?.suhoorAr && firstDay?.iftarAr
+    ? `إمساكية رمضان ${gregYear} في ${cityAr}: في أول يوم السحور حتى ${firstDay.suhoorAr} والإفطار ${firstDay.iftarAr}. جدول ${days.length} يوماً بمواقيت الإفطار وساعات الصيام، قابل للطباعة.`
+    : `إمساكية رمضان ${gregYear} في ${cityAr}، ${countryAr}: جدول كامل بمواعيد السحور والإفطار وعدد ساعات الصيام لكل يوم، قابل للطباعة.`;
   const url = `${SITE_URL}/imsakiya/${countrySlug}/${citySlug}`;
   const keywords = [
     `إمساكية رمضان ${gregYear} ${cityAr}`,
+    `امساكية شهر رمضان ${gregYear} ${cityAr}`,
+    `مواقيت الإفطار رمضان ${gregYear} ${cityAr}`,
+    `مواعيد السحور والإفطار ${cityAr}`,
     `إمساكية ${cityAr}`,
     `وقت الإفطار ${cityAr}`,
     `وقت السحور ${cityAr}`,
@@ -139,6 +163,39 @@ export default async function ImsakiyaCityPage({ params }) {
   const midDays = days.filter(d => d.ramadanDay >= 10 && d.ramadanDay <= 20);
   const sampleDay = midDays[Math.floor(midDays.length / 2)];
 
+  const firstDay = days[0];
+  const lastDay = days[days.length - 1];
+  const methodInfo = getImsakiyaMethodInfo(country.country_code);
+  const makkahFirst = getMakkahFastingMinutes(firstDay);
+  const fastVsMakkah = Number.isFinite(firstDay?.fastingMinutes) && Number.isFinite(makkahFirst)
+    ? firstDay.fastingMinutes - makkahFirst
+    : null;
+  const isMakkahZone = country.country_code === 'SA';
+  // Diaspora countries have no single national moon-sighting announcement, and many of their
+  // mosques use a smaller Fajr angle or a fixed timetable, so the gap can be large.
+  const isArabCountry = ARAB_COUNTRY_CODES.has(String(country.country_code || '').toUpperCase());
+  const sightingAr = isArabCountry
+    ? `بحسب إعلان رؤية الهلال في ${countryAr}`
+    : `بحسب ما تتبعه المساجد والمراكز الإسلامية في ${countryAr}`;
+  const mosqueGapAr = isArabCountry
+    ? 'فيظهر فرق من دقيقة إلى بضع دقائق.'
+    : 'وكثير من المساجد خارج البلاد العربية يعتمد زاوية فجر أصغر أو جدولاً ثابتاً، فقد يصل فرق الفجر إلى 20 دقيقة أو أكثر.';
+  // Eid al-Fitr = the day after the last day of the table (Umm al-Qura count).
+  const eidDate = new Date(Date.UTC(ramadanStart.year, ramadanStart.month - 1, ramadanStart.day + dayCount, 12));
+  const eidAr = `${eidDate.getUTCDate()} ${GREGORIAN_MONTHS_AR[eidDate.getUTCMonth() + 1]}`;
+  const latAr = `${Math.abs(city.lat).toFixed(2)}° ${city.lat >= 0 ? 'شمالاً' : 'جنوباً'}`;
+  const lonAr = `${Math.abs(city.lon).toFixed(2)}° ${city.lon >= 0 ? 'شرقاً' : 'غرباً'}`;
+  const isHighLatitude = Math.abs(city.lat) >= 48;
+  // Minimal, serializable rows for the live "today" box.
+  const liveDays = days.map((d) => ({
+    ramadanDay: d.ramadanDay,
+    fajrIso: d.fajrIso,
+    maghribIso: d.maghribIso,
+    suhoorAr: d.suhoorAr,
+    iftarAr: d.iftarAr,
+    fastingLabel: formatMinutesAr(d.fastingMinutes),
+  }));
+
   // JSON-LD schemas
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -154,19 +211,27 @@ export default async function ImsakiyaCityPage({ params }) {
   const faqItems = [
     {
       question: `متى أول يوم رمضان ${gregYear} في ${cityAr}؟`,
-      answer: `أول يوم رمضان ${hijriYear} هـ في ${cityAr} هو ${ramadanStart.day} ${GREGORIAN_MONTHS_AR[ramadanStart.month]} ${gregYear} وفق التقويم الأمّ القرى — قد يتقدم يوماً أو يتأخر يوماً برؤية الهلال في ${countryAr}.`,
+      answer: `يبدأ رمضان ${hijriYear} هـ في ${cityAr} يوم ${firstDay?.weekdayAr || ''} ${ramadanStart.day} ${GREGORIAN_MONTHS_AR[ramadanStart.month]} ${gregYear} حسب تقويم أم القرى، وقد يتقدم أو يتأخر يوماً ${sightingAr}. أول سحور ينتهي عند ${firstDay?.suhoorAr || '—'} وأول إفطار عند ${firstDay?.iftarAr || '—'}.`,
+    },
+    {
+      question: `ما مواقيت الإفطار في رمضان ${gregYear} في ${cityAr}؟`,
+      answer: `الإفطار عند أذان المغرب: ${firstDay?.iftarAr || '—'} في أول يوم و${lastDay?.iftarAr || '—'} في آخر يوم، ويتغير قليلاً كل يوم. الجدول أعلاه يعطيك وقت كل يوم.`,
     },
     {
       question: `كم عدد ساعات الصيام في رمضان ${gregYear} في ${cityAr}؟`,
-      answer: `تتراوح ساعات الصيام في ${cityAr} خلال رمضان ${gregYear} حول ${sampleDay?.fastingHours || '—'} يومياً في منتصف الشهر. تتفاوت الأوقات من أول الشهر لآخره بحسب مسار الشمس.`,
+      answer: `تصوم في ${cityAr} نحو ${formatMinutesAr(firstDay?.fastingMinutes)} في أول يوم و${formatMinutesAr(lastDay?.fastingMinutes)} في آخره، لأن ${(lastDay?.fastingMinutes ?? 0) >= (firstDay?.fastingMinutes ?? 0) ? 'النهار يطول' : 'النهار يقصر'} خلال الشهر.${fastVsMakkah !== null && !isMakkahZone && Math.abs(fastVsMakkah) >= 5 ? ` هذا ${fastVsMakkah > 0 ? 'أطول' : 'أقصر'} من صيام مكة المكرمة في اليوم نفسه ${withBaAr(formatMinutesAr(Math.abs(fastVsMakkah)))}.` : ''}`,
     },
     {
-      question: 'هل وقت السحور ووقت الفجر هو نفسه؟',
-      answer: 'نعم. وقت السحور هو الوقت الفاصل قبل الفجر — بمجرد دخول وقت الفجر يجب الإمساك. لذلك تُقدّر بعض الإمساكيات الورقية وقت الإمساك بنحو 10–15 دقيقة قبل الفجر احتياطاً، لكن الصحيح الفقهي هو دخول وقت الفجر.',
+      question: 'ما الفرق بين الإمساك والفجر؟',
+      answer: 'الصيام يبدأ بأذان الفجر، وهو الوقت المكتوب في عمود السحور. أما "الإمساك" في كثير من الإمساكيات المطبوعة فهو تنبيه احتياطي قبل الفجر بنحو 10 دقائق حتى تنهي سحورك بهدوء، وليس بداية الصيام.',
     },
     {
-      question: `كيف أتحقق من وقت الإفطار في ${cityAr} هذا الشهر؟`,
-      answer: `وقت الإفطار في ${cityAr} هو وقت المغرب. راجع الجدول أعلاه ليوم صيامك للحصول على الوقت الدقيق.`,
+      question: `لماذا يختلف الوقت هنا عن مسجدي في ${cityAr} بدقائق؟`,
+      answer: `نحسب الأوقات بطريقة ${methodInfo.label}${methodInfo.noteAr ? ` (${methodInfo.noteAr})` : ''}. بعض المساجد تستخدم زاوية فجر مختلفة أو تضيف دقائق احتياطاً، ${mosqueGapAr} إذا اختلف وقت مسجدك فاتبعه.`,
+    },
+    {
+      question: `متى عيد الفطر ${gregYear} في ${cityAr}؟`,
+      answer: `حسب تقويم أم القرى يكون عيد الفطر يوم ${eidAr} ${gregYear}، وموعده النهائي يحدده إعلان رؤية هلال شوال في ${countryAr}.`,
     },
   ];
 
@@ -208,18 +273,20 @@ export default async function ImsakiyaCityPage({ params }) {
           <section className="date-hero-panel date-hero-panel--single mb-10">
             <div className="date-hero-main">
               <p className="date-kicker m-0">
-                <CountryFlag code={country.country_code} /> {countryAr}
+                <CountryFlag code={country.country_code} /> {countryAr} · رمضان {hijriYear} هـ
               </p>
               <h1 className="date-hero-title">
-                إمساكية رمضان {hijriYear} هـ / {gregYear} في {cityAr}
+                إمساكية رمضان {gregYear} في {cityAr}
               </h1>
               <p className="date-hero-copy">
-                جدول أوقات السحور والإفطار لكل يوم من أيام رمضان في {cityAr}، {countryAr}.
+                مواعيد السحور والإفطار وساعات الصيام لكل يوم من رمضان في {cityAr}، {countryAr}.
               </p>
+              <ImsakiyaToday days={liveDays} cityAr={cityAr} />
               <p className="ims-caveat">
                 <Calendar size={16} aria-hidden="true" />
                 <span>
-                  <strong>تنبيه:</strong> الأوقات محسوبة فلكياً وفق تقويم أم القرى. قد يتقدم أول رمضان يوماً أو يتأخر يوماً بحسب رؤية الهلال في {countryAr}.
+                  <strong>بداية الشهر:</strong> حسب تقويم أم القرى، وقد تتقدم أو تتأخر يوماً {sightingAr}.
+                  {' '}<strong>الأوقات:</strong> طريقة {methodInfo.label}.
                 </span>
               </p>
             </div>
@@ -245,54 +312,83 @@ export default async function ImsakiyaCityPage({ params }) {
               <div className="date-stat-item">
                 <span className="date-stat-icon" aria-hidden="true"><Flame size={18} /></span>
                 <span className="date-stat-value">{sampleDay.fastingHours}</span>
-                <span className="date-stat-label">متوسط ساعات الصيام</span>
+                <span className="date-stat-label">ساعات الصيام منتصف الشهر</span>
               </div>
             )}
           </section>
 
           {/* Imsakiya Table */}
           <section className="date-section" aria-labelledby="imsakiya-table-heading">
-            <h2 id="imsakiya-table-heading" className="date-section-title">
-              جدول إمساكية رمضان {gregYear} — {cityAr}
-            </h2>
+            <div className="ims-table-head">
+              <h2 id="imsakiya-table-heading" className="date-section-title">
+                جدول إمساكية رمضان {gregYear} — {cityAr}
+              </h2>
+              <PrintImsakiyaButton />
+            </div>
+            <p className="ims-print-only">
+              إمساكية رمضان {gregYear} ({hijriYear} هـ) — {cityAr}، {countryAr} · طريقة {methodInfo.label} · miqatona.com
+            </p>
             <div className="table-wrapper">
-              <table className="table table--compact table--striped ims-table">
+              <table className="table table--compact ims-table">
+                <caption className="sr-only">مواعيد السحور والإفطار وساعات الصيام لكل يوم من رمضان {gregYear} في {cityAr}</caption>
                 <thead>
                   <tr>
-                    <th>اليوم</th>
-                    <th>التاريخ<span className="hidden sm:inline"> الميلادي</span></th>
-                    <th>السحور<span className="hidden sm:inline"> (الفجر)</span></th>
-                    <th>الإفطار<span className="hidden sm:inline"> (المغرب)</span></th>
-                    <th className="hidden md:table-cell">ساعات الصيام</th>
+                    <th scope="col">اليوم</th>
+                    <th scope="col">السحور حتى<span className="ims-th-note">أذان الفجر</span></th>
+                    <th scope="col">الإفطار<span className="ims-th-note">أذان المغرب</span></th>
+                    <th scope="col">الصيام</th>
                   </tr>
                 </thead>
                 <tbody>
                   {days.map((d) => {
                     const isLaylat = d.ramadanDay === 27;
+                    const startsAshra = d.ramadanDay === 11 || d.ramadanDay === 21;
+                    const rowClass = [
+                      isLaylat ? 'ims-table__qadr-row' : '',
+                      startsAshra ? 'ims-table__ashra-start' : '',
+                    ].filter(Boolean).join(' ') || undefined;
                     return (
-                      <tr key={d.ramadanDay} className={isLaylat ? 'ims-table__qadr-row' : undefined}>
-                        <td className="font-bold">
-                          {d.ramadanDay}
+                      <tr key={d.ramadanDay} className={rowClass} data-ims-day={d.ramadanDay}>
+                        <th scope="row" className="ims-table__day">
+                          <span className="ims-table__day-num">{d.ramadanDay}</span>
+                          <span className="ims-table__date">
+                            <span className="hidden sm:inline">{d.weekdayAr} </span>
+                            {d.gregDay} {GREGORIAN_MONTHS_AR[d.gregMonth]}
+                          </span>
                           {isLaylat && (
                             <span className="ims-table__qadr-tag">
                               <Sparkles size={11} aria-hidden="true" /> ليلة القدر
                             </span>
                           )}
-                        </td>
-                        <td className="text-secondary">
-                          <span className="hidden sm:inline">{d.weekdayAr} </span>
-                          {d.gregDay} {GREGORIAN_MONTHS_AR[d.gregMonth]}
-                        </td>
+                        </th>
                         <td className="ims-table__suhoor">{d.suhoorAr}</td>
                         <td className="ims-table__iftar">{d.iftarAr}</td>
-                        <td className="text-secondary hidden md:table-cell">{d.fastingHours}</td>
+                        <td className="ims-table__fast">{d.fastingHours}</td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
             </div>
+            <p className="ims-table-foot">
+              عيد الفطر المتوقع: <strong>{firstDay ? `${eidAr} ${eidDate.getUTCFullYear()}` : '—'}</strong> حسب تقويم أم القرى.
+              {' '}الإمساك الاحتياطي في الإمساكيات المطبوعة قبل الفجر بنحو 10 دقائق.
+            </p>
           </section>
+
+          {fastVsMakkah !== null && !isMakkahZone && Math.abs(fastVsMakkah) >= 5 ? (
+            <section className="date-section max-w-3xl" aria-labelledby="imsakiya-city-compare-heading">
+              <h2 id="imsakiya-city-compare-heading" className="date-section-title">
+                كم تصوم في {cityAr} مقارنة بمكة؟
+              </h2>
+              <p className="date-editorial-copy">
+                في أول يوم تصوم في {cityAr} <strong className="text-primary">{formatMinutesAr(firstDay.fastingMinutes)}</strong>،
+                وفي مكة المكرمة <strong className="text-primary">{formatMinutesAr(makkahFirst)}</strong>، أي أن صيامك{' '}
+                {fastVsMakkah > 0 ? 'أطول' : 'أقصر'} {withBaAr(formatMinutesAr(Math.abs(fastVsMakkah)))}.
+                {' '}وفي آخر يوم يصبح صيامك في {cityAr} {formatMinutesAr(lastDay.fastingMinutes)}.
+              </p>
+            </section>
+          ) : null}
 
           {/* Plain text — a heading and three sentences don't earn a bordered panel
               (DESIGN.md Law 4). */}
@@ -301,13 +397,17 @@ export default async function ImsakiyaCityPage({ params }) {
               كيف تُحسب الإمساكية؟
             </h2>
             <p className="date-editorial-copy">
-              <strong className="text-primary">وقت السحور = وقت الفجر:</strong> هو الوقت الذي يجب على الصائم الإمساك عنده. محسوب من موقع {cityAr} الجغرافي بدقة ({city.lat.toFixed(2)}° شمالاً، {city.lon.toFixed(2)}° شرقاً).
+              <strong className="text-primary">السحور ينتهي بأذان الفجر:</strong> عنده يبدأ الصيام. نحسبه لإحداثيات {cityAr} نفسها ({latAr}، {lonAr})، لا لمدينة أخرى في الدولة.
             </p>
             <p className="date-editorial-copy mt-3">
-              <strong className="text-primary">وقت الإفطار = وقت المغرب:</strong> هو الوقت الذي يحل فيه الإفطار ببداية غروب الشمس. يختلف كل يوم بضع دقائق بحسب تحرك الشمس.
+              <strong className="text-primary">الإفطار عند أذان المغرب:</strong> بعد غروب الشمس، ويتغير قليلاً كل يوم.
             </p>
             <p className="date-editorial-copy mt-3">
-              <strong className="text-primary">طريقة الحساب:</strong> تعتمد الأوقات على المعادلات الفلكية المعتمدة في {countryAr}. قد تختلف دقيقة أو دقيقتين عن الإمساكية الرسمية المطبوعة بسبب اختلاف طريقة التقريب.
+              <strong className="text-primary">طريقة الحساب:</strong> {methodInfo.label}{methodInfo.noteAr ? `، ${methodInfo.noteAr}` : ''}. إذا كان مسجدك يعتمد طريقة أخرى فاتبع توقيت مسجدك.
+              {isHighLatitude ? ` ولأن ${cityAr} تقع على خط عرض مرتفع، نطبق قاعدة خطوط العرض العليا عندما لا تنخفض الشمس إلى زاوية الفجر أو العشاء.` : ''}
+            </p>
+            <p className="date-editorial-copy mt-3 text-secondary">
+              آخر مراجعة لطريقة الحساب: {IMSAKIYA_METHOD_REVIEWED_AR}.
             </p>
           </section>
 
