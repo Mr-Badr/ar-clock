@@ -5499,7 +5499,7 @@
   },
   "dst-abolition-morocco": {
     "publishStatus": "published",
-    "retired": false,
+    "retired": true,
     "countryScope": "none",
     "distribution": "country_specific",
     "countryCodes": [

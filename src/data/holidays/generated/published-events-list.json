@@ -2152,15 +2152,6 @@
     "day": 18
   },
   {
-    "id": "dst-abolition-morocco",
-    "slug": "dst-abolition-morocco",
-    "name": "إلغاء الساعة الإضافية في المغرب",
-    "type": "estimated",
-    "category": "astronomy",
-    "_countryCode": "ma",
-    "date": "{{year}}-09-20"
-  },
-  {
     "id": "dst-usa",
     "slug": "dst-usa",
     "name": "تغيير الساعة في أمريكا",

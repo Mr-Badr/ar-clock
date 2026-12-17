@@ -26,6 +26,8 @@ import AdTopBanner from '@/components/ads/AdTopBanner';
 import HolidayDetailsSections from './HolidayDetailsSections';
 import CountryDatesSection, { CountryDatesSectionFallback } from './CountryDatesSection';
 import RelatedEventsBubbles from './RelatedEventsBubbles';
+import SeasonTimeline from './SeasonTimeline';
+import HijriMonthNow from './HijriMonthNow';
 import { featureFlags } from '@/lib/feature-flags';
 import { getHolidayMetadata } from '@/lib/holidays/metadata';
 import { getHolidayPageCriticalData } from '@/lib/holidays/page-data';
@@ -109,6 +111,7 @@ export default async function HolidayPage({ params }) {
   const {
     event,
     seo,
+    nowIso,
     calInfo,
     targetDate,
     remaining,
@@ -181,6 +184,10 @@ export default async function HolidayPage({ params }) {
               {displayTitle}
             </span>
           </h1>
+
+          {/* "WE ARE IN THIS MONTH NOW" — month-start Hijri pages, only while the month runs.
+              Sits before the answer: that week, searchers want the month they are living in. */}
+          <HijriMonthNow slug={slug} nowIso={nowIso} />
 
           {/* SEO answer capsule — stays in DOM for featured snippets */}
           {pageModel.hero.answerSummary && !event.__contentFlags?.hasHardcodedYear ? (
@@ -302,6 +309,9 @@ export default async function HolidayPage({ params }) {
             </span>
           )}
         </div>
+
+        {/* ── RAMADAN SEASON TIMELINE — Sha'ban → Eid key dates (season slugs only) ── */}
+        <SeasonTimeline slug={slug} hijriYear={hijriYearNum} />
 
         {/* ── SHARE BAR — WhatsApp · Telegram · X · Facebook · Copy ──────── */}
         <ShareBar

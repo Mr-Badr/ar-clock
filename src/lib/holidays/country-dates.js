@@ -1,5 +1,5 @@
 import { resolveAllHijriEvents } from '@/lib/hijri-resolver';
-import { COUNTRY_META, getCountryCalendarConfig } from '@/lib/calendar-config';
+import { COUNTRY_CALENDAR_CONFIG, COUNTRY_META, getCountryCalendarConfig } from '@/lib/calendar-config';
 import {
   COUNTRY_CODES,
   getCountryByCode,
@@ -32,13 +32,32 @@ function resolveAuthorRow(row, tokenContext) {
   };
 }
 
-function buildBaseNote(eventType, countryCode) {
+/**
+ * Countries without their own calendar entry fall back to Umm al-Qura, but that
+ * is OUR estimate, not their official calendar: local mosques/authorities there
+ * announce on their own (e.g. many European mosques follow Turkey's Diyanet).
+ */
+function hasOwnCalendarConfig(countryCode) {
+  return Boolean(COUNTRY_CALENDAR_CONFIG[String(countryCode || '').toLowerCase()]);
+}
+
+function hijriMethodLabel(countryCode) {
   const cfg = getCountryCalendarConfig(countryCode);
-  if (eventType === 'hijri') {
-    return cfg.localSighting
-      ? `${cfg.labelShort} — قد يختلف بيوم حسب إعلان الرؤية المحلية`
-      : `${cfg.labelShort} — تاريخ تقويمي معتمد`;
+  return hasOwnCalendarConfig(countryCode) ? cfg.labelShort : 'أم القرى (تقديري)';
+}
+
+function buildHijriNote(countryCode) {
+  const cfg = getCountryCalendarConfig(countryCode);
+  if (!hasOwnCalendarConfig(countryCode)) {
+    return `${hijriMethodLabel(countryCode)} — قد يختلف بيوم حسب إعلان الجهة الدينية المحلية`;
   }
+  return cfg.localSighting
+    ? `${cfg.labelShort} — قد يختلف بيوم حسب إعلان الرؤية المحلية`
+    : `${cfg.labelShort} — تاريخ تقويمي معتمد`;
+}
+
+function buildBaseNote(eventType, countryCode) {
+  if (eventType === 'hijri') return buildHijriNote(countryCode);
   if (eventType === 'estimated') return 'تاريخ تقديري قابل للتحديث حسب الإعلان الرسمي';
   if (eventType === 'monthly') return 'موعد شهري متكرر وفق الجهة المعتمدة';
   if (eventType === 'quarterly') return 'موعد ربع سنوي متكرر وفق الجهة المعتمدة';
@@ -76,17 +95,14 @@ async function buildHijriRow(event, countryCode, resolveHijriEvents) {
   const targetDate = new Date(targetIso);
   const weekday = formatWeekdayAr(targetDate);
   const dateLabel = formatGregorianAr(targetDate);
-  const cfg = getCountryCalendarConfig(countryCode);
 
   return {
     country: country.nameAr,
     flag: COUNTRY_META[countryCode]?.flag || '',
     code: countryCode,
     date: `${weekday}، ${dateLabel}`,
-    note: cfg.localSighting
-      ? `${cfg.labelShort} — قد يختلف بيوم حسب إعلان الرؤية المحلية`
-      : `${cfg.labelShort} — تاريخ تقويمي معتمد`,
-    method: cfg.labelShort,
+    note: buildHijriNote(countryCode),
+    method: hijriMethodLabel(countryCode),
   };
 }
 
