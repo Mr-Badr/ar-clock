@@ -14,12 +14,15 @@ import { getCachedNowIso } from '@/lib/date-utils';
 import { getCountryCalendarConfig } from './calendar-config.js';
 import { convertDate } from './date-adapter.ts';
 import { HIJRI_MONTHS_AR } from './holidays-engine.js';
+import { getHijriCountryOffset, shiftIsoDate } from './hijri-country-offsets.js';
 import { logError } from '@/lib/observability';
 
 function getCalendarMethodForCountry(countryCode) {
   const normalizedCode = String(countryCode || '').trim().toUpperCase();
   if (['SA', 'AE', 'KW', 'QA', 'BH', 'OM'].includes(normalizedCode)) return 'umalqura';
-  if (['TR'].includes(normalizedCode)) return 'astronomical';
+  // Turkey: Diyanet's published 1448 dates (Mi'raj 5 Jan, Berat 23 Jan, first fast
+  // Mon 8 Feb, Eid 9 Mar, Kurban 16 May 2027) match Umm al-Qura, while our
+  // "astronomical" algorithm put 1 Ramadan on Sun 7 Feb. Verified 2026-12-15.
   return 'umalqura';
 }
 
@@ -102,7 +105,11 @@ export async function resolveAllHijriEvents(events, options = {}) {
           toCalendar: 'gregorian',
           method,
         });
-        const iso = converted.formatted.iso;
+        // Officially announced month starts that differ from Umm al-Qura (e.g. Morocco).
+        const iso = shiftIsoDate(
+          converted.formatted.iso,
+          getHijriCountryOffset(ev._countryCode, year, ev.hijriMonth),
+        );
         const d = startOfUtcDay(`${iso}T00:00:00Z`);
         if (d >= now) {
           resolved = { 
