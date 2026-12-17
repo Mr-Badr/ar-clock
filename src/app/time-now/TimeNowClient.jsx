@@ -1,4 +1,5 @@
 'use client';
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { Globe2, MapPinned } from 'lucide-react';
@@ -29,7 +30,7 @@ function getTimeStr(tz) {
   if (!resolved) return null;
   try {
     return new Intl.DateTimeFormat('en-US', {
-      timeZone: resolved,
+      timeZone: effectiveTimeZone(resolved),
       hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
     }).format(new Date());
   } catch { return null; }

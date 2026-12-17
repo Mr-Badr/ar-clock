@@ -9,6 +9,7 @@
  *   2. Supabase DB via new queries  — cached with 'use cache' / cacheLife
  *   3. Nominatim geocode fallback   — for unknown cities only
  */
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 
 import { getCountryBySlug, getCountryByCode }                          from '@/lib/db/queries/countries';
 import { getCityBySlug, getTopCitiesByCountry, getCapitalCity, getCitiesByCountry,
@@ -488,35 +489,35 @@ export function detectGeoFromHeaders(request) {
 export function getTimeDataForTimezone(tz) {
   const now = new Date();
   const parts = new Intl.DateTimeFormat('en', {
-    timeZone: tz, hour: '2-digit', hour12: false,
+    timeZone: effectiveTimeZone(tz), hour: '2-digit', hour12: false,
     minute: '2-digit', second: '2-digit',
   }).formatToParts(now);
   const get = (t) => parseInt(parts.find(p => p.type === t)?.value ?? '0', 10);
   return {
     hours: get('hour'), minutes: get('minute'), seconds: get('second'),
-    dateStrAr:    new Intl.DateTimeFormat('ar-u-nu-latn', { timeZone: tz, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(now),
-    dateStrHijri: new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { timeZone: tz, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(now),
-    tzLabel:      new Intl.DateTimeFormat('en', { timeZone: tz, timeZoneName: 'long' }).formatToParts(now).find(p => p.type === 'timeZoneName')?.value ?? '',
-    utcOffset:    new Intl.DateTimeFormat('en', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(now).find(p => p.type === 'timeZoneName')?.value ?? '',
+    dateStrAr:    new Intl.DateTimeFormat('ar-u-nu-latn', { timeZone: effectiveTimeZone(tz), weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(now),
+    dateStrHijri: new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { timeZone: effectiveTimeZone(tz), weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(now),
+    tzLabel:      new Intl.DateTimeFormat('en', { timeZone: effectiveTimeZone(tz), timeZoneName: 'long' }).formatToParts(now).find(p => p.type === 'timeZoneName')?.value ?? '',
+    utcOffset:    new Intl.DateTimeFormat('en', { timeZone: effectiveTimeZone(tz), timeZoneName: 'shortOffset' }).formatToParts(now).find(p => p.type === 'timeZoneName')?.value ?? '',
     ianaTimezone: tz,
   };
 }
 
 export function getUtcOffsetStr(tz) {
-  return new Intl.DateTimeFormat('en', { timeZone: tz, timeZoneName: 'shortOffset' })
+  return new Intl.DateTimeFormat('en', { timeZone: effectiveTimeZone(tz), timeZoneName: 'shortOffset' })
     .formatToParts(new Date()).find(p => p.type === 'timeZoneName')?.value ?? 'UTC';
 }
 
 export function getCountriesWithSameOffset(ianaTimezone) {
   // Kept for API compat — not used in prerendered pages, safe for runtime
   const now       = new Date();
-  const offsetStr = new Intl.DateTimeFormat('en', { timeZone: ianaTimezone, timeZoneName: 'shortOffset' })
+  const offsetStr = new Intl.DateTimeFormat('en', { timeZone: effectiveTimeZone(ianaTimezone), timeZoneName: 'shortOffset' })
     .formatToParts(now).find(p => p.type === 'timeZoneName')?.value ?? 'UTC';
 
   return citiesFallback
     .filter(c => {
       try {
-        const o = new Intl.DateTimeFormat('en', { timeZone: c.timezone, timeZoneName: 'shortOffset' })
+        const o = new Intl.DateTimeFormat('en', { timeZone: effectiveTimeZone(c.timezone), timeZoneName: 'shortOffset' })
           .formatToParts(now).find(p => p.type === 'timeZoneName')?.value;
         return o === offsetStr && c.timezone !== ianaTimezone;
       } catch { return false; }

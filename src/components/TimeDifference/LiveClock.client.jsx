@@ -1,4 +1,5 @@
 'use client';
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 import React, { useState, useEffect } from 'react';
 
 export default function LiveClock({ timezone, className = "" }) {
@@ -15,7 +16,7 @@ export default function LiveClock({ timezone, className = "" }) {
   if (!time) return <div className={`h-8 w-32 animate-pulse bg-[var(--bg-subtle)] rounded ${className}`}></div>;
 
   const formatted = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
-    timeZone: timezone,
+    timeZone: effectiveTimeZone(timezone),
     hour: 'numeric',
     minute: '2-digit',
     second: '2-digit',

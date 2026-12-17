@@ -1,5 +1,6 @@
 'use client'
 
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 /**
  * TimeDifferenceLiveCard.client.jsx
  * ─────────────────────────────────────────────────────────────────────────────
@@ -41,7 +42,7 @@ const REFERENCE_CITIES = [
 function liveTime(timezone, date) {
   try {
     return date.toLocaleTimeString('en-US', {
-      timeZone: timezone,
+      timeZone: effectiveTimeZone(timezone),
       hour:     '2-digit',
       minute:   '2-digit',
       second:   '2-digit',
@@ -59,7 +60,7 @@ function liveTime(timezone, date) {
 function getOffsetMinutes(tz, date) {
   try {
     const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: tz,
+      timeZone: effectiveTimeZone(tz),
       year: 'numeric', month: 'numeric', day: 'numeric',
       hour: 'numeric', minute: 'numeric', second: 'numeric',
       hour12: false,

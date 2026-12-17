@@ -1,3 +1,4 @@
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 function toReferenceDate(referenceDateOrIso) {
   if (!referenceDateOrIso) return new Date();
   if (referenceDateOrIso instanceof Date) return referenceDateOrIso;
@@ -12,7 +13,7 @@ export function getOffsetLabelForTimezone(timezone, referenceDateOrIso) {
   try {
     const referenceDate = toReferenceDate(referenceDateOrIso);
     return new Intl.DateTimeFormat('en', {
-      timeZone: timezone,
+      timeZone: effectiveTimeZone(timezone),
       timeZoneName: 'shortOffset',
     }).formatToParts(referenceDate).find((part) => part.type === 'timeZoneName')?.value ?? '';
   } catch {
@@ -76,7 +77,7 @@ export function getTimeNowSeoFacts({ timezone, utcOffset, referenceDateOrIso, pl
 
   try {
     gregorianDateAr = new Intl.DateTimeFormat('ar-u-nu-latn', {
-      timeZone: timezone,
+      timeZone: effectiveTimeZone(timezone),
       weekday: 'long',
       year: 'numeric',
       month: 'long',
@@ -86,7 +87,7 @@ export function getTimeNowSeoFacts({ timezone, utcOffset, referenceDateOrIso, pl
 
   try {
     hijriDateAr = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', {
-      timeZone: timezone,
+      timeZone: effectiveTimeZone(timezone),
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -163,7 +164,7 @@ const ARAB_CALL_REFERENCES = [
 function getUtcOffsetHours(timezone, referenceDate) {
   try {
     const label = new Intl.DateTimeFormat('en', {
-      timeZone: timezone,
+      timeZone: effectiveTimeZone(timezone),
       timeZoneName: 'shortOffset',
     }).formatToParts(referenceDate).find((p) => p.type === 'timeZoneName')?.value ?? '';
 
@@ -241,8 +242,28 @@ export function buildCityTimeNowFaqItems({
       q: `كيف أقارن توقيت ${cityAr} بمدينة أخرى؟`,
       a: `بعد معرفة الوقت المحلي في ${cityAr} يمكنك الانتقال إلى أداة فرق التوقيت أو إلى صفحات المدن داخل ${countryAr} لمعرفة الفارق الفعلي قبل السفر أو الاجتماعات أو المتابعة اليومية.`,
     },
+    // Egypt-only: answers the Egyptian-dialect queries this page already gets
+    // impressions for in GSC ("الساعه كام دلوقتي", "...بالتوقيت الجديد").
+    ...buildEgyptDialectFaqItems(countrySlug, cityAr),
     // Diaspora-specific: best call time from Arab world
     ...buildDiasporaFaqItems(countrySlug, cityAr, timezone, referenceDateOrIso),
+  ];
+}
+
+function buildEgyptDialectFaqItems(countrySlug, cityAr) {
+  if (countrySlug !== 'egypt') return [];
+  // No offset number here on purpose: the page-level offset is computed at a
+  // fixed summer date, so it reads GMT+3 even in winter. The DST answer below
+  // gives both offsets instead.
+  return [
+    {
+      q: `الساعه كام دلوقتي في ${cityAr}؟`,
+      a: `الساعة دلوقتي في ${cityAr} هي اللي ظاهرة في الساعة الحية أعلى الصفحة، بتوقيت مصر الرسمي، وبتتحدث كل ثانية من غير ما تعمل تحديث للصفحة. التوقيت ده واحد في كل محافظات مصر، فالساعة في ${cityAr} هي نفسها في القاهرة والإسكندرية وأسوان.`,
+    },
+    {
+      q: 'الساعه كام دلوقتي بالتوقيت الجديد؟',
+      a: 'مصر بتطبق التوقيت الصيفي من آخر جمعة في أبريل لحد آخر خميس في أكتوبر: الساعة بتتقدم 60 دقيقة فتبقى مصر على UTC+3، وبعدها بترجع للتوقيت الشتوي UTC+2. الساعة الحية فوق بتحسب ده لوحدها، فاللي قدامك هو الوقت الصح سواء كنا في الصيفي أو الشتوي.',
+    },
   ];
 }
 

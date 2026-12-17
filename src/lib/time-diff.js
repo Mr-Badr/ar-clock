@@ -1,3 +1,4 @@
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 export function getTimeDifference(fromTz, toTz, inputDate = new Date()) {
   try {
     const d = new Date(inputDate);
@@ -7,7 +8,7 @@ export function getTimeDifference(fromTz, toTz, inputDate = new Date()) {
 
     const getOffsetMinutes = (tz, targetDate) => {
       const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: tz,
+        timeZone: effectiveTimeZone(tz),
         year: 'numeric', month: 'numeric', day: 'numeric',
         hour: 'numeric', minute: 'numeric', second: 'numeric',
         hour12: false
@@ -63,7 +64,7 @@ export function getTimeDifference(fromTz, toTz, inputDate = new Date()) {
 
     const formatTimeAr = (tz, date) => {
       return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
-        timeZone: tz,
+        timeZone: effectiveTimeZone(tz),
         hour: 'numeric',
         minute: 'numeric',
         hour12: true
@@ -72,7 +73,7 @@ export function getTimeDifference(fromTz, toTz, inputDate = new Date()) {
 
     const formatTimeEn = (tz, date) => {
       return new Intl.DateTimeFormat('en-US', {
-        timeZone: tz,
+        timeZone: effectiveTimeZone(tz),
         hour: 'numeric',
         minute: '2-digit',
         hour12: true

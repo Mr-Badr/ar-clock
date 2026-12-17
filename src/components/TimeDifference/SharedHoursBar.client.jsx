@@ -1,5 +1,6 @@
 'use client';
 
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 /**
  * SharedHoursBar — the page's single 24-hour overlap visual.
  * Replaces three previously-duplicated widgets (DualLiveClock's OverlapBar,
@@ -23,7 +24,7 @@ function fmtTime(totalMins) {
 function nowHourIn(tz) {
   try {
     const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: tz, hour: 'numeric', minute: 'numeric', hour12: false,
+      timeZone: effectiveTimeZone(tz), hour: 'numeric', minute: 'numeric', hour12: false,
     }).formatToParts(new Date());
     const h = parseInt(parts.find(p => p.type === 'hour')?.value ?? '0', 10) % 24;
     const m = parseInt(parts.find(p => p.type === 'minute')?.value ?? '0', 10);

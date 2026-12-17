@@ -64,6 +64,12 @@ import {
   getTimeNowSeoFacts,
 } from '@/lib/time-now-content';
 import { getSolarPrayerFacts } from '@/lib/solar-prayer-facts';
+import {
+  describeNextChangeAr,
+  formatOffsetLabel,
+  getOffsetStatus,
+  getStaticOffsetSummary,
+} from '@/lib/time-now-offset';
 import { getCountryFacts, formatPopulationAr, formatAreaAr } from '@/lib/geo/country-facts';
 import { logger, serializeError } from '@/lib/logger';
 
@@ -111,13 +117,12 @@ export async function generateStaticParams() {
     : [];
 }
 
+const FACT_ORDER = { utc: 0, 'date-gregorian': 1, dst: 2, 'date-hijri': 3, sun: 4, 'day-length': 5 };
+
+// Season-neutral label for static output (was a fixed summer date, so DST
+// countries showed their summer offset all year). Sections use nowIso instead.
 function getUtcOffsetStr(timezone) {
-  try {
-    const parts = new Intl.DateTimeFormat('en', {
-      timeZone: timezone, timeZoneName: 'shortOffset',
-    }).formatToParts(new Date('2025-06-01T12:00:00Z'));
-    return parts.find((p) => p.type === 'timeZoneName')?.value ?? '';
-  } catch { return ''; }
+  return getStaticOffsetSummary(timezone)?.label || '';
 }
 
 function isValidCityRecord(city) {
@@ -179,14 +184,14 @@ export async function generateMetadata({ params }) {
 
     return {
       title: `الوقت الآن في ${countryAr} | الساعة والتاريخ والمدن`,
-      description: `الوقت الآن في ${countryAr} — ${cityAr} UTC ${offset}. ساعة حية، التاريخ المحلي، التوقيت الصيفي، ومدن الدولة كاملة.`,
+      description: `الوقت الآن في ${countryAr} بالثانية حسب توقيت ${cityAr} (${offset}). ساعة حية، تاريخ اليوم هجري وميلادي${getStaticOffsetSummary(timezone)?.hasChange ? '، وموعد تغيير الساعة القادم' : ''}، ومدن ${countryAr}.`,
       keywords: buildTimeNowKeywords({
         countryAr,
         countryEn: country.name_en,
         cityAr,
         cityEn: capital?.name_en,
         timezone,
-        utcOffset: offset,
+        utcOffset: formatOffsetLabel(getStaticOffsetSummary(timezone)?.standard ?? NaN),
       }),
       metadataBase: new URL(BASE),
       alternates: {
@@ -198,7 +203,7 @@ export async function generateMetadata({ params }) {
         url: `${BASE}/time-now/${countrySlug}`,
         siteName: SITE_BRAND,
         title: `الوقت الآن في ${countryAr} | الساعة والتاريخ والمدن`,
-        description: `ساعة ${countryAr} الآن مع توقيت ${cityAr}، التاريخ المحلي، منطقة IANA، فرق UTC ${offset}، وروابط المدن وفرق التوقيت.`,
+        description: `ساعة ${countryAr} الآن مع توقيت ${cityAr}، التاريخ المحلي، بتوقيت ${offset}، وروابط المدن وفرق التوقيت.`,
         images: [{
           url: `${BASE}/time-now/${countrySlug}/opengraph-image`,
           width: 1200,
@@ -209,7 +214,7 @@ export async function generateMetadata({ params }) {
       twitter: {
         card: 'summary_large_image',
         title: `الوقت الان في ${countryAr} | ${cityAr}`,
-        description: `${countryAr} الآن: UTC ${offset}. ساعة حية، التاريخ المحلي، وروابط مدن الدولة.`,
+        description: `${countryAr} الآن بتوقيت ${offset}. ساعة حية، التاريخ المحلي، وروابط مدن الدولة.`,
         images: [`${BASE}/time-now/${countrySlug}/opengraph-image`],
       },
       robots: {
@@ -413,7 +418,7 @@ export default async function CountryTimePage({ params }) {
                 الوقت الآن في <span className="text-accent">{countryAr}</span>
               </h1>
               <p className={routeStyles.heroLead}>
-                الوقت الآن في {countryAr} يُعرض حسب توقيت {cityAr}: سترى الساعة الحالية، التاريخ المحلي، المنطقة الزمنية {utcOffset || timezone}، وروابط جميع المدن المدعومة. إذا كان موعدك للسفر أو العمل، تحقق من المدينة وفرق UTC قبل تثبيت الموعد.
+                الساعة الحية أدناه تعرض الوقت في {countryAr} بالثانية حسب توقيت {cityAr}، ومعها تاريخ اليوم بالهجري والميلادي وروابط كل مدن {countryAr}.
               </p>
             </div>
 
@@ -460,7 +465,7 @@ async function CountryTimePageSections({
   countryUtilityLinks,
   cityAr,
   timezone,
-  utcOffset,
+  utcOffset: staticOffset,
 }) {
   try {
     const [cities, nowIso, allCountries] = await Promise.all([
@@ -471,6 +476,9 @@ async function CountryTimePageSections({
     const safeCities = Array.isArray(cities) ? cities.filter(isValidCityRecord) : [];
     const featuredCities = safeCities.slice(0, 30);
     const safeAllCountries = Array.isArray(allCountries) ? allCountries : [];
+    const offsetStatus = getOffsetStatus(timezone, nowIso);
+    const utcOffset = offsetStatus?.currentLabel || staticOffset;
+    const nextChangeAr = describeNextChangeAr(offsetStatus);
     const timeFacts = getTimeNowSeoFacts({
       timezone,
       utcOffset,
@@ -512,14 +520,20 @@ async function CountryTimePageSections({
       } : null,
       {
         key: 'utc',
-        label: `منطقة ${countryAr} الزمنية`,
-        value: timeFacts.offsetLabel || utcOffset || timezone,
+        label: `توقيت ${countryAr} الآن`,
+        value: utcOffset || timezone,
         ltr: true,
       },
-      {
+      offsetStatus?.hasChange ? {
         key: 'dst',
-        label: 'حالة التوقيت الصيفي',
-        value: timeFacts.hasDst ? 'تتغيّر مع التوقيت الصيفي' : 'إزاحة ثابتة طوال السنة',
+        label: offsetStatus.seasonLabel ? `${countryAr} الآن على ${offsetStatus.seasonLabel}` : 'تغيير الساعة',
+        value: nextChangeAr || 'لا يوجد تغيير للساعة خلال الأشهر القادمة',
+        wide: true,
+      } : {
+        key: 'dst',
+        label: 'تغيير الساعة',
+        value: `لا يوجد، ${countryAr} على ${utcOffset} طوال السنة`,
+        wide: true,
       },
       solarFacts ? {
         key: 'sun',
@@ -554,7 +568,9 @@ async function CountryTimePageSections({
         value: countryFacts.callingCode,
         ltr: true,
       } : null,
-    ].filter(Boolean);
+    ].filter(Boolean)
+      // Time facts first (what the visitor came for), place facts after.
+      .sort((x, y) => (FACT_ORDER[x.key] ?? 99) - (FACT_ORDER[y.key] ?? 99));
     const sameOffsetCountries = getCountriesSharingCurrentOffset(safeAllCountries, {
       referenceTimezone: timezone,
       referenceDateOrIso: nowIso,

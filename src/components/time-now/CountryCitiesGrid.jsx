@@ -1,4 +1,5 @@
 'use client';
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 import { useMemo, useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -82,7 +83,7 @@ function getCityDisplayTimeShort(tz) {
   try {
     const now = new Date();
     const parts = new Intl.DateTimeFormat('en', {
-      timeZone: tz,
+      timeZone: effectiveTimeZone(tz),
       hour: '2-digit', hour12: false,
       minute: '2-digit',
     }).formatToParts(now);

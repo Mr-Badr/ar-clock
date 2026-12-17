@@ -4,6 +4,8 @@
  * 
  * Utilities for country-related data.
  */
+import { effectiveTimeZone } from '@/lib/tz-overrides';
+
 
 /**
  * Maps common country codes or aliases to valid IANA timezone names.
@@ -68,9 +70,9 @@ const TZ_MAP = {
 export function getSafeTimezone(tz) {
   if (!tz) return null;
   // If it's already a valid IANA zone (contains /), return it
-  if (tz.includes('/')) return tz;
+  if (tz.includes('/')) return effectiveTimeZone(tz);
   // Try mapping
-  return TZ_MAP[tz.toUpperCase()] || null;
+  return effectiveTimeZone(TZ_MAP[tz.toUpperCase()]) || null;
 }
 
 /**

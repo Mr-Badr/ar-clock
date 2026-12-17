@@ -36,6 +36,7 @@ import SearchCity from '@/components/SearchCityWrapper.client';
 import CountryCitiesGrid from '@/components/time-now/CountryCitiesGrid';
 import TimezoneInfoCard from '@/components/time-now/TimezoneInfoCard';
 import SameTimezoneCountries from '@/components/time-now/SameTimezoneCountries';
+import CityDifferenceTable from '@/components/time-now/CityDifferenceTable';
 import TimeNowFAQ from '@/components/time-now/TimeNowFAQ';
 import RelatedSearches from '@/components/time-now/RelatedSearches';
 import GeoInternalLinks from '@/components/seo/GeoInternalLinks';
@@ -61,6 +62,12 @@ import {
   getTimeNowSeoFacts,
 } from '@/lib/time-now-content';
 import { getSolarPrayerFacts } from '@/lib/solar-prayer-facts';
+import {
+  describeNextChangeAr,
+  formatOffsetLabel,
+  getOffsetStatus,
+  getStaticOffsetSummary,
+} from '@/lib/time-now-offset';
 import { getCountryFacts, formatPopulationAr, formatAreaAr } from '@/lib/geo/country-facts';
 import { logger, serializeError } from '@/lib/logger';
 
@@ -109,16 +116,32 @@ export async function generateStaticParams() {
   return merged.filter((item) => isRouteSlug(item?.country) && isRouteSlug(item?.city));
 }
 
+// Season-neutral offset label for static output (metadata, prerendered shell).
+// It used to be computed at a fixed summer date, which made every DST city
+// state its summer offset all year (Cairo showed GMT+3 in December).
+// Sections that receive the cached nowIso use the real current offset instead.
 function getUtcOffsetStr(timezone) {
-  try {
-    const parts = new Intl.DateTimeFormat('en', {
-      timeZone: timezone, timeZoneName: 'shortOffset',
-    }).formatToParts(new Date('2025-06-01T12:00:00Z'));
-    return parts.find((p) => p.type === 'timeZoneName')?.value ?? '';
-  } catch { return ''; }
+  return getStaticOffsetSummary(timezone)?.label || '';
 }
 
-function buildCityTimeTitle(cityAr, countryAr) {
+// Title test (started 2026-12-15, see .claude/GROWTH_ROADMAP.md H-7):
+// Egypt cities get the Egyptian-dialect question searchers actually type,
+// Morocco/Algeria cities get the "كم الساعة الآن في" question form; every
+// other country keeps the original title as the control group.
+const TITLE_TEST_DIALECT = new Set(['egypt']);
+const TITLE_TEST_QUESTION = new Set(['morocco', 'algeria']);
+
+function buildCityTimeTitle(cityAr, countryAr, countrySlug) {
+  if (TITLE_TEST_DIALECT.has(countrySlug)) {
+    const t = `الساعة كام دلوقتي في ${cityAr}؟ الوقت الآن في ${countryAr} بالثانية`;
+    if (t.length <= 66) return t;
+    return `الساعة كام دلوقتي في ${cityAr}؟ الوقت الآن بالثانية`;
+  }
+  if (TITLE_TEST_QUESTION.has(countrySlug)) {
+    const t = `كم الساعة الآن في ${cityAr}؟ توقيت ${countryAr} بالثانية`;
+    if (t.length <= 66) return t;
+    return `كم الساعة الآن في ${cityAr}؟ الوقت بالثانية`;
+  }
   const full = `الوقت الآن في ${cityAr}، ${countryAr} — ساعة حية وتاريخ اليوم`;
   if (full.length <= 72) return full;
   const mid = `الوقت الآن في ${cityAr} — ساعة حية وتاريخ اليوم`;
@@ -178,7 +201,12 @@ export async function generateMetadata({ params }) {
     const cityAr = city.name_ar || city.name_en;
     const countryAr = country.name_ar || country.name_en;
     const offset = getUtcOffsetStr(city.timezone);
-    const title = buildCityTimeTitle(cityAr, countryAr);
+    const title = buildCityTimeTitle(cityAr, countryAr, countrySlug);
+    const offsetSummary = getStaticOffsetSummary(city.timezone);
+    const changeNote = offsetSummary?.hasChange ? '، وموعد تغيير الساعة القادم' : '';
+    const description = TITLE_TEST_DIALECT.has(countrySlug)
+      ? `اعرف الساعة كام دلوقتي في ${cityAr} بالثانية، بتوقيت ${countryAr} الرسمي (${offset})، مع تاريخ اليوم هجري وميلادي${changeNote}.`
+      : `الوقت الآن في ${cityAr}، ${countryAr} بالثانية (${offset}). ساعة حية وتاريخ اليوم هجري وميلادي${changeNote || '، مع المنطقة الزمنية'}.`;
     const policy = GEO_ROUTE_INDEXING_POLICIES.timeNow;
     const isIndexableCity = isSeoIndexableCityParams(
       { country: countrySlug, city: citySlug },
@@ -187,14 +215,14 @@ export async function generateMetadata({ params }) {
 
     return {
       title,
-      description: `الوقت الآن في ${cityAr}، ${countryAr} — UTC ${offset}. ساعة حية، التاريخ المحلي، المنطقة الزمنية IANA، وحالة التوقيت الصيفي.`,
+      description,
       keywords: buildTimeNowKeywords({
         countryAr,
         countryEn: country.name_en,
         cityAr,
         cityEn: city.name_en,
         timezone: city.timezone,
-        utcOffset: offset,
+        utcOffset: offsetSummary ? formatOffsetLabel(offsetSummary.standard) : '',
       }),
       metadataBase: new URL(BASE),
       alternates: {
@@ -206,7 +234,7 @@ export async function generateMetadata({ params }) {
         url: `${BASE}/time-now/${countrySlug}/${citySlug}`,
         siteName: SITE_BRAND,
         title: `الوقت الآن في ${cityAr}، ${countryAr}`,
-        description: `ساعة ${cityAr} الآن مع التاريخ المحلي، فرق UTC ${offset}، منطقة IANA، وروابط فرق التوقيت.`,
+        description: `ساعة ${cityAr} الآن مع التاريخ المحلي، بتوقيت ${offset}، وروابط فرق التوقيت.`,
         images: [{
           url: `${BASE}/time-now/${countrySlug}/${citySlug}/opengraph-image`,
           width: 1200,
@@ -217,7 +245,7 @@ export async function generateMetadata({ params }) {
       twitter: {
         card: 'summary_large_image',
         title: `الوقت الآن في ${cityAr} | التوقيت المحلي`,
-        description: `${cityAr} الآن: UTC ${offset}. ساعة حية، التاريخ المحلي، وروابط المدينة.`,
+        description: `${cityAr} الآن بتوقيت ${offset}. ساعة حية، التاريخ المحلي، وروابط المدينة.`,
         images: [`${BASE}/time-now/${countrySlug}/${citySlug}/opengraph-image`],
       },
       robots: {
@@ -407,7 +435,7 @@ export default async function CityTimePage({ params }) {
     '@id': `${cityPageId}#webpage`,
     name: `الوقت الان في ${cityAr}، ${countryAr}`,
     url: cityPageId,
-    description: `الوقت الحالي في ${cityAr} بدقة حتى الثانية مع التاريخ المحلي، فرق UTC ${offset}، منطقة IANA، حالة التوقيت الصيفي، وروابط فرق التوقيت.`,
+    description: `الوقت الحالي في ${cityAr} بدقة حتى الثانية مع التاريخ المحلي، بتوقيت ${offset}، وروابط فرق التوقيت.`,
     inLanguage: 'ar',
     breadcrumb: { '@id': `${cityPageId}#breadcrumb` },
     about: { '@id': `${cityPageId}#place` },
@@ -471,12 +499,8 @@ export default async function CityTimePage({ params }) {
                 الوقت الآن في <span className="text-accent">{cityAr}</span>، {countryAr}
               </h1>
               <p className={routeStyles.heroLead}>
-                الوقت الآن في {cityAr}، {countryAr} هو التوقيت المحلي المرتبط بالمنطقة {city.timezone} وإزاحة {offset || city.timezone}. ستجد الساعة الحية والتاريخ، ثم فرق التوقيت ومدن {countryAr} الأخرى.
+                الساعة الحية أدناه تعرض الوقت في {cityAr} بالثانية حسب توقيت {countryAr} الرسمي، ومعها تاريخ اليوم بالهجري والميلادي.
               </p>
-            </div>
-
-            <div className={routeStyles.searchWrap}>
-              <SearchCity mode="time-now" />
             </div>
 
             <div className={routeStyles.clockWrap}>
@@ -490,6 +514,11 @@ export default async function CityTimePage({ params }) {
                   countryCode={country.country_code}
                 />
               </Suspense>
+            </div>
+
+            {/* Search sits under the clock: visitors come for the time first. */}
+            <div className={routeStyles.searchWrap}>
+              <SearchCity mode="time-now" />
             </div>
           </div>
         </section>
@@ -522,7 +551,7 @@ async function CityTimePageSections({
   country,
   countryAr,
   countrySlug,
-  offset,
+  offset: staticOffset,
 }) {
   try {
     const [nowIso, siblingCities, allCountries, capitalCity] = await Promise.all([
@@ -536,6 +565,9 @@ async function CityTimePageSections({
       : [];
     const visibleSiblingCities = safeSiblingCities.filter(c => c.city_slug !== citySlug);
     const safeAllCountries = Array.isArray(allCountries) ? allCountries : [];
+    const offsetStatus = getOffsetStatus(city.timezone, nowIso);
+    const offset = offsetStatus?.currentLabel || staticOffset;
+    const nextChangeAr = describeNextChangeAr(offsetStatus);
     const timeFacts = getTimeNowSeoFacts({
       timezone: city.timezone,
       utcOffset: offset,
@@ -552,7 +584,7 @@ async function CityTimePageSections({
     });
     const countryFacts = getCountryFacts(country.country_code);
     const capitalAr = city.is_capital ? null : (capitalCity?.name_ar || capitalCity?.name_en || null);
-    const quickFactItems = [
+    const placeFactItems = [
       city.is_capital
         ? { key: 'capital', label: `عاصمة ${countryAr}`, value: cityAr }
         : (capitalAr ? { key: 'capital', label: `عاصمة ${countryAr}`, value: capitalAr } : null),
@@ -571,27 +603,35 @@ async function CityTimePageSections({
         label: 'المنطقة الجغرافية',
         value: countryFacts.subregionAr || countryFacts.regionAr,
       } : null,
+    ];
+    const timeFactItems = [
+      {
+        key: 'utc',
+        label: `توقيت ${cityAr} الآن`,
+        value: offset || city.timezone,
+        ltr: true,
+      },
       timeFacts.gregorianDateAr ? {
         key: 'date-gregorian',
         label: 'التاريخ الميلادي اليوم',
         value: timeFacts.gregorianDateAr,
       } : null,
+      offsetStatus?.hasChange ? {
+        key: 'dst',
+        label: offsetStatus.seasonLabel ? `${countryAr} الآن على ${offsetStatus.seasonLabel}` : 'تغيير الساعة',
+        value: nextChangeAr || 'لا يوجد تغيير للساعة خلال الأشهر القادمة',
+        wide: true,
+      } : {
+        key: 'dst',
+        label: 'تغيير الساعة',
+        value: `لا يوجد، ${countryAr} على ${offset} طوال السنة`,
+        wide: true,
+      },
       timeFacts.hijriDateAr ? {
         key: 'date-hijri',
         label: 'التاريخ الهجري اليوم',
         value: timeFacts.hijriDateAr,
       } : null,
-      {
-        key: 'utc',
-        label: `منطقة ${cityAr} الزمنية`,
-        value: timeFacts.offsetLabel || offset || city.timezone,
-        ltr: true,
-      },
-      {
-        key: 'dst',
-        label: 'حالة التوقيت الصيفي',
-        value: timeFacts.hasDst ? 'تتغيّر مع التوقيت الصيفي' : 'إزاحة ثابتة طوال السنة',
-      },
       solarFacts ? {
         key: 'sun',
         label: 'الشروق والغروب اليوم',
@@ -603,6 +643,10 @@ async function CityTimePageSections({
         label: 'طول النهار',
         value: solarFacts.dayLengthLabel,
       } : null,
+    ];
+    const quickFactItems = [
+      ...timeFactItems,
+      ...placeFactItems,
       countryFacts?.areaKm2 ? {
         key: 'area',
         label: `مساحة ${countryAr}`,
@@ -662,6 +706,16 @@ async function CityTimePageSections({
           />
         </section>
 
+        <section className={`container mx-auto px-4 ${routeStyles.sectionBand}`}>
+          <CityDifferenceTable
+            cityAr={cityAr}
+            countrySlug={countrySlug}
+            citySlug={citySlug}
+            timezone={city.timezone}
+            nowIso={nowIso}
+          />
+        </section>
+
         {visibleSiblingCities.length > 0 && (
           <section
             aria-labelledby="cities-grid-h2"
@@ -706,41 +760,6 @@ async function CityTimePageSections({
           />
         </section>
 
-        <section aria-labelledby="city-time-use-heading" className={`container mx-auto px-4 ${routeStyles.sectionBand}`}>
-            <div className={routeStyles.sectionHead}>
-              <h2 id="city-time-use-heading" className={routeStyles.sectionTitle}>
-                كيف تستخدم وقت {cityAr} دون خطأ؟
-              </h2>
-              <p className={routeStyles.sectionCopy}>
-                السؤال ليس دائماً “كم الساعة؟”. أحياناً تريد معرفة هل الوقت مناسب للاتصال، أو هل موعد العمل سيقع في يوم مختلف عند الطرف الآخر.
-              </p>
-            </div>
-
-            <div className={routeStyles.insightGrid}>
-              <article className={routeStyles.insightCard}>
-                <span className={routeStyles.insightKicker}>يوم محلي دقيق</span>
-                <h3>عندما يكون القرار داخل {cityAr}</h3>
-                <p>
-                  ابدأ بالوقت والتاريخ هنا مباشرة. هذا أدق من الاعتماد على صفحة الدولة عندما يكون سؤالك عن بداية اليوم المحلي في {cityAr} تحديداً.
-                </p>
-              </article>
-              <article className={routeStyles.insightCard}>
-                <span className={routeStyles.insightKicker}>اجتماع أو مكالمة</span>
-                <h3>عندما يكون الطرف الآخر في مدينة ثانية</h3>
-                <p>
-                  استخدم حاسبة فرق التوقيت بدلاً من الحساب الذهني. أدخل {cityAr} والمدينة الثانية، ثم راجع التاريخ لأن الموعد قد ينتقل إلى اليوم السابق أو التالي.
-                </p>
-              </article>
-              <article className={routeStyles.insightCard}>
-                <span className={routeStyles.insightKicker}>سفر وحجز</span>
-                <h3>عندما تخطط لرحلة أو حجز</h3>
-                <p>
-                  افحص وقت المغادرة والوصول حسب المدينة، لا حسب الدولة فقط. مناطق IANA مثل {city.timezone} تساعد التطبيقات على التعامل مع DST تلقائياً.
-                </p>
-              </article>
-            </div>
-        </section>
-
         {safeSameOffsetCountries.length > 0 && (
           <section className={`container mx-auto px-4 ${routeStyles.sectionBand}`}>
             <SameTimezoneCountries
@@ -750,25 +769,6 @@ async function CityTimePageSections({
             />
           </section>
         )}
-
-        <section aria-labelledby="city-time-rules-heading" className={`container mx-auto px-4 ${routeStyles.sectionBand}`}>
-            <div className={routeStyles.proseBlock}>
-              <h2 id="city-time-rules-heading">
-                قاعدة مقارنة المواعيد من {cityAr}
-              </h2>
-              <p>
-                إذا كان موعدك اليوم، فابدأ من الساعة الحية في أعلى الصفحة. إذا كان موعدك بعد أيام أو أسابيع، فاجعل السؤال أدق: ما تاريخ الموعد؟ وما المدينة الثانية؟ وهل يطبق أحد الطرفين توقيتاً صيفياً في ذلك التاريخ؟
-              </p>
-              <p>
-                فرق UTC الحالي في {cityAr} هو <strong>{offset || timeFacts.offsetLabel}</strong> والمنطقة الزمنية هي <strong>{city.timezone}</strong>. هذه معلومات كافية لفهم الوضع الحالي، لكنها لا تكفي وحدها لكل المواعيد المستقبلية لأن بعض المدن تغيّر إزاحتها موسمياً.
-              </p>
-              <ul className={routeStyles.ruleList}>
-                <li>للمكالمة الآن: راجع الساعة الحالية ثم قارِن الطرف الآخر في أداة فرق التوقيت.</li>
-                <li>لتوثيق موعد: راجع التاريخ المحلي في {cityAr} لأنه مرتبط بالمدينة لا باسم الدولة فقط.</li>
-                <li>للسفر: استخدم اسم المدينة والمنطقة الزمنية في الحجز، وراجع التاريخ المحلي عند الوصول.</li>
-              </ul>
-            </div>
-        </section>
 
         <section className={`container mx-auto px-4 ${routeStyles.sectionBand}`}>
           <TimeNowFAQ

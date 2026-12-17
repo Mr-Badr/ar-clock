@@ -1,0 +1,285 @@
+/* CityDifferenceTable + ZoneNow — grouped difference rows for 390 px first.
+   Semantic tokens only; no gradients, no colored side stripes. */
+
+.head {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 68ch;
+  margin-bottom: var(--space-5);
+}
+
+.title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-extrabold);
+  line-height: var(--leading-tight);
+}
+
+.copy {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.9;
+}
+
+/* ── Rows ─────────────────────────────────────────────────────────── */
+
+.groups {
+  max-width: 44rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--border-subtle);
+}
+
+.group {
+  display: grid;
+  grid-template-columns: 4.25rem 1fr;
+  align-items: start;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-2);
+}
+
+.group + .group {
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* The reference state ("same time as this city") earns a tint. */
+.groupSame {
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
+}
+
+.group + .groupSame,
+.groupSame + .group {
+  border-top-color: transparent;
+}
+
+.offset {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.1rem;
+  padding-top: 0.15rem;
+}
+
+.offsetNum {
+  unicode-bidi: isolate;
+  color: var(--text-primary);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-extrabold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.offsetUnit {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.offsetSame {
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+  line-height: 1.35;
+  text-align: center;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.cities {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 1.1rem;
+  row-gap: 0;
+  line-height: 1.7;
+}
+
+.cityLink {
+  display: inline-block;
+  padding-block: 0.35rem; /* ~44 px tap target with the line height */
+  color: var(--text-primary);
+  font-weight: var(--font-semibold);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 5px;
+}
+
+.cityLink:hover {
+  color: var(--accent);
+}
+
+.cityLink:focus-visible,
+.inlineLink:focus-visible {
+  outline: 3px solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── Live reading + day strip (ZoneNow) ───────────────────────────── */
+
+.zone {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.now {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.nowLabel {
+  color: var(--text-muted);
+}
+
+.nowTime {
+  unicode-bidi: isolate;
+  min-width: 2.9rem; /* stable width: no shift when "--:--" becomes the time */
+  color: var(--text-primary);
+  font-weight: var(--font-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  margin-inline-start: 0.2rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  background: var(--bg-surface-3);
+  color: var(--text-secondary);
+}
+
+.status_day {
+  background: var(--green-subtle);
+  color: var(--green-text);
+}
+
+.status_night {
+  background: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  color: var(--text-primary);
+}
+
+.strip {
+  position: relative;
+  height: 6px;
+  margin-block: 3px; /* room for the 12 px now-dot */
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-3);
+}
+
+.stripNight,
+.stripWork,
+.stripNow {
+  position: absolute;
+  inset-block: 0;
+}
+
+.stripNight {
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--text-primary) 55%, transparent);
+}
+
+.stripWork {
+  background: color-mix(in srgb, var(--green) 45%, transparent);
+}
+
+.stripNow {
+  inset-block: auto;
+  top: 50%;
+  inline-size: 12px;
+  block-size: 12px;
+  margin-inline-start: -6px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg-surface-1);
+  transform: translateY(-50%);
+}
+
+/* ── Upcoming clock changes ───────────────────────────────────────── */
+
+.changes {
+  max-width: 44rem;
+  margin-top: var(--space-5);
+}
+
+.changesTitle {
+  margin: 0 0 var(--space-3);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
+}
+
+.changeList {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.changeLine {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.changeDate {
+  color: var(--amber-text);
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+}
+
+.changeItems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.changeItem {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.changeTo {
+  unicode-bidi: isolate;
+  color: var(--text-primary);
+  font-weight: var(--font-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin: var(--space-5) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.inlineLink {
+  color: var(--accent);
+  font-weight: var(--font-semibold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 640px) {
+  .group {
+    grid-template-columns: 5rem 1fr;
+    padding-inline: var(--space-3);
+  }
+}

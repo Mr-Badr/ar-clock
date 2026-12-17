@@ -1,4 +1,5 @@
 'use client';
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 /**
  * components/time-now/TimeNowHero.jsx
  *
@@ -50,7 +51,7 @@ function pad2(n) { return String(Math.max(0, n)).padStart(2, '0'); }
 function getTimeData(tz) {
   const now = new Date();
   const parts = new Intl.DateTimeFormat('en', {
-    timeZone: tz,
+    timeZone: effectiveTimeZone(tz),
     hour: '2-digit', hour12: false,
     minute: '2-digit',
     second: '2-digit',
@@ -58,17 +59,28 @@ function getTimeData(tz) {
   const get = (t) => parseInt(parts.find(p => p.type === t)?.value ?? '0', 10);
 
   const dateAr = new Intl.DateTimeFormat('ar-u-nu-latn', {
-    timeZone: tz, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+    timeZone: effectiveTimeZone(tz), weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
   }).format(now);
 
   const dateHijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', {
-    timeZone: tz, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+    timeZone: effectiveTimeZone(tz), weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
   }).format(now);
 
+  const offset = new Intl.DateTimeFormat('en', { timeZone: effectiveTimeZone(tz), timeZoneName: 'shortOffset' })
+    .formatToParts(now).find((p) => p.type === 'timeZoneName')?.value ?? '';
+
   return {
-    h: get('hour'), m: get('minute'), s: get('second'),
-    dateAr, dateHijri,
+    h: get('hour') % 24, m: get('minute'), s: get('second'),
+    dateAr, dateHijri, offset: offset === 'GMT' ? 'GMT+0' : offset,
   };
+}
+
+// Most Arab readers say the time in 12-hour form, and dialect searches
+// ("الساعه كام دلوقتي") expect that answer, so the 24-hour digits get a
+// 12-hour reading underneath.
+function twelveHourReading(h, m) {
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return { clock: `${h12}:${pad2(m)}`, period: h < 12 ? 'صباحاً' : 'مساءً' };
 }
 
 /* ─── DIGIT UNIT ─────────────────────────────────────────────────── */
@@ -415,6 +427,22 @@ export default function TimeNowHero({
             <Unit value={t.s} label="ثانية" staggerIndex={2} visible={visible} />
           </div>
         </div>
+
+        {/* 12-hour reading + live offset (client-computed, always current) */}
+        {mounted && td ? (
+          <p
+            suppressHydrationWarning
+            style={{ margin: 0, textAlign: 'center', fontSize: 'var(--text-base)', fontWeight: '700', color: 'var(--text-primary)' }}
+          >
+            الساعة <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>{twelveHourReading(t.h, t.m).clock}</span>{' '}
+            {twelveHourReading(t.h, t.m).period}
+            {t.offset ? (
+              <span style={{ color: 'var(--text-muted)', fontWeight: '600', fontSize: 'var(--text-sm)' }}>
+                {' · بتوقيت '}<span dir="ltr" style={{ unicodeBidi: 'isolate' }}>{t.offset}</span>
+              </span>
+            ) : null}
+          </p>
+        ) : null}
 
         {/* Date pill */}
         <DatePill dateAr={t.dateAr} dateHijri={t.dateHijri} />

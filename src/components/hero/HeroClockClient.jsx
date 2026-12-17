@@ -5,6 +5,7 @@
 //     file; do NOT re-export them from the server-side barrel.
 'use client';
 
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Fullscreen, Minimize2, Share2, MapPin } from 'lucide-react';
 import styles from './HeroEmbeddedClock.module.css';
@@ -39,7 +40,7 @@ function getTimeData(tz) {
   const now = new Date();
 
   const parts = new Intl.DateTimeFormat('en', {
-    timeZone: tz,
+    timeZone: effectiveTimeZone(tz),
     hour: '2-digit',
     hour12: false,
     minute: '2-digit',
@@ -50,7 +51,7 @@ function getTimeData(tz) {
     parseInt(parts.find((p) => p.type === type)?.value ?? '0', 10);
 
   const dateAr = new Intl.DateTimeFormat('ar-u-nu-latn', {
-    timeZone: tz,
+    timeZone: effectiveTimeZone(tz),
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -58,7 +59,7 @@ function getTimeData(tz) {
   }).format(now);
 
   const dateHijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', {
-    timeZone: tz,
+    timeZone: effectiveTimeZone(tz),
     weekday: 'long',
     year: 'numeric',
     month: 'long',

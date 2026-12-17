@@ -1,4 +1,5 @@
 // src/app/date/country/[countrySlug]/page.tsx
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -585,7 +586,7 @@ export default async function CountryDatePage({
   const nowIso = await getCachedNowIso();
   let localDateIso = nowIso.split('T')[0];
   try {
-    const formatter = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' });
+    const formatter = new Intl.DateTimeFormat('en-CA', { timeZone: effectiveTimeZone(timezone), year: 'numeric', month: '2-digit', day: '2-digit' });
     const parts = formatter.formatToParts(new Date(nowIso));
     const y = parts.find(p => p.type === 'year')?.value;
     const m = parts.find(p => p.type === 'month')?.value;

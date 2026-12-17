@@ -29,7 +29,9 @@
    and centers its content), regardless of how short or long the value is. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  /* 9rem keeps two tiles per row on a 390px phone (was one, ~1000px of
+     stacked tiles before any explanation). */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: var(--space-3);
 }
 
@@ -57,4 +59,16 @@
   font-weight: var(--font-extrabold);
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+/* A sentence-length fact (e.g. the next clock change) spans the whole row. */
+.tileWide {
+  grid-column: 1 / -1;
+}
+
+.tileWide .tileValue {
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+  line-height: 1.7;
+  max-width: 48ch;
 }

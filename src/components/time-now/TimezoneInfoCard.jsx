@@ -1,3 +1,4 @@
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 import React from 'react';
 import {
   Table,
@@ -59,24 +60,24 @@ function getTimezoneMeta(tz, nowDate) {
     const now = nowDate;
 
     const offsetStr = new Intl.DateTimeFormat('en', {
-      timeZone: tz, timeZoneName: 'shortOffset',
+      timeZone: effectiveTimeZone(tz), timeZoneName: 'shortOffset',
     }).formatToParts(now).find(p => p.type === 'timeZoneName')?.value ?? '';
 
     const tzNameAr = new Intl.DateTimeFormat('ar-u-nu-latn', {
-      timeZone: tz, timeZoneName: 'long',
+      timeZone: effectiveTimeZone(tz), timeZoneName: 'long',
     }).formatToParts(now).find(p => p.type === 'timeZoneName')?.value ?? '';
 
     const tzNameEn = new Intl.DateTimeFormat('en', {
-      timeZone: tz, timeZoneName: 'long',
+      timeZone: effectiveTimeZone(tz), timeZoneName: 'long',
     }).formatToParts(now).find(p => p.type === 'timeZoneName')?.value ?? '';
 
     const jan = new Intl.DateTimeFormat('en', {
-      timeZone: tz, timeZoneName: 'shortOffset',
+      timeZone: effectiveTimeZone(tz), timeZoneName: 'shortOffset',
     }).formatToParts(new Date(now.getFullYear(), 0, 15))
       .find(p => p.type === 'timeZoneName')?.value ?? '';
 
     const jul = new Intl.DateTimeFormat('en', {
-      timeZone: tz, timeZoneName: 'shortOffset',
+      timeZone: effectiveTimeZone(tz), timeZoneName: 'shortOffset',
     }).formatToParts(new Date(now.getFullYear(), 6, 15))
       .find(p => p.type === 'timeZoneName')?.value ?? '';
 
@@ -84,23 +85,23 @@ function getTimezoneMeta(tz, nowDate) {
     const dstDetailAr = hasDST ? `صيف (${jul}) / شتاء (${jan})` : null;
 
     const dateAr = new Intl.DateTimeFormat('ar-u-nu-latn', {
-      timeZone: tz, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+      timeZone: effectiveTimeZone(tz), weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
     }).format(now);
 
     const dateEn = new Intl.DateTimeFormat('en', {
-      timeZone: tz, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+      timeZone: effectiveTimeZone(tz), weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
     }).format(now);
 
     let hijriDate = '—';
     try {
       hijriDate = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', {
-        timeZone: tz, year: 'numeric', month: 'long', day: 'numeric',
+        timeZone: effectiveTimeZone(tz), year: 'numeric', month: 'long', day: 'numeric',
       }).format(now);
     } catch {}
 
     /* Western numerals via -u-nu-latn — consistent with time-snapshot.jsx */
     const timeStr = new Intl.DateTimeFormat('ar-SA-u-nu-latn', {
-      timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true,
+      timeZone: effectiveTimeZone(tz), hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true,
     }).format(now);
 
     const [continent] = tz.split('/');

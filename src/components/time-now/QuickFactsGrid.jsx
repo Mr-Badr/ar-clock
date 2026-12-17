@@ -34,7 +34,7 @@ export function QuickFactsGrid({ items, title, description, headingId }) {
 
       <div className={styles.grid}>
         {safeItems.map((item) => (
-          <MagicCard key={item.key || item.label} className={styles.tile}>
+          <MagicCard key={item.key || item.label} className={item.wide ? `${styles.tile} ${styles.tileWide}` : styles.tile}>
             <div className={styles.tileBody}>
               <span className={styles.tileLabel}>{item.label}</span>
               <span className={styles.tileValue} dir={item.ltr ? 'ltr' : undefined}>{item.value}</span>

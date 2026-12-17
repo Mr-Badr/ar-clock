@@ -1,5 +1,6 @@
 'use client';
 
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 /**
  * HeroLiveComparison — the page's single "answer" module: a ticking dual
  * clock, the signed diff pill, and share. Replaces the old stack of
@@ -34,7 +35,7 @@ function dstBadge(observesDST, isActive) {
 function clockParts(tz, date) {
   try {
     const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: tz, hour: 'numeric', minute: 'numeric', second: 'numeric',
+      timeZone: effectiveTimeZone(tz), hour: 'numeric', minute: 'numeric', second: 'numeric',
       hour12: false,
     }).formatToParts(date);
     const g = (t) => {

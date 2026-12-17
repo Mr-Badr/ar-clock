@@ -1,4 +1,5 @@
 'use client';
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 /**
  * components/clocks/LiveClock.jsx
  *
@@ -48,7 +49,7 @@ function pad2(n) { return String(Math.max(0, n)).padStart(2, '0'); }
 function getTimeInZone(tz) {
   const now = new Date();
   const parts = new Intl.DateTimeFormat('en', {
-    timeZone: tz,
+    timeZone: effectiveTimeZone(tz),
     hour: '2-digit', hour12: false,
     minute: '2-digit',
     second: '2-digit',
@@ -57,7 +58,7 @@ function getTimeInZone(tz) {
   const get = (type) => parseInt(parts.find(p => p.type === type)?.value ?? '0', 10);
 
   const dateAr = new Intl.DateTimeFormat('ar-u-nu-latn', {
-    timeZone: tz,
+    timeZone: effectiveTimeZone(tz),
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -65,7 +66,7 @@ function getTimeInZone(tz) {
   }).format(now);
 
   const dateHijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', {
-    timeZone: tz,
+    timeZone: effectiveTimeZone(tz),
     weekday: 'long',
     year: 'numeric',
     month: 'long',

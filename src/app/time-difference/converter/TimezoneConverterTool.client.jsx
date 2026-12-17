@@ -1,4 +1,5 @@
 'use client';
+import { effectiveTimeZone } from '@/lib/tz-overrides';
 import React, { useState, useMemo, useCallback } from 'react';
 import { Plus, X, Clock, ChevronLeft, ChevronRight, Briefcase, Moon } from 'lucide-react';
 import PremiumSelect from '@/components/tools-v2/PremiumSelect.client';
@@ -39,7 +40,7 @@ const DEFAULT_SELECTED = ['riyadh', 'cairo', 'paris', 'newyork'];
 function getUtcOffsetMinutes(tz, referenceMs) {
   try {
     const parts = new Intl.DateTimeFormat('en', {
-      timeZone: tz,
+      timeZone: effectiveTimeZone(tz),
       year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', minute: '2-digit', hour12: false,
     }).formatToParts(new Date(referenceMs));
@@ -55,7 +56,7 @@ function getUtcOffsetMinutes(tz, referenceMs) {
 function getLocalHour(tz, referenceMs) {
   try {
     const h = parseInt(
-      new Intl.DateTimeFormat('en', { timeZone: tz, hour: '2-digit', hour12: false })
+      new Intl.DateTimeFormat('en', { timeZone: effectiveTimeZone(tz), hour: '2-digit', hour12: false })
         .formatToParts(new Date(referenceMs))
         .find((p) => p.type === 'hour')?.value ?? '0',
       10,
@@ -68,7 +69,7 @@ function getLocalHour(tz, referenceMs) {
 
 function getLocalDayName(tz, referenceMs) {
   try {
-    return new Intl.DateTimeFormat('ar', { timeZone: tz, weekday: 'short' }).format(new Date(referenceMs));
+    return new Intl.DateTimeFormat('ar', { timeZone: effectiveTimeZone(tz), weekday: 'short' }).format(new Date(referenceMs));
   } catch {
     return '';
   }
@@ -77,7 +78,7 @@ function getLocalDayName(tz, referenceMs) {
 function formatLocalTime(tz, referenceMs) {
   try {
     return new Intl.DateTimeFormat('ar-u-nu-latn', {
-      timeZone: tz,
+      timeZone: effectiveTimeZone(tz),
       hour: '2-digit', minute: '2-digit', hour12: true,
     }).format(new Date(referenceMs));
   } catch {
@@ -88,7 +89,7 @@ function formatLocalTime(tz, referenceMs) {
 function formatOffsetLabel(tz, referenceMs) {
   try {
     return new Intl.DateTimeFormat('en', {
-      timeZone: tz,
+      timeZone: effectiveTimeZone(tz),
       timeZoneName: 'shortOffset',
     }).formatToParts(new Date(referenceMs)).find((p) => p.type === 'timeZoneName')?.value ?? '';
   } catch {
