@@ -222,5 +222,9 @@
   },
   "publishStatus": "published",
   "canonicalPath": "/holidays/khaleeji-27",
-  "canonicalSource": "internal"
+  "canonicalSource": "internal",
+  "retirement": {
+    "afterDate": "2026-10-20T00:00:00.000Z",
+    "reason": "البطولة أقيمت في جدة من 23 سبتمبر إلى 6 أكتوبر ولا تتكرر بهذا الاسم"
+  }
 }

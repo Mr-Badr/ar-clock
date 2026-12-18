@@ -3743,10 +3743,10 @@
   "solar-eclipse": {
     "id": "solar-eclipse",
     "slug": "solar-eclipse",
-    "name": "كسوف الشمس القادم",
+    "name": "كسوف الشمس الكلي",
     "type": "estimated",
     "category": "astronomy",
-    "date": "2026-08-12"
+    "date": "2027-08-02"
   },
   "soundstorm-riyadh": {
     "id": "soundstorm-riyadh",
@@ -3836,6 +3836,54 @@
     "month": 8,
     "weekday": 1,
     "nth": -1
+  },
+  "summer-time-egypt": {
+    "id": "summer-time-egypt",
+    "slug": "summer-time-egypt",
+    "name": "التوقيت الصيفي في مصر",
+    "type": "floating",
+    "category": "astronomy",
+    "_countryCode": "eg",
+    "month": 4,
+    "weekday": 5,
+    "nth": -1,
+    "offsetDays": 0
+  },
+  "summer-time-france": {
+    "id": "summer-time-france",
+    "slug": "summer-time-france",
+    "name": "التوقيت الصيفي في فرنسا",
+    "type": "floating",
+    "category": "astronomy",
+    "_countryCode": "fr",
+    "month": 3,
+    "weekday": 0,
+    "nth": -1,
+    "offsetDays": 0
+  },
+  "summer-time-germany": {
+    "id": "summer-time-germany",
+    "slug": "summer-time-germany",
+    "name": "التوقيت الصيفي في ألمانيا",
+    "type": "floating",
+    "category": "astronomy",
+    "_countryCode": "de",
+    "month": 3,
+    "weekday": 0,
+    "nth": -1,
+    "offsetDays": 0
+  },
+  "summer-time-usa": {
+    "id": "summer-time-usa",
+    "slug": "summer-time-usa",
+    "name": "التوقيت الصيفي في أمريكا",
+    "type": "floating",
+    "category": "astronomy",
+    "_countryCode": "us",
+    "month": 3,
+    "weekday": 0,
+    "nth": 2,
+    "offsetDays": 0
   },
   "tarwiyah-day": {
     "id": "tarwiyah-day",

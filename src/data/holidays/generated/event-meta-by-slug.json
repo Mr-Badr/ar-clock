@@ -6877,7 +6877,7 @@
   },
   "khaleeji-27": {
     "publishStatus": "published",
-    "retired": false,
+    "retired": true,
     "countryScope": "none",
     "distribution": "country_specific",
     "countryCodes": [
@@ -8883,6 +8883,54 @@
     ],
     "autoExpandCountries": false,
     "canonicalPath": "/holidays/summer-bank-holiday-uk",
+    "aliases": []
+  },
+  "summer-time-egypt": {
+    "publishStatus": "published",
+    "retired": false,
+    "countryScope": "none",
+    "distribution": "country_specific",
+    "countryCodes": [
+      "eg"
+    ],
+    "autoExpandCountries": false,
+    "canonicalPath": "/holidays/summer-time-egypt",
+    "aliases": []
+  },
+  "summer-time-france": {
+    "publishStatus": "published",
+    "retired": false,
+    "countryScope": "none",
+    "distribution": "country_specific",
+    "countryCodes": [
+      "fr"
+    ],
+    "autoExpandCountries": false,
+    "canonicalPath": "/holidays/summer-time-france",
+    "aliases": []
+  },
+  "summer-time-germany": {
+    "publishStatus": "published",
+    "retired": false,
+    "countryScope": "none",
+    "distribution": "country_specific",
+    "countryCodes": [
+      "de"
+    ],
+    "autoExpandCountries": false,
+    "canonicalPath": "/holidays/summer-time-germany",
+    "aliases": []
+  },
+  "summer-time-usa": {
+    "publishStatus": "published",
+    "retired": false,
+    "countryScope": "none",
+    "distribution": "country_specific",
+    "countryCodes": [
+      "us"
+    ],
+    "autoExpandCountries": false,
+    "canonicalPath": "/holidays/summer-time-usa",
     "aliases": []
   },
   "tarwiyah-day": {

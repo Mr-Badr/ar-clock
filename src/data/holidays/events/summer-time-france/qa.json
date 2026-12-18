@@ -1,0 +1,15 @@
+{
+  "slug": "summer-time-france",
+  "publishStatus": "published",
+  "checks": {
+    "contentReady": true,
+    "factChecked": true,
+    "schemaValid": true,
+    "seoValidated": true,
+    "hasHardcodedYear": false
+  },
+  "notes": [
+    "القاعدة (آخر أحد من مارس) والفروق الزمنية مأخوذة من المصادر المذكورة وتوقيت المغرب الثابت GMT+0 منذ 20 سبتمبر 2026."
+  ],
+  "updatedAt": "2026-12-17T00:00:00.000Z"
+}
