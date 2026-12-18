@@ -1,5 +1,4 @@
 import 'server-only'
-import { cacheTag, cacheLife } from 'next/cache'
 import type { City, CityParams } from '@/lib/db/types'
 import fallback from '@/lib/db/fallback/cities-index.json'
 import snapshot from '../../../../public/geo/city-search-index.json'
@@ -197,10 +196,6 @@ function warnCityQueryFallback(reason: string, context: Record<string, unknown>)
 }
 
 export async function getCitiesByCountry(countryCode: string): Promise<City[]> {
-  'use cache'
-  cacheTag('cities', `cities-${countryCode}`)
-  cacheLife('days')
-
   if (countryCode && countryCode.toUpperCase() === 'IL') return []
 
   const fallbackRows = getFallbackCitiesByCountry(countryCode)
@@ -225,19 +220,11 @@ export async function getCitiesByCountry(countryCode: string): Promise<City[]> {
 }
 
 export async function getTopCitiesByCountry(countryCode: string, limit = 20): Promise<City[]> {
-  'use cache'
-  cacheTag('cities', `top-cities-${countryCode}`)
-  cacheLife('days')
-
   const cities = await getCitiesByCountry(countryCode)
   return cities.slice(0, limit)
 }
 
 export async function getCityBySlug(countryCode: string, citySlug: string): Promise<City | null> {
-  'use cache'
-  cacheTag('cities', `city-${countryCode}-${citySlug}`)
-  cacheLife('days')
-
   if (countryCode && countryCode.toUpperCase() === 'IL') return null
 
   if (GEO_DB_FALLBACK_ENABLED) {
@@ -257,10 +244,6 @@ export async function getCityBySlug(countryCode: string, citySlug: string): Prom
 }
 
 export async function getCapitalCity(countryCode: string): Promise<City | null> {
-  'use cache'
-  cacheTag('cities', `capital-${countryCode}`)
-  cacheLife('days')
-
   if (GEO_DB_FALLBACK_ENABLED) {
     try {
       const dbCities = await fetchCitiesByCountryFromDb(countryCode)
@@ -283,10 +266,6 @@ export async function getCapitalCity(countryCode: string): Promise<City | null> 
 }
 
 export async function getAllCityParams(): Promise<CityParams[]> {
-  'use cache'
-  cacheTag('cities', 'all-city-params')
-  cacheLife('days')
-
   const fallbackParams = fallbackCities.map((city) => ({
     country: getCityCountrySlug(city),
     city: city.city_slug,
@@ -311,10 +290,6 @@ export async function getAllCityParams(): Promise<CityParams[]> {
 }
 
 export async function getPriorityCityParams(limit = 10): Promise<CityParams[]> {
-  'use cache'
-  cacheTag('cities', 'priority-city-params')
-  cacheLife('days')
-
   if (GEO_DB_FALLBACK_ENABLED) {
     try {
       const dbParams = await loadPriorityCityParams(limit)
@@ -340,10 +315,6 @@ export async function getPriorityCityParams(limit = 10): Promise<CityParams[]> {
 }
 
 export async function getBridgeCityParams(extraLimit = 100): Promise<CityParams[]> {
-  'use cache'
-  cacheTag('cities', 'bridge-city-params')
-  cacheLife('days')
-
   if (GEO_DB_FALLBACK_ENABLED) {
     try {
       const dbParams = await loadBridgeCityParams(extraLimit)
@@ -384,10 +355,6 @@ export async function getBridgeCityParams(extraLimit = 100): Promise<CityParams[
 // build-time SSG. This guarantees every PRIORITY_COUNTRY_SLUGS country gets its own top cities
 // prerendered regardless of global population ranking.
 export async function getPriorityCountriesCityParams(perCountryLimit = 15): Promise<CityParams[]> {
-  'use cache'
-  cacheTag('cities', 'priority-countries-city-params')
-  cacheLife('days')
-
   const prioritySlugs = new Set(PRIORITY_COUNTRY_SLUGS)
   const byCountry = new Map<string, SearchableCity[]>()
 
@@ -469,10 +436,6 @@ function mergeSearchCityResults(
 
 // Dynamic search — DB-first, with local snapshot support only as a supplement or explicit fallback.
 export async function searchCities(query: string, limit = 10): Promise<City[]> {
-  'use cache'
-  cacheTag('cities', 'search-cities')
-  cacheLife('hours')
-
   const localMatches = searchFallbackCities(query)
 
   if (!GEO_DB_FALLBACK_ENABLED) {

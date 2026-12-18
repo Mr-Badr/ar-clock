@@ -136,18 +136,38 @@ async function buildEventsPage(cursor = 0, filter = {}) {
   };
 }
 
-export async function getInitialEvents(filter = {}) {
-  'use cache';
+/*
+ * Memory note (2026-12-17): only the default filter is kept in the persistent
+ * `'use cache'` store. `getFacetCounts` is reached from the `loadFacetCounts`
+ * server action with whatever the visitor typed, so a filter-keyed cache
+ * created a new persistent entry per distinct filter or search text.
+ * Non-default filters are computed per call, exactly as
+ * `loadEventsPage` already does. A whitespace-only search counts as default
+ * because every code path below only acts on `search.trim()`.
+ */
+function isDefaultHolidayFilter(normalizedFilter) {
+  return (
+    normalizedFilter.category === 'all'
+    && normalizedFilter.countryCode === 'all'
+    && normalizedFilter.timeRange === 'all'
+    && typeof normalizedFilter.search === 'string'
+    && !normalizedFilter.search.trim()
+  );
+}
 
-  const normalizedFilter = normalizeHolidayFilter(filter);
+async function getDefaultInitialEvents() {
+  'use cache';
 
   cacheTag('holidays-page');
   cacheTag('events:all');
-  if (normalizedFilter.category !== 'all') {
-    cacheTag(`events:${normalizedFilter.category}`);
-  }
   cacheLife('hours');
 
+  return buildEventsPage(0, normalizeHolidayFilter());
+}
+
+export async function getInitialEvents(filter = {}) {
+  const normalizedFilter = normalizeHolidayFilter(filter);
+  if (isDefaultHolidayFilter(normalizedFilter)) return getDefaultInitialEvents();
   return buildEventsPage(0, normalizedFilter);
 }
 
@@ -180,14 +200,7 @@ function countMatching(pool, category, searchTerm) {
   return filtered.length;
 }
 
-export async function getFacetCounts(filter = {}) {
-  'use cache';
-
-  const normalizedFilter = normalizeHolidayFilter(filter);
-  cacheTag('holidays-page');
-  cacheTag('events:all');
-  cacheLife('hours');
-
+function computeFacetCounts(normalizedFilter) {
   const searchTerm = normalizedFilter.search.trim();
 
   const countryFacetPool = poolForCountryFacet(normalizedFilter.countryCode);
@@ -203,4 +216,20 @@ export async function getFacetCounts(filter = {}) {
   }
 
   return { categoryCounts, countryCounts };
+}
+
+async function getDefaultFacetCounts() {
+  'use cache';
+
+  cacheTag('holidays-page');
+  cacheTag('events:all');
+  cacheLife('hours');
+
+  return computeFacetCounts(normalizeHolidayFilter());
+}
+
+export async function getFacetCounts(filter = {}) {
+  const normalizedFilter = normalizeHolidayFilter(filter);
+  if (isDefaultHolidayFilter(normalizedFilter)) return getDefaultFacetCounts();
+  return computeFacetCounts(normalizedFilter);
 }

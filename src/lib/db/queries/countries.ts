@@ -1,5 +1,4 @@
 import 'server-only'
-import { cacheTag, cacheLife } from 'next/cache'
 import type { Country } from '@/lib/db/types'
 import fallback from '@/lib/db/fallback/countries.json'
 import snapshot from '../../../../public/geo/countries.json'
@@ -115,10 +114,6 @@ function warnCountryQueryFallback(reason: string, context: Record<string, unknow
 }
 
 export async function getAllCountries(): Promise<Country[]> {
-  'use cache'
-  cacheTag('countries')
-  cacheLife('days')
-
   if (!GEO_DB_FALLBACK_ENABLED) {
     return mergeCountries([])
   }
@@ -138,10 +133,6 @@ export async function getAllCountries(): Promise<Country[]> {
 }
 
 export async function getCountryBySlug(slug: string): Promise<Country | null> {
-  'use cache'
-  cacheTag('countries', `country-${slug}`)
-  cacheLife('days')
-
   if (RETIRED_COUNTRY_SLUGS.has(slug)) return null
 
   if (GEO_DB_FALLBACK_ENABLED) {
@@ -160,10 +151,6 @@ export async function getCountryBySlug(slug: string): Promise<Country | null> {
 }
 
 export async function getCountryByCode(code: string): Promise<Country | null> {
-  'use cache'
-  cacheTag('countries', `country-code-${code}`)
-  cacheLife('days')
-
   if (code && code.toUpperCase() === 'IL') return null
 
   if (GEO_DB_FALLBACK_ENABLED) {
@@ -182,10 +169,6 @@ export async function getCountryByCode(code: string): Promise<Country | null> {
 }
 
 export async function getAllCountrySlugs(): Promise<string[]> {
-  'use cache'
-  cacheTag('countries')
-  cacheLife('days')
-
   const fallbackSlugs = fallbackCountries
     .map((country) => country.country_slug)
     .filter((slug): slug is string => Boolean(slug) && !RETIRED_COUNTRY_SLUGS.has(slug))
@@ -209,10 +192,6 @@ export async function getAllCountrySlugs(): Promise<string[]> {
 }
 
 export async function getPriorityCountrySlugs(limit = 60): Promise<string[]> {
-  'use cache'
-  cacheTag('countries', 'priority-country-slugs')
-  cacheLife('days')
-
   const allSlugs = await getAllCountrySlugs()
   const priority = [...PRIORITY_COUNTRY_SLUGS, ...GLOBAL_POPULAR_COUNTRIES]
   const seen = new Set<string>()
