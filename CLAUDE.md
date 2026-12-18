@@ -70,12 +70,15 @@ Docker Compose + Nginx on Hetzner VPS · GitHub Actions CI/CD
 ## Installed Skills
 
 - **`impeccable`** (pbakaus/impeccable): frontend design, UI redesign, layout, accessibility, RTL. Invoke when doing any visual or component work. Load `DESIGN.md` automatically.
+- Full skill/subagent/browser-tool inventory and when to use each: `.claude/PROJECT_CONTEXT.md` §7.
 
 ## Session Start Routine
 
 1. Read `CLAUDE.md` (this file)
-2. Read `.claude/session-notes.md`
-3. Then wait for the task — do not pre-read other files
+2. Read `.claude/PROJECT_CONTEXT.md` — the maintained project index (routes → files, rules map,
+   gotchas, commands, agents). Update it in the same task whenever structure, pipelines, or tooling change.
+3. Then wait for the task — do not pre-read other files. `.claude/session-notes.md` is a short
+   snapshot of the current active work (replace it, don't append history).
 
 ## Never Read
 
@@ -91,6 +94,7 @@ Docker Compose + Nginx on Hetzner VPS · GitHub Actions CI/CD
 - `.claude/rules/database-api.md` — geo snapshot flow, holiday repository, Prisma schema
 - `.claude/rules/nextjs-patterns.md` — Server/Client boundary, caching, prerendering
 - `.claude/rules/calculator-ui-standards.md` — mobile-first layout, no gradients, CSS variables, country badges, pre-ship UI checklist
+- `.claude/rules/dev-storage.md` — disk check before/after Docker builds, exports, project copies, heap snapshots; artifacts on `D:\MiqatonaDev`; cleanup rules (C: ran out 2026-12-17)
 - `.claude/rules/tools-hub-pattern.md` — dot-list layout standard for every `/tools/<category>` hub index page, group ordering (tools first, المقالات last)
 
 ## Docs Quick Reference
