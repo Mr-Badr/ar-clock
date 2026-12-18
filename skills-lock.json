@@ -1,11 +1,60 @@
 {
-  "version": 1,
   "skills": {
+    "competitor-profiling": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "76efcbc21f1aedb9003897638bba2adf265c05415e57444078c57a7a1021f3c2",
+      "skillPath": "skills/competitor-profiling/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "content-strategy": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "36d68269151f5cf18c122516124e9427a1034132a2eb4ba977cb96a6c5ab927c",
+      "skillPath": "skills/content-strategy/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "find-skills": {
+      "commit": "589a5553fa12fdb489a2b551c3a289f4db7ad4c4",
+      "computedHash": "eef1286b68248a1e06278bc21833a44f61d0bc9bea17a3191cc2a254b15313c7",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
+    "grill-me": {
+      "commit": "4cf254eb8ad1036500595515332f8b3030c25cce",
+      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
+      "skillPath": "skills/productivity/grill-me/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "grilling": {
+      "commit": "4cf254eb8ad1036500595515332f8b3030c25cce",
+      "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
     "impeccable": {
-      "source": "pbakaus/impeccable",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skill/SKILL.md",
-      "computedHash": "34e59a34b9705187e87039faa5d9585aebe0056ef657f761b905afef276a3362"
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
+    "link-building": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "828cd35f2f0c059f42d26ab6ee9fe426bff00f4e36d7f3d228d74e550773d227",
+      "skillPath": "skills/link-building/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5b2570ca07db182833ba721f0f2c4482370a91a2d4b494050c3388fb8efe6a05",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
