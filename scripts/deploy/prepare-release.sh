@@ -57,6 +57,7 @@ else
     --build-arg GA_MEASUREMENT_ID=$GA_MEASUREMENT_ID \
     --build-arg ENABLE_CONSENT_BANNER=$ENABLE_CONSENT_BANNER \
     --build-arg ENABLE_SW=$ENABLE_SW \
+    --build-arg CIRCLE_NODE_TOTAL=${BUILD_WORKERS:-5} \
     --label org.opencontainers.image.revision="$(git rev-parse HEAD)" \
     -t "$TAG" .
 fi

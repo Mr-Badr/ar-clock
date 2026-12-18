@@ -42,6 +42,9 @@ ARG ENABLE_ANALYTICS
 ARG GA_MEASUREMENT_ID
 ARG ENABLE_CONSENT_BANNER
 ARG ENABLE_SW
+# Caps next build workers (Next reads CIRCLE_NODE_TOTAL; workers = value - 1). Only memory/speed,
+# never output. prepare-release passes 5: full parallelism crashed Docker Desktop (8 GB VM) twice.
+ARG CIRCLE_NODE_TOTAL
 
 RUN npm run build
 
