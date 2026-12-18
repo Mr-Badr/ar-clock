@@ -4,10 +4,11 @@ concurrency:
   group: staging-deploy
   cancel-in-progress: true
 
+# Manual only (Actions tab → Deploy Staging → Run workflow). Production fixes are pushed
+# straight to main, and an automatic staging rebuild on the shared production VPS would take
+# RAM there and build without the AdSense build-args.
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 permissions:
   contents: read
