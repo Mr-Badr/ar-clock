@@ -34,6 +34,14 @@ COPY . .
 #                --build-arg GOOGLE_CERTIFIED_CMP_ENABLED=true
 ARG ADSENSE_CLIENT_ID
 ARG GOOGLE_CERTIFIED_CMP_ENABLED
+# Same problem for the public runtime config (analytics, consent banner, service worker): it is
+# serialized into every prerendered page, so without these the static pages ship with Google
+# Analytics off (2026-12-18: 222 of 374 sampled pages, incl. all /tools and /date hubs).
+# All public values (the GA ID is in every page's HTML). Passed by scripts/deploy/prepare-release.sh.
+ARG ENABLE_ANALYTICS
+ARG GA_MEASUREMENT_ID
+ARG ENABLE_CONSENT_BANNER
+ARG ENABLE_SW
 
 RUN npm run build
 
