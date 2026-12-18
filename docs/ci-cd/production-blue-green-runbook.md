@@ -1,393 +1,224 @@
-# Production Blue/Green Deploy Runbook
+# Production Deploy Runbook
 
-This file is the current source of truth for how Miqatona production deploys are done safely on the VPS.
+The one way to put new code on miqatona.com. Proven on 2026-12-18 (AdSense fix release) and
+rehearsed end-to-end, including the slot rotation, in a local VPS simulation.
 
-## Purpose
+**Short version:** build on the PC with one command, upload one folder, run five commands on the VPS.
+The new release starts next to the live one, is tested directly, and only then does Nginx switch.
+The old one keeps running, so rollback is one command that takes about one second.
 
-Use this runbook when we want to move new code to production without breaking the live site.
+---
 
-Goals:
-- verify staging first
-- start green without touching blue
-- test green directly before public cutover
-- switch nginx only after green is healthy
-- keep blue alive as a rollback target
+## 1. How production is laid out
 
-## Current production model
+| What | Where |
+|---|---|
+| Public traffic | host Nginx → upstream `miqatona_active` in `/etc/nginx/sites-available/miqatona.conf` |
+| Release slots | `127.0.0.1:3030` and `127.0.0.1:3040`. Each release goes to the slot that is **not** live. |
+| Emergency fallback | `miqatona-prod-blue` on `127.0.0.1:3010` (old build, never touched by the scripts) |
+| Runtime env / secrets | only inside the running container on the VPS; step 2 copies them from the live container. They never exist on the PC, in Git, or in a file you upload. |
+| Container names | `miqatona_main_<commit>`, e.g. `miqatona_main_5116e88` |
+| Nginx backups | `/opt/miqatona/backups/nginx/miqatona.conf.before-<release>-switch-<time>` |
 
-- `staging`
-  - app container: `docker-app-1`
-  - app port: `3000`
-- `production blue`
-  - app container: `miqatona-prod-blue`
-  - app port: `3010`
-- `production green`
-  - app container: `miqatona-prod-green`
-  - app port: `3020`
-- nginx upstream switch
-  - file: `/etc/nginx/sites-available/miqatona.conf`
-  - active upstream name: `miqatona_active`
+Ads **and Google Analytics** are **baked in at build time**. Every prerendered page carries a copy
+of the public runtime config (AdSense ID, analytics on/off, GA ID), written when `next build` runs.
+A production image must therefore be built with those values as build-args. `prepare-release.sh`
+does this, and refuses to package an image where any prerendered page has ads or analytics off.
+Without them:
+- ads disappear on the first request after each restart (the 2026-12 revenue drop);
+- Google Analytics never loads on static pages. On 2026-12-18 that was 222 of 374 sampled pages:
+  all of `/tools`, almost all of `/holidays`, and the `/date` hubs. That is why those sections looked
+  empty in GA while still earning.
 
-## Important architecture note
+### Analytics values
 
-There are two nginx worlds on the VPS and they are not the same thing:
-
-- repo-managed docker nginx examples
-  - path: `/opt/miqatona/infra/nginx/...`
-  - these are reference files inside the repo checkout
-  - editing them does not automatically change the live public site
-- live system nginx
-  - path: `/etc/nginx/...`
-  - this is what actually serves `https://miqatona.com`
-  - this is the config that matters for public production cutover
-
-If `nginx -T` shows `/etc/nginx/sites-enabled/...`, treat `/etc/nginx/...` as the real source of truth for the live site.
-
-## Decide the active and inactive slot first
-
-Before every deploy, find which production slot is live right now.
+The public values at the top of `prepare-release.sh` must match the live container. To re-read them
+from the live site (read-only, prints no secrets), open a page that was rendered at runtime:
 
 ```bash
-sudo grep -n "upstream miqatona_active" -A 2 /etc/nginx/sites-available/miqatona.conf
-curl -sS http://127.0.0.1:3010/api/health
-curl -sS http://127.0.0.1:3020/api/health
+curl -s https://miqatona.com/date/2025/12/13 | grep -oE 'G-[A-Z0-9]{6,12}' | sort -u
+curl -s https://miqatona.com/date/2025/12/13 | grep -oE '(consentBannerEnabled|serviceWorkerEnabled)[\\"]*:(true|false)' | sort -u
 ```
 
-How to read it:
+The `FF_*` feature flags in `production.env` equal the code defaults in `src/lib/feature-flags.js`, so
+they need no build-args. If you ever change one in `production.env`, add it as a build-arg too.
 
-- if `miqatona_active` points to `127.0.0.1:3010`
-  - blue is active
-  - green is inactive
-  - deploy the new build to green on `3020`
-- if `miqatona_active` points to `127.0.0.1:3020`
-  - green is active
-  - blue is inactive
-  - deploy the new build to blue on `3010`
+The scripts live in Git: [scripts/deploy/prepare-release.sh](../../scripts/deploy/prepare-release.sh)
+(PC) and [scripts/deploy/vps/](../../scripts/deploy/vps/) (VPS).
 
-Use these names throughout the deploy:
+---
 
-- `ACTIVE_SLOT`
-  - the slot currently receiving public traffic
-- `INACTIVE_SLOT`
-  - the safe slot where we start the new build first
-- `ACTIVE_PORT`
-  - `3010` or `3020`
-- `INACTIVE_PORT`
-  - the other production port
+## 2. Deploy a new release
 
-This runbook is about switching traffic from `ACTIVE_SLOT` to `INACTIVE_SLOT` only after direct smoke tests pass.
+### One-time PC setup
 
-## Before every deploy
+Create `C:\Users\<you>\.miqatona-vps` containing one line, `root@<vps-ip>`. The IP is kept out of
+this public repo.
 
-Check these first:
+### Step A: PC: build and package (~8 min)
+
+Code must be committed on `main` (and pushed). In **Git Bash**, from the project folder:
 
 ```bash
-docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Ports}}\t{{.Status}}"
-curl -sS http://127.0.0.1:3000/api/health?full=1
-curl -sS http://127.0.0.1:3010/api/health?full=1
-curl -sS http://127.0.0.1:3020/api/health?full=1
+bash scripts/deploy/prepare-release.sh
 ```
 
-What we want to see:
-- staging is healthy
-- the currently live production target is healthy
-- if green is down, that is fine before deploy
+It:
+1. checks disk space;
+2. builds `miqatona-main:<commit>` with the AdSense build-args;
+3. verifies ads in the image: >3000 prerendered pages with real slots, 0 placeholders, only our
+   publisher ID, homepage 0 slots;
+4. saves the image, writes checksums and `release.env`;
+5. prints the exact commands for the next steps, also saved as `COMMANDS.txt` in the output folder
+   `D:\MiqatonaDev\releases\main-<commit>\vps\`.
 
-Important:
-- the `version` field in `/api/health` comes from runtime env and can lag behind the real code image
-- do not trust that field alone as proof of what code is live
+### Step B: PC: upload (PowerShell, 1–3 min)
 
-## Step 1: confirm the staging image is the one we want
+Copy the two lines from `COMMANDS.txt`. They look like this:
+
+```powershell
+$VPS='root@<vps-ip>'
+scp -r "D:\MiqatonaDev\releases\main-<commit>\vps" "${VPS}:~/miq-main-<commit>"
+```
+
+### Step C: VPS: five commands, stop at the first `FAIL`
 
 ```bash
-docker inspect docker-app-1 --format '{{.Config.Image}}'
-curl -sS http://127.0.0.1:3000/api/health?full=1
+cd ~/miq-main-<commit> && sha256sum -c SHA256SUMS
+bash 01-verify-load.sh                               # checks, picks the slot, loads the image
+bash 02-start-candidate.sh && bash 03-test-candidate.sh   # start new release + test it directly
+bash 04-switch-nginx.sh                              # DRY RUN: shows the one-line Nginx change
+APPLY=1 bash 04-switch-nginx.sh                      # switch + verify; auto-restores on failure
 ```
 
-What we want to see:
-- staging image is the expected GHCR image
-- staging health returns `ok: true`
+What each step does:
 
-## Step 2: handle GHCR tag reality
+| Step | Changes | Stops if |
+|---|---|---|
+| 01 | loads one image; writes `slot.env` | wrong size/checksum, low disk, target slot busy (tells you which old container to remove), < 1300 MB free RAM (warning) |
+| 02 | starts the new container on the free slot, copying env, memory limits, security options and network from the live container | low RAM, image ID mismatch, not healthy in 180 s |
+| 03 | nothing (read-only) | first-hit pages lack real ad slots, wrong publisher ID, homepage has ads, SEO head differs from live (status, canonical, robots, H1, JSON-LD), restarts, fatal logs |
+| 04 dry | nothing | anything other than exactly one changed line |
+| 04 apply | Nginx upstream (with backup) | `nginx -t` fails, or after reload: upstream, health, 14 routes or ad slots wrong. In every case it **restores the backup automatically**. |
 
-If `ghcr.io/mr-badr/ar-clock:prod` exists and pulls successfully, use it.
+Run 02 and 03 together: 03 must be the first thing to request pages from the new container,
+so it sees real first requests.
+
+Title changes are reported as `TITLE-CHANGED (info)`, not failures; releases change titles on purpose.
+
+### Step D: after the switch
+
+Watch it for an hour or two:
 
 ```bash
-docker pull ghcr.io/mr-badr/ar-clock:prod
+bash ~/miq-main-<commit>/status.sh
 ```
 
-If GHCR does not provide `:prod`, use the currently verified staging image as the safe promotion source:
+And once, a site-wide check: every sitemap section, page status, ad slots, analytics on/off
+(about 5 min, read-only):
 
 ```bash
-docker tag ghcr.io/mr-badr/ar-clock:staging ghcr.io/mr-badr/ar-clock:prod
-docker image ls ghcr.io/mr-badr/ar-clock
+bash ~/miq-main-<commit>/check-pages.sh      # PER=0 for every URL (slow, off-peak)
 ```
 
-What we want to see:
-- `:prod` and `:staging` point to the same image ID when we intentionally promote staging
+Expect: non-200 = 0, no-ads = 0, analytics-on = all pages in every section.
 
-## Step 3: start the inactive slot
+In `status.sh`, look for: `LIVE` on the new port, `restarts=0 oom=false`, heap OOM lines 0, 5xx 0 in the last
+1000 requests, eid-al-fitr ≥ 3 ad slots, homepage 0.
 
-Choose the right compose file based on which slot is inactive.
+---
 
-If the inactive slot container already exists, replace it first.
-This is normal in blue/green because the old rollback slot often stays on disk with the same container name.
+## 3. Rollback
 
-Typical symptom:
-
-```text
-Error response from daemon: Conflict. The container name "/miqatona-prod-blue" is already in use ...
-```
-
-or:
-
-```text
-Error response from daemon: Conflict. The container name "/miqatona-prod-green" is already in use ...
-```
-
-This does not mean production is broken.
-It usually means:
-- the currently inactive rollback slot is still present
-- Docker Compose is trying to recreate that slot with the same fixed container name
-- we must remove only the inactive slot, not the active public one
-
-If green is active and blue is inactive:
+Step 04 prints the exact rollback command at the end. Copy it and keep it. It looks like this:
 
 ```bash
-docker stop miqatona-prod-blue
-docker rm miqatona-prod-blue
+cp -p /opt/miqatona/backups/nginx/miqatona.conf.before-<release>-switch-<time> /etc/nginx/sites-available/miqatona.conf && nginx -t && systemctl reload nginx
 ```
 
-If blue is active and green is inactive:
+That brings back the previous container, which is still running. If you lost the command:
 
 ```bash
-docker stop miqatona-prod-green
-docker rm miqatona-prod-green
+ls -t /opt/miqatona/backups/nginx/ | head -3     # newest backup first
 ```
 
-After removing the inactive slot, rerun the same `docker compose ... up -d` command for that slot.
+Rollback works for as long as the previous container keeps running. Do not remove it until the
+new release has run cleanly for at least a day.
 
-What we want to see:
-- the old inactive container is removed cleanly
-- the active public slot is untouched
-- nginx still points to the active slot while we replace the inactive one
-- the next `docker compose ... up -d` no longer fails with a container-name conflict
+---
 
-If green is inactive:
+## 4. Housekeeping before the next release
+
+The slots alternate. If release N is live on 3040, release N+1 goes to 3030, where release N-1 still
+sits. Step 01 stops and prints the exact command to remove that old container:
+
+```
+port 3030 is taken by: miqatona_main_xxxxxxx (..., Up 3 days (healthy))
+This is an OLD release (not live). Remove it, then rerun step 1:  docker rm -f miqatona_main_xxxxxxx
+```
+
+That is the intended routine: one release live plus one rollback, never more.
+
+RAM: the VPS has 3.7 GiB and each app container may use up to 1 GiB. Step 02 needs ≥ 1300 MB
+available. If 01 warns about memory, stop a container that is not live and not the current rollback
+(`docker stop <name>`; reversible with `docker start <name>`).
+
+Old images and upload folders can go once their release is two generations old:
 
 ```bash
-cd /opt/miqatona/infra/docker/production
-docker compose --env-file /opt/miqatona/env/production.env -f compose.base.yml -f compose.green.yml up -d app_green
+docker rmi miqatona-main:<old-commit>
+rm -r ~/miq-main-<old-commit>
 ```
 
-If blue is inactive:
+---
 
-```bash
-cd /opt/miqatona/infra/docker/production
-docker compose --env-file /opt/miqatona/env/production.env -f compose.base.yml -f compose.blue.yml up -d app_blue
-```
+## 5. Current state (update after every deploy)
 
-What we want to see:
-- the inactive container starts
-- production Postgres stays healthy
-- the recreated inactive container uses the expected image tag or image ID
+| | Container | Port | Image | Since |
+|---|---|---|---|---|
+| **Live** | `miqatona_rc_ads` | 3030 | `miqatona-release-rc-ads:20261218` (`5945ea8e…`), source = tag `prod-2026-12-18-ads` | 2026-12-18 14:09Z |
+| Rollback | `miqatona_rc_memory` | 3020 | memory-fix RC, ads not baked in | 2026-12-17 |
+| Fallback | `miqatona-prod-blue` | 3010 | old build | — |
+| Staging | `docker-app-1` | 3000 (**public on 0.0.0.0**) | `ghcr.io/mr-badr/ar-clock:staging` | — |
 
-## Step 4: verify the inactive slot before public cutover
+Next release: `main` (growth work) goes to **3040** with the procedure above.
+Before that, stop `docker-app-1` and `miqatona_rc_memory` to free about 1.1 GB.
 
-If green is inactive, test `3020`:
+The first release through these scripts uses 3030 → 3040. Since 3020 is not a slot, `miqatona_rc_memory`
+never blocks a deploy; remove it once 3040 has been stable for a day.
 
-```bash
-docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Ports}}\t{{.Status}}" | grep miqatona-prod-green
-docker logs --tail 100 miqatona-prod-green
-curl -sS http://127.0.0.1:3020/api/health?full=1
-curl -I -sS http://127.0.0.1:3020/
-curl -I -sS http://127.0.0.1:3020/holidays/kuwait-national-day
-curl -I -sS http://127.0.0.1:3020/holidays/hajj-season
-curl -I -sS http://127.0.0.1:3020/time-now/libya
-curl -I -sS http://127.0.0.1:3020/time-now/egypt/suez/opengraph-image
-```
+---
 
-If blue is inactive, test `3010`:
+## 6. Rules
 
-```bash
-docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Ports}}\t{{.Status}}" | grep miqatona-prod-blue
-docker logs --tail 100 miqatona-prod-blue
-curl -sS http://127.0.0.1:3010/api/health?full=1
-curl -I -sS http://127.0.0.1:3010/
-curl -I -sS http://127.0.0.1:3010/holidays/kuwait-national-day
-curl -I -sS http://127.0.0.1:3010/holidays/hajj-season
-curl -I -sS http://127.0.0.1:3010/time-now/libya
-curl -I -sS http://127.0.0.1:3010/time-now/egypt/suez/opengraph-image
-```
+- Build production images only with `prepare-release.sh`. A plain `docker build` ships without ads.
+- Never edit the Nginx upstream by hand while a deploy is in progress; let 04 do it (backup, test,
+  auto-restore).
+- Never paste env values into chat, docs or Git. The scripts print env KEYS only.
+- `Deploy Staging` in GitHub Actions is manual-only. It builds without the AdSense build-args and
+  runs on the same VPS, so it competes for RAM. Do not use it to deploy production.
+- Keep `scripts/deploy/vps/*.sh` LF line endings (`.gitattributes` enforces it).
 
-What we want to see:
-- health returns `ok: true`
-- event page returns `200`
-- known SEO-sensitive holiday page returns `200`
-- known old `too big header` route returns `200`
-- known old OG-image route returns `200`
+---
 
-Stop here if any of these fail.
+## 7. Reference: OG-image Nginx block
 
-## Step 5: switch nginx to the inactive slot
-
-Edit the active upstream:
-
-```bash
-sudo nano /etc/nginx/sites-available/miqatona.conf
-```
-
-If blue is active and green is ready, change:
-
-```nginx
-upstream miqatona_active {
-    server 127.0.0.1:3010;
-}
-```
-
-To:
-
-```nginx
-upstream miqatona_active {
-    server 127.0.0.1:3020;
-}
-```
-
-If green is active and blue is ready, change the other direction:
-
-```nginx
-upstream miqatona_active {
-    server 127.0.0.1:3020;
-}
-```
-
-To:
-
-```nginx
-upstream miqatona_active {
-    server 127.0.0.1:3010;
-}
-```
-
-Then validate and reload:
-
-```bash
-sudo nginx -t
-sudo systemctl reload nginx
-```
-
-Do not reload if `nginx -t` fails.
-
-## Step 6: verify the public site immediately
-
-```bash
-curl -I -sS https://miqatona.com/
-curl -I -sS https://miqatona.com/holidays/kuwait-national-day
-curl -I -sS https://miqatona.com/holidays/hajj-season
-curl -I -sS https://miqatona.com/time-now/libya
-curl -I -sS https://miqatona.com/time-now/egypt/suez/opengraph-image
-curl -I -sS https://miqatona.com/ads.txt
-sudo tail -n 50 /var/log/nginx/error.log
-```
-
-What we want to see:
-- public pages return `200`
-- `ads.txt` returns `200`
-- no fresh `upstream sent too big header` for the tested routes
-- no fresh `upstream prematurely closed connection` for the tested OG-image routes
-
-Important:
-- `curl -I` only validates headers
-- OG-image regressions can still hide behind a healthy `HEAD` response
-- for image routes, always follow with at least one real `GET` smoke check that downloads the PNG body
-
-Important log reading rule:
-- old error lines can stay in the file
-- focus on new timestamps after the cutover
-- focus on upstream port
-  - old blue-era errors mention `127.0.0.1:3010`
-  - new green-era errors mention `127.0.0.1:3020`
-
-## Step 7: rollback if needed
-
-If public verification fails:
-
-1. edit nginx again
-2. point `miqatona_active` back to the previously active port
-3. validate nginx
-4. reload nginx
-
-```bash
-sudo nano /etc/nginx/sites-available/miqatona.conf
-sudo nginx -t
-sudo systemctl reload nginx
-```
-
-The previously active slot should stay alive until the new slot has proven stable.
-
-## After a stable cutover
-
-Do these next:
-
-```bash
-curl -sS http://127.0.0.1:3020/api/health?full=1
-sudo tail -n 100 /var/log/nginx/error.log
-```
-
-Then decide whether to:
-- keep blue alive for a short safety window
-- stop blue
-- recreate blue later from the same known-good image
-
-## SEO-sensitive smoke routes
-
-Use these routes after deploy because they previously exposed real production problems:
-
-```bash
-curl -I -sS https://miqatona.com/holidays/hajj-season
-curl -I -sS https://miqatona.com/holidays/independence-day-morocco
-curl -I -sS https://miqatona.com/time-now/libya
-curl -I -sS https://miqatona.com/time-now/egypt/suez/opengraph-image
-curl -I -sS https://miqatona.com/holidays/kuwait-national-day/opengraph-image
-```
-
-## OG-image rules for production nginx
-
-These URLs are crawled by Google because they are declared in page metadata:
-
-- `openGraph.images`
-- `twitter.images`
-
-So Google did not invent those image URLs randomly. We published them, and Google later retried them after earlier `5xx` responses.
-
-Production nginx should treat OG-image routes specially:
-
-- long read timeout
-- no indexing
-- same upstream slot as the parent page
-- never route staging OG traffic into production
-
-Target shape for the live nginx `location ~* /opengraph-image` block:
-
-If your live config includes `/etc/nginx/snippets/proxy-common.conf` and that snippet already sets `proxy_read_timeout` / `proxy_send_timeout`, do not repeat those directives in the same `location` block or `nginx -t` will fail with a duplicate-directive error.
-
-In that common setup, the safest production OG block is a dedicated inline block like this:
+OG-image URLs (`openGraph.images` / `twitter.images`) are crawled by Google and are slow to render,
+so the live `location ~* /opengraph-image` block needs a long read timeout, no buffering and
+`noindex`. If `/etc/nginx/snippets/proxy-common.conf` already sets the proxy timeouts, do not repeat
+them in the same block: `nginx -t` fails on duplicates.
 
 ```nginx
 location ~* /opengraph-image {
     proxy_pass http://miqatona_active;
-
     proxy_http_version 1.1;
-
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_set_header X-Forwarded-Host $host;
-
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection $connection_upgrade;
-
     proxy_buffer_size 128k;
     proxy_buffers 8 128k;
     proxy_connect_timeout 10s;
@@ -395,46 +226,18 @@ location ~* /opengraph-image {
     proxy_request_buffering off;
     proxy_redirect off;
     gzip off;
-
     add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
-
     proxy_read_timeout 120s;
     proxy_send_timeout 120s;
 }
 ```
 
-After changing production nginx, always run:
+Check: `curl -sS -o /tmp/og.png https://miqatona.com/time-now/egypt/suez/opengraph-image && file /tmp/og.png`
+→ PNG image, size > 0.
 
-```bash
-sudo nginx -t
-sudo systemctl reload nginx
-curl -I -sS https://miqatona.com/time-now/egypt/suez/opengraph-image
-```
+## 8. History
 
-What we want to see:
-
-- `HTTP/1.1 200 OK`
-- `Content-Type: image/png`
-- `X-Robots-Tag: noindex, nofollow, noarchive`
-
-And for real body verification, also run:
-
-```bash
-curl -sS -o /tmp/og-check.png https://miqatona.com/time-now/egypt/suez/opengraph-image
-file /tmp/og-check.png
-wc -c /tmp/og-check.png
-```
-
-What we want to see:
-
-- `file` reports a PNG image
-- byte size is greater than zero
-
-## Known lessons from the May 14, 2026 cutover
-
-- GHCR did not provide `ghcr.io/mr-badr/ar-clock:prod`
-- safe local promotion from `:staging` to `:prod` worked
-- green started correctly on `3020`
-- nginx switch to green succeeded
-- the old repeated Open-Meteo `Link` header disappeared after the new build went live
-- a fresh green-era OG-image error still appeared for `/time-now/yemen/aden/opengraph-image`, so OG-image monitoring must continue after each deploy
+- 2026-05-14: old compose blue/green (3010/3020, `compose.blue.yml`/`compose.green.yml`, image
+  promoted from `:staging`). Retired: the images were built without the AdSense build-args.
+- 2026-12-18: AdSense fix live on 3030 via the 01–04 scripts. Scripts generalised (slot
+  auto-detection, `release.env`/`slot.env`) and moved into the repo.
