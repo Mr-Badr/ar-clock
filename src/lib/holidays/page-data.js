@@ -1,4 +1,4 @@
-import { cacheLife, cacheTag } from 'next/cache';
+import { cache } from 'react';
 import {
   formatGregorianAr,
   replaceTokens,
@@ -98,15 +98,6 @@ function enforceAccurateQuickFacts(quickFacts, event, targetDate, remaining, gre
   };
   if (event.type === 'hijri' && hijriStr) next['التاريخ الهجري'] = hijriStr;
   return next;
-}
-
-function applyHolidayPageCache({ canonicalSlug, event }) {
-  cacheTag(`holiday-page-${canonicalSlug}`);
-  cacheTag(`event:${canonicalSlug}`);
-  cacheTag(`events:${event.category}`);
-  cacheTag('events:all');
-  cacheTag('holidays-page');
-  cacheLife('hours');
 }
 
 function buildTypeLabel(eventType) {
@@ -262,13 +253,22 @@ function buildHolidayPagePayload(runtime, seo) {
   };
 }
 
-export async function getHolidayPageCriticalData(slug) {
-  'use cache';
+/*
+ * Memory note (2026-12-16, production OOM investigation): these page-data
+ * functions used to be `'use cache'`. That stored a full page payload per
+ * holiday URL (canonical + 2,759 aliases) in Next's in-process cache, which
+ * the URL's own ISR/prerender entry already covers, so it only added memory
+ * that grew with every distinct URL a crawler requested. React `cache()`
+ * keeps the useful part: generateMetadata and the page share one computation
+ * per request. The reusable inputs are the compiled holiday JSON (module
+ * level) and the shared, argument-free `'use cache'` clock (getCachedNowIso);
+ * Hijri resolution is plain local arithmetic and is no longer cached.
+ */
+export const getHolidayPageCriticalData = cache(async function getHolidayPageCriticalData(slug) {
   try {
     const runtime = await resolveHolidayRuntimeData(slug);
     if (!runtime) return null;
 
-    applyHolidayPageCache(runtime);
     return buildHolidayPagePayload(runtime, runtime.seo);
   } catch (error) {
     logHolidayFailure('holiday-page-critical-data-failed', {
@@ -279,15 +279,13 @@ export async function getHolidayPageCriticalData(slug) {
     });
     throw error;
   }
-}
+});
 
-export async function getHolidayPageCountryDates(slug) {
-  'use cache';
+export const getHolidayPageCountryDates = cache(async function getHolidayPageCountryDates(slug) {
   try {
     const runtime = await resolveHolidayRuntimeData(slug);
     if (!runtime) return [];
 
-    applyHolidayPageCache(runtime);
     const dynamicCountryDates = await buildCountryDateRows({
       event: runtime.event,
       targetDate: runtime.targetDate,
@@ -306,10 +304,9 @@ export async function getHolidayPageCountryDates(slug) {
     });
     throw error;
   }
-}
+});
 
 export async function getHolidayPageData(slug) {
-  'use cache';
   const [criticalData, countryDates] = await Promise.all([
     getHolidayPageCriticalData(slug),
     getHolidayPageCountryDates(slug),

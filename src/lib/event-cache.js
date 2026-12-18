@@ -15,8 +15,24 @@
 import { _resolveEventMetaInternal } from './holidays-engine';
 import { logEvent } from '@/lib/observability';
 
-// In-memory dedup cache for event meta (no TTL — ISR handles freshness)
+// In-memory dedup cache for event meta (no TTL — ISR handles freshness).
+//
+// Bounded LRU (2026-12-16, production OOM investigation): this Map lives for
+// the whole server process, not one request. Unbounded, it kept one fully
+// token-resolved content object (~13K chars on average) per holiday route and
+// per target date, about 79 MB for a crawl of all 3,204 holiday routes, and it
+// never shrank. 500 entries still covers every event the /holidays index
+// annotates in a single render; an evicted entry is only recomputed (pure
+// function), never wrong.
+const EVENT_META_CACHE_MAX_ENTRIES = 500;
 const eventMetaCache = new Map();
+
+function rememberEventMeta(cacheKey, meta) {
+  eventMetaCache.set(cacheKey, meta);
+  while (eventMetaCache.size > EVENT_META_CACHE_MAX_ENTRIES) {
+    eventMetaCache.delete(eventMetaCache.keys().next().value);
+  }
+}
 
 /**
  * Get cached event meta or compute and cache it
@@ -34,15 +50,19 @@ export function getCachedEventMeta(event, targetDate, overrideHijriYear = null) 
   // Return cached result if available
   if (eventMetaCache.has(cacheKey)) {
     logEvent('event-meta-cache-hit', { slug: event.slug });
-    return eventMetaCache.get(cacheKey);
+    const cached = eventMetaCache.get(cacheKey);
+    // Refresh recency so the LRU evicts the least recently used entry.
+    eventMetaCache.delete(cacheKey);
+    eventMetaCache.set(cacheKey, cached);
+    return cached;
   }
 
   // Compute the meta using the internal function
   logEvent('event-meta-cache-miss', { slug: event.slug });
   const meta = _resolveEventMetaInternal(event, targetDate, overrideHijriYear);
 
-  // Cache the result
-  eventMetaCache.set(cacheKey, meta);
+  // Cache the result (bounded)
+  rememberEventMeta(cacheKey, meta);
 
   return meta;
 }

@@ -329,7 +329,10 @@ const nextConfig = {
 
   // ── Images ──────────────────────────────────────────────────────────────────
   images: {
-    formats: ['image/avif', 'image/webp'],
+    // WebP only: with isrFlushToDisk:false (below) the image optimizer no longer keeps a disk cache,
+    // so every /_next/image request is encoded again. WebP encodes ~4-5x faster than AVIF on the
+    // 2-vCPU host (measured 2026-12-16: 49-99 ms vs 185-499 ms per request).
+    formats: ['image/webp'],
     minimumCacheTTL: 86400,
     // Owner, 2026-08-27: "why i see the image in hero with lose resolution" — this list was
     // deliberately tuned mobile-first (site is ~96% mobile traffic) and capped at 1200, but the
@@ -386,6 +389,15 @@ const nextConfig = {
   // ── Experiments ──────────────────────────────────────────────────────────────
   experimental: {
     optimizeCss: true,
+    // Keep runtime ISR results in Next's bounded in-memory cache (cacheMaxMemorySize, default
+    // 50 MB) instead of writing them into .next/server/app. With cacheComponents on, every new
+    // /date/Y/M/D or /date/hijri/Y/M/D URL a browser opened was saved as ~12 files (~380 KB) and
+    // never deleted (~112k possible URLs), and revalidated prebuilt pages were rewritten in place
+    // (Docker copy-up). Build output is still read from disk; only runtime writes stop.
+    // Measured 2026-12-16 on Next 16.2.9: 0 files written for 2,000 new date URLs (production
+    // build: +23,000 files / +777 MB), identical HTML, headers and revalidation behaviour.
+    // Experimental flag: re-verify after any Next.js upgrade.
+    isrFlushToDisk: false,
 
     optimizePackageImports: [
       '@phosphor-icons/react',

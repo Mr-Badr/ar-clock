@@ -10,7 +10,7 @@
  *   practices for cacheable server rendering
  */
 
-import { cacheTag, cacheLife } from 'next/cache';
+import { getCachedNowIso } from '@/lib/date-utils';
 import { getCountryCalendarConfig } from './calendar-config.js';
 import { convertDate } from './date-adapter.ts';
 import { HIJRI_MONTHS_AR } from './holidays-engine.js';
@@ -29,25 +29,24 @@ function startOfUtcDay(dateLike) {
   return date;
 }
 
-async function todayHijriYear(nowIso) {
-  'use cache';
-  cacheTag('hijri-today');
-  cacheLife('hours');
-
+// Pure local arithmetic on the UTC calendar day (YYYY-MM-DD); see the memory
+// note on resolveAllHijriEvents for why nothing here is `'use cache'`.
+function todayHijriYear(dayIso) {
   try {
     return convertDate({
-      date: String(nowIso).slice(0, 10),
+      date: dayIso,
       toCalendar: 'hijri',
       method: 'umalqura',
     }).year;
   } catch {
-    const now = new Date(nowIso);
+    const now = new Date(`${dayIso}T00:00:00Z`);
     return Math.floor((now.getTime() - new Date('0622-07-19').getTime()) / (354.37 * 86_400_000));
   }
 }
 
-function roughFallback(hMonth, hDay) {
-  const now = new Date();
+// `now` comes from the caller's cached clock (never an argument-less `new Date()`,
+// which Cache Components rejects outside a cached scope during prerendering).
+function roughFallback(hMonth, hDay, now) {
   const EP = new Date('0622-07-19').getTime();
   const MSY = 354.37 * 86_400_000;
   let yr = Math.floor((now.getTime() - EP) / MSY);
@@ -64,16 +63,28 @@ function roughFallback(hMonth, hDay) {
 /**
  * resolveAllHijriEvents(events)
  * Returns plain object: { [slug]: { isoString, label, labelShort, variance, localSighting, note, accuracy } }
+ *
+ * Memory note (2026-12-16, production OOM investigation): deliberately NOT
+ * `'use cache'`. This used to be cached with the callers' arguments as the key:
+ * full event objects (~34 KB of rich content each) plus a minute-level
+ * `nowIso`, i.e. a new entry per event, per alias country, per minute. Heap
+ * snapshots on Linux/Node 20 showed every `'use cache'` entry created during a
+ * render keeps that whole render reachable (its stored stream/promise holds the
+ * request's async context), so a crawl of distinct holiday URLs grew the heap
+ * until the 512 MB limit killed the process. The work itself is local
+ * calendar arithmetic (no I/O), so it now runs uncached on the cached clock
+ * (`getCachedNowIso`, one shared entry per minute) and new URLs add no
+ * cache entries.
  */
 export async function resolveAllHijriEvents(events, options = {}) {
-  'use cache';
-  cacheTag('hijri-events');
-  cacheLife('hours');
-  const hijri = events.filter(e => e.type === 'hijri');
+  const hijri = (Array.isArray(events) ? events : []).filter((e) => e?.type === 'hijri');
   if (!hijri.length) return {};
 
-  const nowIso = options.nowIso || new Date().toISOString();
-  const baseYear = await todayHijriYear(nowIso);
+  // Every date derived below (base Hijri year, "today" for the >= check)
+  // depends only on the UTC calendar day of `nowIso`.
+  const nowIso = String(options.nowIso || await getCachedNowIso());
+  const dayIso = nowIso.slice(0, 10);
+  const baseYear = todayHijriYear(dayIso);
   const now = startOfUtcDay(nowIso);
 
   const out = {};
@@ -118,7 +129,7 @@ export async function resolveAllHijriEvents(events, options = {}) {
 
     // Last resort fallback
     if (!resolved) {
-      const fb = roughFallback(ev.hijriMonth, ev.hijriDay);
+      const fb = roughFallback(ev.hijriMonth, ev.hijriDay, new Date(nowIso));
       const year = baseYear + 1; // Approx
       resolved = { 
         isoString: fb.toISOString().split('T')[0], 

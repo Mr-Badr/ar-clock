@@ -17,12 +17,20 @@
  * - PostgreSQL-backed delivery
  */
 
+// Memory note (2026-12-16, production OOM investigation): only
+// `runtime-records-by-slug.json` is imported for event bodies. `events:build`
+// (scripts/generate-events-index.ts) writes every record there with the SAME
+// core/content/meta objects it also writes to events-by-slug.json,
+// content-by-slug.json and event-meta-by-slug.json. Importing those three as
+// well inlined a second ~18 MB copy of all event content into every server
+// chunk that touches this module. Measured on the production commit: four
+// such chunks loaded at startup, about 51 MB of retained source string each
+// plus about 105 MB of parsed JSON per React layer, which pushed the idle heap
+// to ~389 MB of the 512 MB --max-old-space-size and let crawler bursts OOM the
+// process. Do not re-add those imports here; read through the runtime records.
 import generatedAliases from '@/data/holidays/generated/aliases.json';
 import generatedAliasMeta from '@/data/holidays/generated/alias-meta.json';
 import generatedCanonicalToAliases from '@/data/holidays/generated/canonical-to-aliases.json';
-import generatedContentBySlug from '@/data/holidays/generated/content-by-slug.json';
-import generatedEventMetaBySlug from '@/data/holidays/generated/event-meta-by-slug.json';
-import generatedEventsBySlug from '@/data/holidays/generated/events-by-slug.json';
 import generatedManifest from '@/data/holidays/generated/manifest.json';
 import generatedPublishedEventsBySlug from '@/data/holidays/generated/published-events-by-slug.json';
 import generatedRuntimeRecordsBySlug from '@/data/holidays/generated/runtime-records-by-slug.json';
@@ -138,66 +146,7 @@ const MANIFEST_BY_SLUG = new Map(
     .map((row) => [row.slug, row]),
 );
 
-function buildFallbackRuntimeRecords() {
-  return Object.fromEntries(
-    Object.entries(normalizeObject(generatedEventsBySlug)).map(([slug, core]) => {
-      const manifestEntry = MANIFEST_BY_SLUG.get(slug) || null;
-      return [
-        slug,
-        {
-          slug,
-          core,
-          content: normalizeObject(generatedContentBySlug?.[slug]),
-          meta: normalizeObject(generatedEventMetaBySlug?.[slug]),
-          source: manifestEntry
-            ? {
-                canonicalPath: manifestEntry.canonicalPath || `/holidays/${slug}`,
-                canonicalSource: manifestEntry.canonicalSource || 'internal',
-                sourceAuthority: manifestEntry.sourceAuthority || null,
-                queueOrder: manifestEntry.queueOrder || null,
-                authoring: {
-                  eventDir: manifestEntry.eventDir || null,
-                  packageFile: manifestEntry.packageFile || null,
-                  researchFile: manifestEntry.researchFile || null,
-                  qaFile: manifestEntry.qaFile || null,
-                },
-                generated: {
-                  coreBundle: manifestEntry.generatedCoreBundle || null,
-                  contentBundle: manifestEntry.generatedContentBundle || null,
-                  runtimeBundle: manifestEntry.generatedRuntimeBundle || null,
-                },
-                hasResearch: Boolean(manifestEntry.hasResearch),
-                hasQa: Boolean(manifestEntry.hasQa),
-                lastModified: manifestEntry.lastModified || generatedManifest?.generatedAt || null,
-              }
-            : {
-                canonicalPath: `/holidays/${slug}`,
-                canonicalSource: 'internal',
-                sourceAuthority: null,
-                queueOrder: null,
-                authoring: {
-                  eventDir: null,
-                  packageFile: null,
-                  researchFile: null,
-                  qaFile: null,
-                },
-                generated: {
-                  coreBundle: null,
-                  contentBundle: null,
-                  runtimeBundle: null,
-                },
-                hasResearch: false,
-                hasQa: false,
-                lastModified: generatedManifest?.generatedAt || null,
-              },
-        },
-      ];
-    }),
-  );
-}
-
 const RAW_RUNTIME_RECORDS_BY_SLUG = normalizeObject(generatedRuntimeRecordsBySlug);
-const HAS_GENERATED_RUNTIME_RECORDS = Object.keys(RAW_RUNTIME_RECORDS_BY_SLUG).length > 0;
 
 function normalizeRuntimeRecord(slug, value) {
   const record = normalizeObject(value);
@@ -205,9 +154,9 @@ function normalizeRuntimeRecord(slug, value) {
 
   return {
     slug,
-    core: record.core || normalizeObject(generatedEventsBySlug?.[slug]),
-    content: normalizeObject(record.content || generatedContentBySlug?.[slug]),
-    meta: normalizeObject(record.meta || generatedEventMetaBySlug?.[slug]),
+    core: normalizeObject(record.core),
+    content: normalizeObject(record.content),
+    meta: normalizeObject(record.meta),
     source: hasOwnKeys(record.source)
       ? record.source
       : manifestEntry
@@ -255,11 +204,8 @@ function normalizeRuntimeRecord(slug, value) {
 }
 
 const NORMALIZED_RUNTIME_RECORDS_BY_SLUG = Object.fromEntries(
-  Object.entries(
-    HAS_GENERATED_RUNTIME_RECORDS
-      ? RAW_RUNTIME_RECORDS_BY_SLUG
-      : buildFallbackRuntimeRecords(),
-  ).map(([slug, value]) => [slug, normalizeRuntimeRecord(slug, value)]),
+  Object.entries(RAW_RUNTIME_RECORDS_BY_SLUG)
+    .map(([slug, value]) => [slug, normalizeRuntimeRecord(slug, value)]),
 );
 
 const PUBLISHED_CANONICAL_SLUG_SET = new Set(
