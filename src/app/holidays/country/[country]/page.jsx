@@ -16,6 +16,22 @@ import styles from './CountryHub.module.css';
 
 const SITE_URL = getSiteUrl();
 
+// Search Console (3 months): Gulf searchers say "اجازات" far more than "عطل"
+// (UAE 29.5k vs 5.5k impressions, Oman 28.7k vs 0, Kuwait 8.3k vs 0, Qatar
+// 1.4k vs 0.4k); everywhere else "العطل الرسمية" dominates.
+const IJAZAT_HUBS = new Set(['uae', 'kuwait', 'oman', 'qatar']);
+
+function hubNoun(slug) {
+  return IJAZAT_HUBS.has(slug)
+    ? { heading: 'الإجازات الرسمية', plural: 'إجازات', singular: 'إجازة' }
+    : { heading: 'العطل الرسمية', plural: 'عطل', singular: 'عطلة' };
+}
+
+/** Arabic number–noun agreement: 3–10 take the plural, 11+ the singular. */
+function countUnit(count, noun) {
+  return count >= 3 && count <= 10 ? noun.plural : noun.singular;
+}
+
 export function generateStaticParams() {
   return COUNTRY_HUB_SLUGS.map((country) => ({ country }));
 }
@@ -26,10 +42,21 @@ export async function generateMetadata({ params }) {
   if (!hub) return {};
   const model = await buildCountryHubModel(country);
   const year = model?.year ?? '';
+  const count = model?.stats?.officialCount || 0;
+  const noun = hubNoun(hub.slug);
+  const title = count
+    ? `${noun.heading} في ${hub.nameAr} ${year}: ${count} ${countUnit(count, noun)} بالميلادي والهجري`
+    : `${noun.heading} في ${hub.nameAr} ${year}: الجدول الكامل بالميلادي والهجري`;
+  const nextLine = model?.heroRow?.gregorianLabel
+    ? ` أقربها ${model.heroRow.nameAr} في ${model.heroRow.gregorianLabel}.`
+    : '';
   return buildCanonicalMetadata({
-    title: `العطل الرسمية في ${hub.nameAr} ${year} — جدول الإجازات والعداد التنازلي`,
-    description: `جدول العطل الرسمية في ${hub.nameAr} ${year} كاملاً بالتاريخين الميلادي والهجري، مع عداد تنازلي لأقرب إجازة، ومدد إجازات الأعياد، والعطل الملتصقة بنهاية الأسبوع.`,
+    title,
+    description: `قائمة ${noun.heading} في ${hub.nameAr} ${year}${count ? ` (${count} ${countUnit(count, noun)})` : ''} بالتاريخين الميلادي والهجري ومدة كل ${noun.singular}.${nextLine} مع عداد تنازلي وتقويم للتحميل.`,
     keywords: [
+      `${noun.heading} في ${hub.nameAr} ${year}`,
+      `${noun.heading} في ${hub.nameAr} ${year - 1} و${year}`,
+      `قائمة العطل الرسمية في ${hub.nameAr} ${year}`,
       `عطل ${hub.nameAr}`,
       `إجازات ${hub.nameAr}`,
       `العطل الرسمية في ${hub.nameAr} ${year}`,
@@ -51,8 +78,8 @@ function buildFaqItems(model) {
   const { hub, year, stats, heroRow } = model;
   const items = [
     {
-      question: `كم عدد العطل الرسمية في ${hub.nameAr} ${year}؟`,
-      answer: `${stats.officialCount} مناسبات رسمية معتمدة، بمجموع نحو ${stats.totalDays} يوم إجازة خلال السنة (دون احتساب أيام نهاية الأسبوع الملتصقة بها). الجدول أعلاه يعرضها كاملة بالتاريخين الميلادي والهجري مع حالة كل عطلة.`,
+      question: `كم عدد ${hubNoun(hub.slug).heading} في ${hub.nameAr} ${year}؟`,
+      answer: `${stats.officialCount} ${stats.officialCount >= 3 && stats.officialCount <= 10 ? 'مناسبات رسمية معتمدة' : 'مناسبة رسمية معتمدة'} في ${year}، بمجموع نحو ${stats.totalDays} يوم إجازة خلال السنة (دون احتساب أيام نهاية الأسبوع الملتصقة بها). الجدول أعلاه يعرضها كاملة بالتاريخين الميلادي والهجري مع حالة كل عطلة.`,
     },
   ];
   if (heroRow?.gregorianLabel) {
@@ -158,7 +185,7 @@ export default async function CountryHubPage({ params }) {
           <span className={`${styles.flagChip} ${styles[`flag_${hub.accentClass}`] || ''}`} aria-hidden="true">
             <CountryFlag code={hub.code} square />
           </span>
-          <h1 className={styles.h1}>العطل الرسمية في {hub.nameAr} {year}</h1>
+          <h1 className={styles.h1}>{hubNoun(hub.slug).heading} في {hub.nameAr} {year}</h1>
         </div>
         <p className={styles.todayLine}>
           اليوم: {model.todayWeekdayAr} {model.todayGregorianLabel}
@@ -220,7 +247,7 @@ export default async function CountryHubPage({ params }) {
         </div>
         <div className={styles.statItem}>
           <span className={styles.statChip} aria-hidden="true">⏳</span>
-          <div><strong>{stats.remainingCount}</strong><span>متبقية هذا العام</span></div>
+          <div><strong>{stats.remainingCount}</strong><span>{model.rollover ? `في عام ${year}` : 'متبقية هذا العام'}</span></div>
         </div>
         <div className={styles.statItem}>
           <span className={styles.statChip} aria-hidden="true">🛌</span>

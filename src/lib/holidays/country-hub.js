@@ -166,9 +166,9 @@ function continuousBlock(startDate, durationDays, weekendDays) {
   return { blockStart: new Date(start), blockEnd: new Date(end), totalDays };
 }
 
-function buildRow(def, hub, nowMs, resolvedHijri) {
+function buildRow(def, hub, nowMs, resolvedHijri, tableYear) {
   const today = atMidnight(new Date(nowMs));
-  const year = today.getFullYear();
+  const year = tableYear ?? today.getFullYear();
   const core = def.eventSlug ? getHolidayCoreEventBySlug(def.eventSlug) : null;
 
   const occurrences = occurrencesInYear(def.rule, year);
@@ -251,35 +251,40 @@ export async function buildCountryHubModel(slug) {
     resolvedHijri = {};
   }
 
-  const rows = hub.holidays
-    .map((def) => buildRow(def, hub, nowMs, resolvedHijri))
-    .sort((a, b) => {
-      if (!a.dateThisYear) return 1;
-      if (!b.dateThisYear) return -1;
-      return a.dateThisYear.getTime() - b.dateThisYear.getTime();
-    });
+  const byDate = (a, b) => {
+    if (!a.dateThisYear) return 1;
+    if (!b.dateThisYear) return -1;
+    return a.dateThisYear.getTime() - b.dateThisYear.getTime();
+  };
+  const buildRows = (defs, tableYear) =>
+    defs.map((def) => buildRow(def, hub, nowMs, resolvedHijri, tableYear)).sort(byDate);
 
-  const observanceRows = (hub.observances || [])
-    .map((def) => buildRow({ ...def, durationDays: 1 }, hub, nowMs, resolvedHijri))
-    .sort((a, b) => {
-      if (!a.dateThisYear) return 1;
-      if (!b.dateThisYear) return -1;
-      return a.dateThisYear.getTime() - b.dateThisYear.getTime();
-    });
+  const currentRows = buildRows(hub.holidays, year);
 
-  const liveRow = rows.find((row) => row.status === 'today' || row.status === 'active') || null;
+  // Year rollover: from December (or as soon as every holiday of the calendar
+  // year has passed) the table switches to next year's full calendar, which is
+  // what people search for then ("العطل الرسمية 2027" in December 2026).
+  // Live/upcoming holidays of the current year still drive the hero.
+  const rollover =
+    today.getMonth() === 11 || !currentRows.some((row) => row.status !== 'passed');
+  const tableYear = rollover ? year + 1 : year;
+  const rows = rollover ? buildRows(hub.holidays, tableYear) : currentRows;
+
+  const observanceRows = buildRows(
+    (hub.observances || []).map((def) => ({ ...def, durationDays: 1 })),
+    tableYear,
+  );
+
+  const liveRow = currentRows.find((row) => row.status === 'today' || row.status === 'active') || null;
+
+  // The hero countdown: the nearest future holiday start, taken from rows whose
+  // displayed date IS the countdown target (so label and timer always agree).
+  const upcomingCandidates = [...currentRows, ...(rollover ? rows : [])].filter(
+    (row) => row.status === 'upcoming' && row.countdownTarget,
+  );
   const nextRow =
-    rows
-      .filter((row) => row.status === 'upcoming' && row.countdownTarget)
-      .sort((a, b) => a.countdownTarget.getTime() - b.countdownTarget.getTime())[0] || null;
-
-  // The hero countdown: the nearest future holiday start across this + next year.
-  const heroRow =
-    nextRow ||
-    rows
-      .filter((row) => row.countdownTarget)
-      .sort((a, b) => a.countdownTarget.getTime() - b.countdownTarget.getTime())[0] ||
-    null;
+    upcomingCandidates.sort((a, b) => a.countdownTarget.getTime() - b.countdownTarget.getTime())[0] || null;
+  const heroRow = nextRow;
 
   const totalDays = rows.reduce((sum, row) => sum + row.durationDays, 0);
   const remainingCount = rows.filter((row) => row.status === 'upcoming').length;
@@ -289,7 +294,9 @@ export async function buildCountryHubModel(slug) {
 
   return {
     hub,
-    year,
+    year: tableYear,
+    calendarYear: year,
+    rollover,
     nowMs,
     todayGregorianLabel: formatGregorianAr(today),
     todayWeekdayAr: DAY_NAMES_AR[today.getDay()],
