@@ -176,18 +176,16 @@ rm -r ~/miq-main-<old-commit>
 
 | | Container | Port | Image | Since |
 |---|---|---|---|---|
-| **Live** | `miqatona_rc_ads` | 3030 | `miqatona-release-rc-ads:20261218` (`5945ea8e…`), source = tag `prod-2026-12-18-ads` | 2026-12-18 14:09Z |
-| Rollback | `miqatona_rc_memory` | 3020 | memory-fix RC, ads not baked in | 2026-12-17 |
+| **Live** | `miqatona_main_efc21fa` | 3040 | `miqatona-main:efc21fa` (`6271faad…`), commit `efc21fa`: growth work + analytics build fix | 2026-12-18 16:24Z |
+| Rollback | `miqatona_rc_ads` | 3030 | `miqatona-release-rc-ads:20261218`, tag `prod-2026-12-18-ads` (analytics off on static pages) | 2026-12-18 14:09Z |
 | Fallback | `miqatona-prod-blue` | 3010 | old build | — |
-| Staging | `docker-app-1` | 3000 (**public on 0.0.0.0**) | `ghcr.io/mr-badr/ar-clock:staging` | — |
+| Stopped | `miqatona_rc_memory` (3020), `docker-app-1` staging (3000) | | stopped 2026-12-18 to free RAM; `docker start <name>` brings them back | |
 
-Next release: `main` (growth work) goes to **3040** with the procedure above.
-Before that, stop `docker-app-1` and `miqatona_rc_memory` to free about 1.1 GB.
+Next release goes to **3030**: step 01 will ask to remove `miqatona_rc_ads` first. Do that only after
+`efc21fa` has been stable for a day.
 
-The first release through these scripts uses 3030 → 3040. Since 3020 is not a slot, `miqatona_rc_memory`
-never blocks a deploy; remove it once 3040 has been stable for a day.
-
----
+Verified after the switch with `check-pages.sh`: 374/374 pages 200, ads on all eligible pages,
+analytics on 374/374 (was 152/374).
 
 ## 6. Rules
 
