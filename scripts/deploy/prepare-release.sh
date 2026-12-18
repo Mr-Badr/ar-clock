@@ -28,7 +28,11 @@ VPS=$(tr -d "\r\n " < ~/.miqatona-vps 2>/dev/null || true); VPS=${VPS:-root@YOUR
 fail() { echo "FAIL: $*"; exit 1; }
 command -v docker >/dev/null || fail "docker not found"
 case "$GA_MEASUREMENT_ID $ENABLE_CONSENT_BANNER $ENABLE_SW" in *PENDING*) fail "fill in the analytics values at the top of this script first";; esac
-[ "$(git rev-parse --abbrev-ref HEAD)" = main ] || fail "not on main"
+# On main, or on a clean detached copy of origin/main (use that when the project folder has
+# work in progress:  git worktree add --detach D:/MiqatonaDev/build-main origin/main ).
+git fetch -q origin main 2>/dev/null || true
+[ "$(git rev-parse --abbrev-ref HEAD)" = main ] || [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] \
+  || fail "not on main (and HEAD is not origin/main)"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || fail "uncommitted changes - commit (or stash) first so the image matches a commit"
 SHA=$(git rev-parse --short=7 HEAD)
 RELEASE="main-$SHA"
