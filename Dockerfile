@@ -27,6 +27,14 @@ RUN npm ci
 ENV NODE_ENV=production
 COPY . .
 
+# Public ads config for pages prerendered by `next build` (no secrets: the ca-pub ID is
+# published in ads.txt; the other is a flag). Without them every prerendered page is built
+# with ads disabled. Builder stage only; the runtime image still reads the container env.
+# Release build: --build-arg ADSENSE_CLIENT_ID=ca-pub-5421885011942418
+#                --build-arg GOOGLE_CERTIFIED_CMP_ENABLED=true
+ARG ADSENSE_CLIENT_ID
+ARG GOOGLE_CERTIFIED_CMP_ENABLED
+
 RUN npm run build
 
 # -----------------------
