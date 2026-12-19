@@ -84,7 +84,7 @@ It:
    emergency fix);
 3. checks disk space, then builds `miqatona-main:<commit>` with the AdSense and analytics build-args
    (4 build workers, so Docker Desktop does not run out of memory);
-4. verifies the image: >3000 prerendered pages with real ad slots, 0 placeholders, only our publisher
+4. verifies the image: every real content page has ad slots (homepage, legal pages and embeds have none), 0 placeholders, only our publisher
    ID, homepage 0 slots, and analytics on in every prerendered page;
 5. saves the image, writes checksums and `release.env`;
 6. prints the exact commands for the next steps, also saved as `COMMANDS.txt` in

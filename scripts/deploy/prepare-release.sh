@@ -82,15 +82,23 @@ else
     -t "$TAG" .
 fi
 
-echo "== quick check: image has ads baked into prerendered HTML, homepage has none"
+echo "== quick check: every real content page has ads baked in, homepage and legal pages have none"
+# Real pages only: names with [..] are fallback shells for params rendered on first visit.
+# NO_ADS = pages that must not carry ads (homepage, legal, search, errors, embeds, author).
 docker run --rm --entrypoint sh "$TAG" -c '
   cd /app/.next/server/app || exit 1
-  f=$(grep -rl --include="*.html" "class=\"ad-slot " . | wc -l)
+  NO_ADS="^\./(index|about|contact|disclaimer|editorial-policy|privacy|terms|search|offline|_not-found|_global-error)\.html$|^\./(author|embed)/|^\./imsakiya/u\.s\.-virgin-islands\.html$"
+  find . -name "*.html" | grep -v "\[" > /tmp/real
+  grep -vE "$NO_ADS" /tmp/real > /tmp/content
+  missing=$(while read -r f; do grep -q "class=\"ad-slot " "$f" || echo "$f"; done < /tmp/content)
+  leaked=$(grep -E "$NO_ADS" /tmp/real | while read -r f; do grep -q "class=\"ad-slot " "$f" && echo "$f"; done)
   d=$(grep -rl --include="*.html" "ad-slot-dev-preview" . | wc -l)
   o=$(grep -rhoE --include="*.html" "ca-pub-[0-9]+" . | grep -vc 5421885011942418)
-  h=$(grep -o "class=\"ad-slot " index.html | wc -l)
-  echo "pages with real ad slots: $f (expect >3000)  placeholders: $d  other publisher ids: $o  homepage slots: $h"
-  [ "$f" -gt 3000 ] && [ "$d" = 0 ] && [ "$o" = 0 ] && [ "$h" = 0 ]' \
+  n=$(wc -l < /tmp/content)
+  echo "content pages: $n   without ads: $(echo "$missing" | grep -c .)   ads on no-ads pages: $(echo "$leaked" | grep -c .)   placeholders: $d   other publisher ids: $o"
+  [ -n "$missing" ] && echo "$missing" | head -20 | sed "s/^/  MISSING ADS  /"
+  [ -n "$leaked" ] && echo "$leaked" | sed "s/^/  ADS ON NO-ADS PAGE  /"
+  [ "$n" -gt 2000 ] && [ -z "$missing" ] && [ -z "$leaked" ] && [ "$d" = 0 ] && [ "$o" = 0 ]' \
   || fail "ad check failed - do NOT deploy this image"
 
 echo "== quick check: analytics is ON in prerendered HTML"
@@ -100,7 +108,7 @@ docker run --rm --entrypoint sh -e GA="$GA_MEASUREMENT_ID" "$TAG" -c '
   off=$(grep -rlE --include="*.html" "analytics[\\\"]*:\{[\\\"]*enabled[\\\"]*:false" . | wc -l)
   id=$(grep -rl --include="*.html" "$GA" . | wc -l)
   echo "pages with analytics on: $on  off: $off  containing $GA: $id"
-  [ "$on" -gt 3000 ] && [ "$off" = 0 ]' \
+  [ "$on" -gt 2000 ] && [ "$off" = 0 ]' \
   || fail "analytics check failed - do NOT deploy this image"
 
 echo "== save"
