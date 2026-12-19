@@ -33,8 +33,8 @@ import generatedAliasMeta from '@/data/holidays/generated/alias-meta.json';
 import generatedCanonicalToAliases from '@/data/holidays/generated/canonical-to-aliases.json';
 import generatedManifest from '@/data/holidays/generated/manifest.json';
 import generatedPublishedEventsBySlug from '@/data/holidays/generated/published-events-by-slug.json';
-import generatedRuntimeRecordsBySlug from '@/data/holidays/generated/runtime-records-by-slug.json';
 import { parseRichContent } from '@/lib/event-content/schema';
+import { loadSharedJson } from '@/lib/server-json-store';
 import { featureFlags } from '@/lib/feature-flags';
 import { getHolidayCountryByCode } from '@/lib/holidays/taxonomy';
 
@@ -146,7 +146,13 @@ const MANIFEST_BY_SLUG = new Map(
     .map((row) => [row.slug, row]),
 );
 
-const RAW_RUNTIME_RECORDS_BY_SLUG = normalizeObject(generatedRuntimeRecordsBySlug);
+// Memory fix 2 (2026-12-19): the runtime records (~20 MB, every event body) are no longer
+// imported. A static import compiled them into four 20 MB server chunks, each with its own parsed
+// copy in the heap. They are now read from disk once per process and shared by every bundle
+// (src/lib/server-json-store.js; shipped via outputFileTracingIncludes in next.config.js).
+const RAW_RUNTIME_RECORDS_BY_SLUG = normalizeObject(
+  loadSharedJson('src/data/holidays/generated/runtime-records-by-slug.json'),
+);
 
 function normalizeRuntimeRecord(slug, value) {
   const record = normalizeObject(value);

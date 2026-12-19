@@ -3,26 +3,30 @@ import 'server-only';
 import countries from '../../../public/geo/countries.json';
 import { preparePlace, rankPlaces } from './search-engine';
 import { normalizePlaceText } from './search-normalize';
+import { readServerJson } from '@/lib/server-json-store';
 
 /**
  * The search CATALOG: usable cities from the VPS import that are not published (see
  * scripts/geo/build-geo-catalog.mjs). Never read by sitemaps, lists or internal links; only by
  * the site search, by on-demand city pages (rendered noindex) and by the demand log.
  *
- * Works without the database: the data is a file bundled with the server, loaded with a dynamic
- * import on the first catalog lookup (its own chunk, so pages that never touch the catalog never
- * load it), then kept in memory for the life of the process.
+ * Works without the database: the data is a file shipped with the server, read from disk on the
+ * first catalog lookup (pages that never touch the catalog never load it), then kept in memory
+ * once for the whole process.
  */
 
 const countryByCode = new Map(countries.map((c) => [String(c.country_code).toUpperCase(), c]));
 
-let catalogPromise = null;
+// Memory (2026-12-19): read from disk and shared through globalThis, so the whole process holds
+// ONE parsed catalog. A dynamic import() compiled the 4.7 MB file into a chunk per React layer,
+// each keeping its own source string and its own rows. Shipped via outputFileTracingIncludes.
+const CATALOG_KEY = Symbol.for('miqatona.geoCatalog.v1');
 
 async function loadCatalog() {
-  if (!catalogPromise) {
-    catalogPromise = import('@/data/geo/catalog.json')
-      .then((mod) => {
-        const data = mod.default || mod;
+  if (!globalThis[CATALOG_KEY]) {
+    globalThis[CATALOG_KEY] = Promise.resolve()
+      .then(() => {
+        const data = readServerJson('src/data/geo/catalog.json');
         const tz = Array.isArray(data.tz) ? data.tz : [];
         const rows = [];
         const byKey = new Map();
@@ -42,11 +46,11 @@ async function loadCatalog() {
         return { rows, byKey, entries: null };
       })
       .catch((error) => {
-        catalogPromise = null;
+        globalThis[CATALOG_KEY] = null;
         throw error;
       });
   }
-  return catalogPromise;
+  return globalThis[CATALOG_KEY];
 }
 
 function toCity(row) {

@@ -321,6 +321,16 @@ const nextConfig = {
 
   output: 'standalone',
 
+  // Large generated JSON read from disk at runtime (src/lib/server-json-store.js) instead of being
+  // compiled into server bundles. They are not imported, so file tracing cannot see them: ship them
+  // explicitly with the standalone output (every route may reach them).
+  outputFileTracingIncludes: {
+    '/**/*': [
+      './src/data/holidays/generated/runtime-records-by-slug.json',
+      './src/data/geo/catalog.json',
+    ],
+  },
+
   // ── HTTP ─────────────────────────────────────────────────────────────────────
   // Disable Node-level compression. This app is served behind nginx, and
   // uncompressed streaming from Next.js is more reliable for Safari/WebKit.
