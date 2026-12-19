@@ -55,21 +55,39 @@ The scripts live in Git: [scripts/deploy/prepare-release.sh](../../scripts/deplo
 Create `C:\Users\<you>\.miqatona-vps` containing one line, `root@<vps-ip>`. The IP is kept out of
 this public repo.
 
-### Step A: PC: build and package (~8 min)
+### The whole routine
 
-Code must be committed on `main` (and pushed). In **Git Bash**, from the project folder:
+| # | Where | What | Time |
+|---|---|---|---|
+| 0 | PC | commit everything on `main` and `git push` | 1 min |
+| 1 | GitHub | wait for **CI Pipeline** to go green (Actions tab) | ~15 min |
+| 2 | PC | `bash scripts/deploy/prepare-release.sh` | ~12 min |
+| 3 | PC | upload (two lines from `COMMANDS.txt`) | 1–3 min |
+| 4 | VPS | five commands (Step C) | ~5 min |
+| 5 | VPS | `bash check-pages.sh` | ~5 min |
+
+No branches. CI runs on every push to `main`: lint, types, unit tests, holiday validation and a full
+production build. A red CI means: fix, push again. Nothing reaches the VPS until CI is green.
+
+### Step A: PC: build and package (~12 min)
+
+In **Git Bash**, from anywhere in the project:
 
 ```bash
 bash scripts/deploy/prepare-release.sh
 ```
 
 It:
-1. checks disk space;
-2. builds `miqatona-main:<commit>` with the AdSense build-args;
-3. verifies ads in the image: >3000 prerendered pages with real slots, 0 placeholders, only our
-   publisher ID, homepage 0 slots;
-4. saves the image, writes checksums and `release.env`;
-5. prints the exact commands for the next steps, also saved as `COMMANDS.txt` in the output folder
+1. makes or refreshes a clean copy of **GitHub main** in `D:\MiqatonaDev\build-main`. Work in progress
+   in your project folder is never part of a release;
+2. **refuses to continue unless CI is green for that exact commit** (`SKIP_CI_CHECK=1` only for an
+   emergency fix);
+3. checks disk space, then builds `miqatona-main:<commit>` with the AdSense and analytics build-args
+   (4 build workers, so Docker Desktop does not run out of memory);
+4. verifies the image: >3000 prerendered pages with real ad slots, 0 placeholders, only our publisher
+   ID, homepage 0 slots, and analytics on in every prerendered page;
+5. saves the image, writes checksums and `release.env`;
+6. prints the exact commands for the next steps, also saved as `COMMANDS.txt` in
    `D:\MiqatonaDev\releases\main-<commit>\vps\`.
 
 ### Step B: PC: upload (PowerShell, 1–3 min)
