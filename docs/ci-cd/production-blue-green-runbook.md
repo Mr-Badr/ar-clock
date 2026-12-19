@@ -246,15 +246,30 @@ rm -r ~/miq-main-<old-commit>
 
 | | Container | Port | Image | Since |
 |---|---|---|---|---|
-| **Live** | `miqatona_main_920d09b` | 3030 | `miqatona-main:920d09b` (`6e8f2254…`): geo catalog + city search, date/time-now/imsakiya/time-difference work | 2026-12-19 15:00Z |
-| Rollback | `miqatona_main_efc21fa` | 3040 | `miqatona-main:efc21fa` | 2026-12-18 16:24Z |
-| Fallback | `miqatona-prod-blue` | 3010 | old build | — |
-| Stopped | `miqatona_rc_memory` (3020), `docker-app-1` staging (3000) | | `docker start <name>` brings them back | |
+| **Live** | `miqatona_main_081c314` | 3040 | `miqatona-main:081c314` (`99bf5a25…`): memory fix | 2026-12-19 16:37Z |
+| Rollback | `miqatona_main_920d09b` | 3030 | `miqatona-main:920d09b` | until 2026-12-20, then remove |
+| Fallback | `miqatona-prod-blue` | 3010 | old build, no ads build-args | stop after a week of 0 restarts |
 
-Next release goes to **3040**: step 01 asks to remove `miqatona_main_efc21fa` first.
+The staging app (`docker-app-1`, port 3000) and `miqatona_rc_memory` (3020) were removed on
+2026-12-19. The `miqatona_blue` / `miqatona_green` upstreams in `miqatona.conf` are unused leftovers;
+Nginx never connects to them.
 
-Verified after the switch: step 03 PASS, `check-pages.sh` 374/374 pages 200, ads on all eligible
-pages, analytics on 374/374.
+Next release goes to **3030**: step 01 asks to remove `miqatona_main_920d09b` first.
+
+Verified after the switch: step 03 PASS (start heap 125 MB vs 414 MB on the old live build),
+parity 21/21, `check-pages.sh` 374/374 pages 200, ads on all eligible pages, analytics 374/374.
+
+**Search traffic incident (2026-11-25 → 2026-12-16).** In Search Console → Settings → Crawl stats,
+"server connectivity" failures were 10–38% of Googlebot requests a day, and the Nginx logs show
+25–45% of Googlebot hits got 5xx (`connect() failed` to the crashing app). Indexed pages fell from
+15.4k to 12.8k, and when Google's December core update finished (Dec 16–18), impressions fell from
+~400k a day to ~15k. RPM stayed at ~10–12 MAD, so the revenue loss was traffic, not ads. Failures
+have been ~0% since 2026-12-17. **Check Crawl stats → Host status weekly; it must stay green.**
+Googlebot errors per day, read-only:
+
+```bash
+zcat -f /var/log/nginx/access.log* | grep -i googlebot | awk '{d=substr($4,2,11); t[d]++; if($9>=500) e[d]++} END{for(d in t) print d, "googlebot="t[d], "5xx="e[d]+0}' | sort -t/ -k3,3 -k2,2M -k1,1n
+```
 
 **Heap crashes and their fix (commit `5a3a82b`).** 920d09b and older builds crash with
 "JavaScript heap out of memory" a day or more after they were built: date pages are prerendered in a
