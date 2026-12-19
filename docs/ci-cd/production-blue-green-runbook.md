@@ -194,16 +194,20 @@ rm -r ~/miq-main-<old-commit>
 
 | | Container | Port | Image | Since |
 |---|---|---|---|---|
-| **Live** | `miqatona_main_efc21fa` | 3040 | `miqatona-main:efc21fa` (`6271faad…`), commit `efc21fa`: growth work + analytics build fix | 2026-12-18 16:24Z |
-| Rollback | `miqatona_rc_ads` | 3030 | `miqatona-release-rc-ads:20261218`, tag `prod-2026-12-18-ads` (analytics off on static pages) | 2026-12-18 14:09Z |
+| **Live** | `miqatona_main_920d09b` | 3030 | `miqatona-main:920d09b` (`6e8f2254…`): geo catalog + city search, date/time-now/imsakiya/time-difference work | 2026-12-19 15:00Z |
+| Rollback | `miqatona_main_efc21fa` | 3040 | `miqatona-main:efc21fa` | 2026-12-18 16:24Z |
 | Fallback | `miqatona-prod-blue` | 3010 | old build | — |
-| Stopped | `miqatona_rc_memory` (3020), `docker-app-1` staging (3000) | | stopped 2026-12-18 to free RAM; `docker start <name>` brings them back | |
+| Stopped | `miqatona_rc_memory` (3020), `docker-app-1` staging (3000) | | `docker start <name>` brings them back | |
 
-Next release goes to **3030**: step 01 will ask to remove `miqatona_rc_ads` first. Do that only after
-`efc21fa` has been stable for a day.
+Next release goes to **3040**: step 01 asks to remove `miqatona_main_efc21fa` first.
 
-Verified after the switch with `check-pages.sh`: 374/374 pages 200, ads on all eligible pages,
-analytics on 374/374 (was 152/374).
+Verified after the switch: step 03 PASS, `check-pages.sh` 374/374 pages 200, ads on all eligible
+pages, analytics on 374/374.
+
+**Known risk: heap crashes grow with build age.** The same image passes the local memory test on
+the day it is built and crashes repeatedly a day later (2026-12-19: 5116e88 and efc21fa 8 crashes
+each, fresh 920d09b 0). A fresh release resets it for about a day. Fix in progress; until then,
+check `status.sh` restarts daily.
 
 ## 6. Rules
 
