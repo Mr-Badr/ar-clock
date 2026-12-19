@@ -46,6 +46,58 @@ they need no build-args. If you ever change one in `production.env`, add it as a
 The scripts live in Git: [scripts/deploy/prepare-release.sh](../../scripts/deploy/prepare-release.sh)
 (PC) and [scripts/deploy/vps/](../../scripts/deploy/vps/) (VPS).
 
+### The VPS in detail (inventory of 2026-12-19)
+
+Hetzner VPS, Ubuntu 24.04, 2 vCPU, 3.8 GB RAM + swap, one disk (40% used after the 2026-12-19
+cleanup). Login: `ssh root@<vps-ip>` (IP in `~/.miqatona-vps` on the PC, never in Git).
+
+**Containers** (`docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'`):
+
+| Container | Role | Keep? |
+|---|---|---|
+| `miqatona_main_<commit>` ×2 | live release + rollback, on 3030/3040 | always exactly two |
+| `miqatona-prod-blue` | emergency fallback on 3010, old build without the ads build-args | yes, until a release has run a week without restarts |
+| `miqatona-prod-postgres` | production Postgres (geo DB). The app does **not** need it at runtime (it reads the geo snapshot); scripts and `ENABLE_LIVE_GEO_DB=true` do | yes, never remove |
+| `docker-postgres-1` | old staging Postgres, backed up by cron every 6 h (`pg_backup.sh`) | yes for now |
+| `miqatona-recovery-inspect` | exited; holds an inspection volume from the 2026-12-17 incident | stopped, harmless |
+
+**Volumes** (never delete any of them without a backup): `production_miqatona_prod_db` (live DB
+data), `production_pgdata-prod` (unused older DB volume), `docker_pgdata-staging`,
+`miqatona-recovery-inspect-20261217`.
+
+**Files on the VPS:**
+
+| Path | What |
+|---|---|
+| `/opt/miqatona/env/production.env`, `staging.env` | env files (secrets: never `cat` them into chat; print keys only: `cut -d= -f1 file`) |
+| `/opt/miqatona/backups/nginx/` | automatic Nginx backups made by step 04 |
+| `/opt/miqatona/infra/docker/production/` | retired compose method, kept for reference only |
+| `/opt/miqatona/releases/` | older release artefacts (~345 MB), safe to inspect, not used by the scripts |
+| `~/miq-main-<commit>/` | one upload folder per release (image tar + scripts) |
+
+**Nginx:** `/etc/nginx/sites-available/miqatona.conf` (upstream `miqatona_active` → the live slot).
+The staging site is disabled (its certificate expired); re-enable with
+`ln -s /etc/nginx/sites-available/staging.miqatona.com /etc/nginx/sites-enabled/ && nginx -t && systemctl reload nginx`.
+
+**TLS:** Let's Encrypt via certbot; the `certbot.timer` renews automatically. Certificate for
+miqatona.com valid until 2027-01-31 (it renews ~30 days before). Check: `certbot certificates`.
+
+**Firewall:** ufw allows only 22, 80, 443. The app ports listen on 127.0.0.1 only.
+
+**Automatic jobs** (`systemctl list-timers | grep -E 'miqatona|certbot'`):
+
+| Timer | What it does |
+|---|---|
+| `miqatona-disk-watch` | if disk ≥ 75%: runs maintenance; ≥ 85%: logs a warning |
+| `miqatona-maintenance` | apt clean, Docker build cache > 7 days, dangling images, journal to 14 days / 200 MB |
+| `miqatona-cleanup` | `/usr/local/sbin/miqatona-cleanup` (has `--dry-run`); checks the Nginx upstream first |
+| `certbot.timer` | TLS renewal |
+| `unattended-upgrades` | security updates (may set "reboot required", see §6 Reboot) |
+| cron `pg_backup.sh` | Postgres dump every 6 h |
+
+Logs: `docker logs --tail 200 <container>`, Nginx in `/var/log/nginx/` (rotated),
+`journalctl -u <timer-name>`.
+
 ---
 
 ## 2. Deploy a new release
@@ -204,12 +256,73 @@ Next release goes to **3040**: step 01 asks to remove `miqatona_main_efc21fa` fi
 Verified after the switch: step 03 PASS, `check-pages.sh` 374/374 pages 200, ads on all eligible
 pages, analytics on 374/374.
 
-**Known risk: heap crashes grow with build age.** The same image passes the local memory test on
-the day it is built and crashes repeatedly a day later (2026-12-19: 5116e88 and efc21fa 8 crashes
-each, fresh 920d09b 0). A fresh release resets it for about a day. Fix in progress; until then,
-check `status.sh` restarts daily.
+**Heap crashes and their fix (commit `5a3a82b`).** 920d09b and older builds crash with
+"JavaScript heap out of memory" a day or more after they were built: date pages are prerendered in a
+±370-day window around the build date, so an older build renders more pages live, and each live
+render ran in a heap that already held four copies of the 20 MB holiday records (compiled into four
+server chunks) and two of the geo catalog. 5a3a82b reads both files from disk once per process
+(`src/lib/server-json-store.js`): server JS 123 → 38 MB, heap at start 245 → 121 MB, and in the
+aged-build test below 1 crash → 0. Until it is live, check `status.sh` restarts daily.
 
-## 6. Rules
+## 6. Server care
+
+### Memory test before a risky release (PC, optional)
+
+The crashes only show on an *aged* build, so the test fakes the clock 2 days ahead with libfaketime
+(`D:\MiqatonaDev\releases\faketime\Dockerfile` adds it to any image):
+
+```bash
+cd /d/MiqatonaDev/rc-ads-20261218-artifacts/scripts
+docker build -t miqatona-diag:ft-<x> --build-arg BASE=miqatona-main:<commit> /d/MiqatonaDev/releases/faketime
+EXTRA_ENV='-e LD_PRELOAD=/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1 -e FAKETIME=+2d -e FAKETIME_DONT_FAKE_MONOTONIC=1 -e FAKETIME_NO_CACHE=1' \
+  IDLE=30 CONC=16 bash curve-ft.sh miqatona-diag:ft-<x> <label> 512 pr-00 pr-01 pr-02 pr-03 pr-04 pr-05 pr-06 pr-07 pr-08
+```
+
+Pass = 0 container restarts and peak heap < 480 MB. Remove the `miqatona-diag:*` images afterwards.
+
+### Reboot (when `/var/run/reboot-required` exists)
+
+Unattended security updates sometimes need a reboot (§1 timers). Do it at a quiet hour (early morning Gulf
+time), only when the live release is healthy:
+
+```bash
+cat /var/run/reboot-required 2>/dev/null; uptime
+docker ps --format '{{.Names}}' | xargs -I{} docker inspect -f '{{.Name}} restart={{.HostConfig.RestartPolicy.Name}}' {}
+```
+
+Every container that must come back needs `restart=unless-stopped` or `always`. Fix one that says
+`no` with `docker update --restart unless-stopped <name>`. Then:
+
+```bash
+reboot
+# wait ~1 minute, ssh back in
+docker ps --format 'table {{.Names}}\t{{.Status}}'   # live + rollback + postgres Up (healthy)
+curl -sS -o /dev/null -w '%{http_code}\n' https://miqatona.com/   # 200
+bash ~/miq-main-<commit>/status.sh
+```
+
+### Disk and cleanup
+
+```bash
+df -h /; docker system df
+```
+
+The timers keep the disk under 75%. Manual cleanup is only ever: old release containers
+(`docker rm -f miqatona_main_<old>`), their images (`docker rmi miqatona-main:<old>`), and old upload
+folders (`rm -r ~/miq-main-<old>`). Never `docker system prune -a --volumes`, never remove a volume.
+
+### Troubleshooting
+
+| Symptom | Look | Fix |
+|---|---|---|
+| Site 502/504 | `docker ps` (live container up?), `grep -A3 'upstream miqatona_active' /etc/nginx/sites-available/miqatona.conf` | `docker start <live>`; or roll back (§3) |
+| Restarts climbing | `bash status.sh` (heap OOM count), `docker logs --tail 100 <live> \| grep -i heap` | deploy a fresh release; the memory fix above |
+| Ads missing on pages | `bash check-pages.sh` | the image was built without the build-args: rebuild with `prepare-release.sh` |
+| GA shows no visitors on a section | `check-pages.sh` analytics column | same as above |
+| Disk ≥ 85% | `df -h /`, `docker system df` | cleanup list above |
+| Certificate warning | `certbot certificates`, `systemctl status certbot.timer` | `certbot renew && systemctl reload nginx` |
+
+## 7. Rules
 
 - Build production images only with `prepare-release.sh`. A plain `docker build` ships without ads.
 - Never edit the Nginx upstream by hand while a deploy is in progress; let 04 do it (backup, test,
@@ -221,7 +334,7 @@ check `status.sh` restarts daily.
 
 ---
 
-## 7. Reference: OG-image Nginx block
+## 8. Reference: OG-image Nginx block
 
 OG-image URLs (`openGraph.images` / `twitter.images`) are crawled by Google and are slow to render,
 so the live `location ~* /opengraph-image` block needs a long read timeout, no buffering and
@@ -255,9 +368,12 @@ location ~* /opengraph-image {
 Check: `curl -sS -o /tmp/og.png https://miqatona.com/time-now/egypt/suez/opengraph-image && file /tmp/og.png`
 → PNG image, size > 0.
 
-## 8. History
+## 9. History
 
 - 2026-05-14: old compose blue/green (3010/3020, `compose.blue.yml`/`compose.green.yml`, image
   promoted from `:staging`). Retired: the images were built without the AdSense build-args.
 - 2026-12-18: AdSense fix live on 3030 via the 01–04 scripts. Scripts generalised (slot
   auto-detection, `release.env`/`slot.env`) and moved into the repo.
+- 2026-12-19: VPS cleanup (old green/rc/staging containers and images removed, disk 77% → 40%,
+  staging Nginx site disabled); heap-crash root cause found and fixed in `5a3a82b`; runbook
+  extended with the VPS inventory, reboot and troubleshooting.
