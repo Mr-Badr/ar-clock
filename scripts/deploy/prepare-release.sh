@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build a production release on the PC and package it for the VPS. Run from Git Bash:
 #   bash scripts/deploy/prepare-release.sh
-# Builds the image from the CURRENT COMMIT of main (clean tree required), with the public AdSense
+# Builds the image from GitHub main (only if its CI run is green), with the public AdSense
 # and analytics build-args (without them, prerendered pages ship with ads / Google Analytics
 # disabled - the 2026-12 revenue drop and the missing GA traffic on /tools, /holidays, /date hubs).
 # Output folder (default D:/MiqatonaDev/releases/<release>/vps) holds everything to upload:
@@ -28,19 +28,39 @@ VPS=$(tr -d "\r\n " < ~/.miqatona-vps 2>/dev/null || true); VPS=${VPS:-root@YOUR
 fail() { echo "FAIL: $*"; exit 1; }
 command -v docker >/dev/null || fail "docker not found"
 case "$GA_MEASUREMENT_ID $ENABLE_CONSENT_BANNER $ENABLE_SW" in *PENDING*) fail "fill in the analytics values at the top of this script first";; esac
-# On main, or on a clean detached copy of origin/main (use that when the project folder has
-# work in progress:  git worktree add --detach D:/MiqatonaDev/build-main origin/main ).
-git fetch -q origin main 2>/dev/null || true
-[ "$(git rev-parse --abbrev-ref HEAD)" = main ] || [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] \
-  || fail "not on main (and HEAD is not origin/main)"
-[ -z "$(git status --porcelain --untracked-files=no)" ] || fail "uncommitted changes - commit (or stash) first so the image matches a commit"
+# Always builds what is on GitHub main, in a dedicated clean clone (LF line endings), so work in
+# progress in the project folder can never end up in a release. Re-runs itself inside that clone.
+REPO_URL=https://github.com/Mr-Badr/ar-clock.git
+BUILD_DIR=${BUILD_DIR:-D:/MiqatonaDev/build-main}
+if [ "${IN_BUILD_CLONE:-0}" != 1 ]; then
+  echo "== clean copy of GitHub main in $BUILD_DIR"
+  [ -d "$BUILD_DIR/.git" ] || git clone -q -c core.autocrlf=false "$REPO_URL" "$BUILD_DIR"
+  git -C "$BUILD_DIR" config core.autocrlf false
+  git -C "$BUILD_DIR" remote set-url origin "$REPO_URL"
+  git -C "$BUILD_DIR" fetch -q origin main
+  git -C "$BUILD_DIR" checkout -q -f -B main origin/main   # dedicated build clone: force is safe here
+  git -C "$BUILD_DIR" clean -qfd -e node_modules
+  echo "   at $(git -C "$BUILD_DIR" log --oneline -1)"
+  IN_BUILD_CLONE=1 exec bash "$BUILD_DIR/scripts/deploy/prepare-release.sh" "$@"
+fi
+[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || fail "build clone is not at origin/main"
+
+echo "== CI status of $(git rev-parse --short=7 HEAD) on GitHub"
+CI=$(curl -fsS -m 30 "https://api.github.com/repos/Mr-Badr/ar-clock/actions/runs?head_sha=$(git rev-parse HEAD)&per_page=20" 2>/dev/null \
+  | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const r=(JSON.parse(d).workflow_runs||[]).filter(x=>x.name==="CI Pipeline"&&x.event==="push");const x=r[0];console.log(x?(x.status==="completed"?x.conclusion:x.status):"none")})' || echo "unknown")
+echo "   CI Pipeline: $CI"
+if [ "$CI" != success ] && [ "${SKIP_CI_CHECK:-0}" != 1 ]; then
+  case "$CI" in
+    queued|in_progress|waiting|pending) fail "CI is still running - wait until it is green (GitHub > Actions), then rerun";;
+    none) fail "no CI run for this commit yet - wait a minute after pushing, then rerun";;
+    *) fail "CI is not green ($CI) - fix it and push again. (SKIP_CI_CHECK=1 only for an emergency fix)";;
+  esac
+fi
 SHA=$(git rev-parse --short=7 HEAD)
 RELEASE="main-$SHA"
 TAG="miqatona-main:$SHA"
 OUT="$OUT_BASE/$RELEASE/vps"
 TAR="miqatona-$RELEASE.tar"
-git fetch -q origin main 2>/dev/null && [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ] \
-  && echo "NOTE: HEAD differs from origin/main - push first if this release should be on GitHub."
 
 echo "== disk"
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev/storage-check.ps1 -RequireGB 15 \

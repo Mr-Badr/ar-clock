@@ -29,7 +29,7 @@ test('manifest and generated event indexes are consistent', () => {
   assert.equal(generatedAllEventsList.length, manifest.totalEvents);
   assert.equal(
     generatedPublishedEventsList.length,
-    manifest.events.filter((event: any) => event.publishStatus === 'published').length,
+    manifest.events.filter((event: any) => event.publishStatus === 'published' && !event.retired).length,
   );
 });
 

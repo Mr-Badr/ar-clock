@@ -1,36 +1,59 @@
 name: CI Pipeline
 
+# Runs on every push to main (the only branch) and on pull requests.
+# A release is built only from a commit whose CI run is green: scripts/deploy/prepare-release.sh
+# checks this run's result for the commit before it builds anything.
 on:
+  push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
 
     steps:
-      # 1. تحميل الكود
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # 2. إعداد Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
 
-      # 3. تثبيت dependencies
       - name: Install dependencies
         run: npm ci
 
-      # 4. Prisma generate (مهم لمشروعك)
       - name: Generate Prisma Client
         run: npm run prisma:generate
 
-      # 5. Type checking (يحميك من bugs كبيرة)
+      - name: Lint
+        run: npm run lint
+
       - name: Type check
         run: npm run typecheck
 
-      # 6. Build المشروع
-      - name: Build Next.js app
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Holiday content validation
+        run: npm run validate:holidays
+
+      # Same public build-time values as a production release (they appear in every page's HTML),
+      # so CI builds the pages exactly as production serves them. No secrets.
+      - name: Production build (events, SEO validation, next build, rendered SEO audit)
         run: npm run build
+        env:
+          ADSENSE_CLIENT_ID: ca-pub-5421885011942418
+          GOOGLE_CERTIFIED_CMP_ENABLED: "true"
+          ENABLE_ANALYTICS: "true"
+          GA_MEASUREMENT_ID: G-N25LF6BM0K
+          ENABLE_CONSENT_BANNER: "false"
+          ENABLE_SW: "false"

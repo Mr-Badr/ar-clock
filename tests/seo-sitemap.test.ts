@@ -42,7 +42,7 @@ import { COUNTRY_HUB_SLUGS } from '@/lib/holidays/country-hub-data';
 test('holiday sitemap contains published canonical events and every country hub', async () => {
   const sitemap = await holidaysSitemap();
   const publishedCanonicalSlugs = (manifest.events || [])
-    .filter((row: { publishStatus?: string }) => ['published', 'monitored'].includes(String(row.publishStatus)))
+    .filter((row: { publishStatus?: string; retired?: boolean }) => ['published', 'monitored'].includes(String(row.publishStatus)) && !row.retired)
     .map((row: { slug: string }) => row.slug)
     .sort();
 

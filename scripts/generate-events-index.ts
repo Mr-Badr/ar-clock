@@ -459,6 +459,7 @@ function main() {
         slug,
         category: coreRecord.category,
         publishStatus: metaRecord.publishStatus,
+        retired: metaRecord.retired,
         countryScope: metaRecord.countryScope,
         distribution: metaRecord.distribution,
         countryCodes: metaRecord.countryCodes,
@@ -485,7 +486,9 @@ function main() {
     schemaVersion: 6,
     generatedAt,
     totalEvents: manifestEvents.length,
-    totalPublished: manifestEvents.filter((event) => event.publishStatus === 'published').length,
+    // Retired events stay in the manifest (retired: true) but are not live: count them out, as the
+    // published list does.
+    totalPublished: manifestEvents.filter((event) => event.publishStatus === 'published' && !event.retired).length,
     totalAliases: Object.keys(aliasToCanonical).length,
     supportedCountryCount: COUNTRY_CODES.length,
     supportedCountryCodes: COUNTRY_CODES,
