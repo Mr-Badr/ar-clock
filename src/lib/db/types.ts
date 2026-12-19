@@ -20,6 +20,8 @@ export type City = {
   population: number
   priority: number
   is_capital: boolean
+  /** false = not in the published snapshot (catalog / live DB): render noindex, keep out of lists. */
+  is_published?: boolean
 }
 
 export type CityWithCountry = City & {

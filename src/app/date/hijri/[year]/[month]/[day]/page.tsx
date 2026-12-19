@@ -13,11 +13,13 @@ import { DateBreadcrumb, buildBreadcrumbJsonLd } from '@/components/date/DateBre
 import { DateNavigation } from '@/components/date/DateNavigation';
 import { DateShareActions } from '@/components/date/DateShareActions';
 import {
-  DateEditorialSections,
   buildDateFaqJsonLd,
   type DateFaqItem,
-  type DateInsightItem,
 } from '@/components/date/DateEditorialSections';
+import { SiteFaqAccordion } from '@/components/shared/SiteFaqAccordion';
+import { HijriDayMonthCalendar } from '@/components/date/HijriDayMonthCalendar';
+import CountryHijriToday from '@/components/date/CountryHijriToday';
+import { buildArabGregorianForHijri } from '@/lib/country-hijri-today';
 import { SiteDotLinkList } from '@/components/shared/SiteDotLinkList';
 import { SiteRelatedCardGrid } from '@/components/shared/SiteRelatedCardGrid';
 import AdLayoutWrapper from '@/components/ads/AdLayoutWrapper';
@@ -36,11 +38,6 @@ import {
 // This resolves correctly: /date/hijri/... always hits this route, never the [year] route.
 
 const BASE_URL = getSiteUrl();
-
-interface HijriDateDecisionRow {
-  label: string;
-  value: string;
-}
 
 interface HijriDateSourceLink {
   href: string;
@@ -71,33 +68,6 @@ const HIJRI_DATE_SOURCE_LINKS: readonly HijriDateSourceLink[] = [
   },
 ];
 
-function buildHijriDecisionRows(
-  hijriLabel: string,
-  gregorianLabel: string,
-  monthNameAr: string,
-  daysLeftInHijriMonth: number,
-): HijriDateDecisionRow[] {
-  return [
-    {
-      label: 'تريد الإجابة المباشرة',
-      value: `${hijriLabel} يوافق ${gregorianLabel}م. انسخ الصيغتين معاً إذا كنت سترسل التاريخ أو تحفظه في سجل.`,
-    },
-    {
-      label: 'التاريخ في وثيقة أو سجل',
-      value: 'اكتب التاريخ الهجري كما ورد في الوثيقة، ثم أضف المقابل الميلادي ولا تستبدل الأصل إذا كان سيُراجع رسمياً.',
-    },
-    {
-      label: 'قريب من بداية أو نهاية الشهر',
-      value: daysLeftInHijriMonth === 0
-        ? `هذا اليوم نهاية شهر ${monthNameAr} حسب الحساب الحالي، لذلك راجع إعلان بلدك إذا كان الموعد حساساً.`
-        : `تبقى ${daysLeftInHijriMonth} يوم في شهر ${monthNameAr} حسب الحساب الحالي؛ راجع اليوم السابق والتالي إذا كان الموعد حساساً.`,
-    },
-    {
-      label: 'مرتبط برمضان أو الحج أو عيد',
-      value: 'تعامل مع النتيجة كتحويل حسابي واضح، ثم طابقها مع الجهة الرسمية أو التقويم المحلي للبلد.',
-    },
-  ];
-}
 
 export async function generateStaticParams() {
   const now = new Date();
@@ -238,7 +208,7 @@ export default async function ProgrammaticHijriDatePage({
   const gregorianPageUrl = `/date/${gregorian.year}/${String(gregorian.month).padStart(2, '0')}/${String(gregorian.day).padStart(2, '0')}`;
   const hijriCalendarUrl = `/date/calendar/hijri/${hY}`;
   const gregorianCalendarUrl = `/date/calendar/${gregorian.year}`;
-  const decisionRows = buildHijriDecisionRows(hijriLabel, gregorianLabel, monthNameAr, daysLeftInHijriMonth);
+  const countryRows = buildArabGregorianForHijri(hY, hM, hD, gregorian.formatted.iso);
 
   const breadcrumb = [
     { label: 'الرئيسية', href: '/' },
@@ -291,29 +261,6 @@ export default async function ProgrammaticHijriDatePage({
     },
   ];
 
-  const insights: DateInsightItem[] = [
-    {
-      badge: 'المقابل الميلادي',
-      title: `${hijriLabel} ليس رقماً فقط`,
-      body: `هذا اليوم يوافق ${gregorianLabel}م، لذلك يمكنك استخدامه عند مطابقة تاريخ هجري مكتوب في وثيقة مع تقويم ميلادي حديث.`,
-      tone: 'accent',
-    },
-    {
-      badge: 'مراجعة محلية',
-      title: 'انتبه لاختلاف بدايات الأشهر',
-      body: 'إذا كان التاريخ قريباً من أول الشهر أو آخره، فمن الطبيعي أن تختلف بعض الدول يوماً واحداً. هذا مهم خصوصاً في رمضان وذي الحجة والأعياد.',
-      tone: 'warning',
-    },
-    {
-      badge: islamicEvents.length > 0 ? 'مناسبة مرتبطة' : 'استخدام عملي',
-      title: islamicEvents.length > 0 ? islamicEvents.map((event) => event.nameAr).join('، ') : 'مفيد للأرشفة والتخطيط',
-      body: islamicEvents.length > 0
-        ? 'وجود مناسبة في هذا اليوم يجعل قراءة التاريخ مع المقابل الميلادي أكثر أهمية عند المشاركة أو التخطيط.'
-        : 'يمكن استخدام هذه الصفحة لمطابقة السجلات، كتابة المواعيد، أو الانتقال بسرعة إلى اليوم السابق والتالي بدون إعادة إدخال التاريخ.',
-      tone: islamicEvents.length > 0 ? 'success' : 'info',
-    },
-  ];
-
   return (
     <>
       <JsonLd data={breadcrumbSchema} />
@@ -340,14 +287,17 @@ export default async function ProgrammaticHijriDatePage({
               <h1 className="date-hero-title text-accent-alt">
                 {hijriLabel} يوافق {gregorianLabel}م
               </h1>
-              <p className="date-hero-gregorian">
-                {daysLeftInHijriMonth === 0
-                  ? `ينتهي شهر ${monthNameAr} في هذا اليوم وفق الحساب الحالي.`
-                  : <>تبقى <strong>{daysLeftInHijriMonth} يوم</strong> في شهر {monthNameAr} وفق الحساب الحالي.</>}
-              </p>
               <p className="date-hero-copy">
-                {hijriLabel} يوافق {gregorianLabel}م حسب أم القرى. اقرأ النتيجة، ثم راجع اليوم السابق والتالي
-                إذا كان الموعد قريباً من بداية الشهر أو نهايته أو سيُستخدم في وثيقة أو مناسبة رسمية.
+                {gregorian.dayNameAr} {gregorianLabel}م حسب أم القرى.{' '}
+                {daysLeftInHijriMonth === 0
+                  ? `وهو آخر أيام شهر ${monthNameAr}.`
+                  : daysLeftInHijriMonth === 1
+                    ? `يتبقى يوم واحد في شهر ${monthNameAr}.`
+                    : daysLeftInHijriMonth === 2
+                      ? `يتبقى يومان في شهر ${monthNameAr}.`
+                      : daysLeftInHijriMonth <= 10
+                        ? `يتبقى ${daysLeftInHijriMonth} أيام في شهر ${monthNameAr}.`
+                        : `يتبقى ${daysLeftInHijriMonth} يوماً في شهر ${monthNameAr}.`}
               </p>
               {islamicEvents.length > 0 && (
                 <div className="flex flex-wrap gap-2">
@@ -369,6 +319,34 @@ export default async function ProgrammaticHijriDatePage({
             </div>
           </section>
 
+          {/* NAVIGATION — people step through days */}
+          <section className="mb-8">
+            <DateNavigation
+              prevUrl={prevHDAdj === null ? undefined : fmtNav(prevHY, prevHMAdj, prevHDAdj)}
+              nextUrl={nextHDAdj === null ? undefined : fmtNav(nextHY, nextHMAdj, nextHDAdj)}
+              prevLabel={prevHDAdj === null ? undefined : fmtLabel(prevHMAdj, prevHDAdj)}
+              nextLabel={nextHDAdj === null ? undefined : fmtLabel(nextHMAdj, nextHDAdj)}
+              hubHref="/date/calendar/hijri"
+            />
+          </section>
+
+          {/* THE SAME HIJRI DAY IN EACH ARAB COUNTRY */}
+          <div className="mb-8">
+            <CountryHijriToday
+              rows={countryRows}
+              headingId="hijri-by-country-heading"
+              title={`${hD} ${monthNameAr} ${hY} هـ يوافق في كل دولة عربية`}
+              sameLead="كل الدول العربية تقرأ هذا اليوم الهجري في التاريخ الميلادي نفسه."
+              diffLead="بداية الشهر الهجري تختلف بين الدول (أم القرى في الخليج، والرؤية أو الحساب الفلكي في غيرها)، لذلك قد يقع هذا اليوم الهجري في يوم ميلادي مختلف حسب دولتك."
+            />
+          </div>
+
+          {/* THE HIJRI MONTH AROUND THIS DAY */}
+          <HijriDayMonthCalendar year={hY} month={hM} selectedDay={hD} />
+
+          {/* In-article ad right after the month grid. */}
+          <AdInArticle slotId={`mid-date-hijri-${year}-${month}-${day}`} />
+
           {/* SHARE */}
           <section className="mb-8">
             <DateShareActions
@@ -380,62 +358,11 @@ export default async function ProgrammaticHijriDatePage({
             />
           </section>
 
-          {/* Plain text list — no bordered panel (DESIGN.md Law 4). */}
-          <section className="date-section max-w-3xl" aria-labelledby="hijri-date-decision-heading">
-            <h2 id="hijri-date-decision-heading" className="date-section-title">
-              قبل أن تعتمد نتيجة {hijriLabel}
+          <section className="date-section max-w-3xl" aria-labelledby="hijri-date-faq-heading">
+            <h2 id="hijri-date-faq-heading" className="date-section-title">
+              أسئلة عن {hD} {monthNameAr} {hY} هجري
             </h2>
-            <div className="date-detail-list">
-              {decisionRows.map((row) => (
-                <div key={row.label} className="date-detail-row">
-                  <span className="date-detail-label">{row.label}</span>
-                  <span className="date-detail-value">{row.value}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* NAVIGATION */}
-          <section className="mb-8">
-            <DateNavigation
-              prevUrl={prevHDAdj === null ? undefined : fmtNav(prevHY, prevHMAdj, prevHDAdj)}
-              nextUrl={nextHDAdj === null ? undefined : fmtNav(nextHY, nextHMAdj, nextHDAdj)}
-              prevLabel={prevHDAdj === null ? undefined : fmtLabel(prevHMAdj, prevHDAdj)}
-              nextLabel={nextHDAdj === null ? undefined : fmtLabel(nextHMAdj, nextHDAdj)}
-              hubHref="/date/calendar/hijri"
-            />
-          </section>
-
-          <AdInArticle slotId={`mid-date-hijri-${year}-${month}-${day}`} />
-
-          <DateEditorialSections
-            badge="قراءة التاريخ"
-            title={`ماذا يعني ${hD} ${monthNameAr} ${hY} هجري؟`}
-            intro="تبدأ الصفحة بالمقابل الميلادي بسرعة، ثم تضيف السياق الذي تحتاجه عند استعمال التاريخ في وثيقة أو موعد أو مناسبة دينية."
-            insights={insights}
-            faqTitle="أسئلة قبل الاعتماد على هذا التاريخ الهجري"
-            faqItems={faqItems}
-          />
-
-          <section className="date-section">
-            <div className="max-w-3xl space-y-4">
-              <h2 className="date-editorial-title">كيف تستخدم هذه الصفحة دون التباس؟</h2>
-              <p className="date-editorial-copy">
-                إذا كان التاريخ الهجري مكتوباً في وثيقة أو دعوة أو مناسبة عائلية، فابدأ من المقابل الميلادي المعروض هنا ثم انتقل إلى اليوم السابق أو التالي إذا كان الموعد قريباً من بداية الشهر. في الحالات الرسمية، قارن النتيجة مع الجهة المحلية لأن اعتماد الهلال قد يغيّر اليوم بيوم واحد.
-              </p>
-              <p className="date-editorial-copy">
-                ولتقليل الالتباس عند المشاركة، اكتب التاريخين معاً كما تظهرهما الصفحة، خصوصاً إذا كان المستلم يستخدم تقويماً مختلفاً أو يعيش في دولة تعتمد إعلاناً محلياً للهلال.
-              </p>
-              <p className="date-editorial-copy">
-                إذا كنت تبحث عن هذا اليوم لأنه مرتبط برمضان أو الحج أو العيد أو تاريخ ميلاد، فلا تكتفِ بسؤال "كم يوافق؟" فقط. اسأل أيضاً: هل الجهة التي ستتعامل مع التاريخ تعتمد أم القرى، إعلاناً محلياً للهلال، أم تاريخاً ميلادياً في أنظمتها؟ هذه النقطة الصغيرة هي السبب الأكثر شيوعاً لاختلاف يوم واحد بين نتيجة حسابية وموعد رسمي.
-              </p>
-              <p className="date-editorial-copy">
-                عند الأرشفة أو كتابة موعد طويل الأجل، احتفظ بالتاريخين معاً: {hijriLabel} و{gregorianLabel}م. وجود الصيغتين يجعل القراءة أوضح لمن يفتح السجل لاحقاً، ويمنحك مساراً سريعاً للعودة إلى صفحة التحويل إذا احتجت مراجعة تاريخ قريب.
-              </p>
-              <p className="date-editorial-copy">
-                عند مشاركة تاريخ هجري فقط، قد يُقرأ وفق تقويم البلد الذي يستلمه لا وفق الطريقة التي استخدمتها أنت. لذلك أضف المقابل الميلادي أو رابط هذه الصفحة في الرسائل المهمة، خصوصاً عندما يكون التاريخ قريباً من أول الشهر أو آخره. هذا لا يطيل الرسالة كثيراً، لكنه يمنع سوء فهم قد يغيّر الموعد يوماً كاملاً.
-              </p>
-            </div>
+            <SiteFaqAccordion items={faqItems} />
           </section>
 
           {/* Related pages — small, clean, unique CARDS (owner, 2026-08-13), not a list. */}

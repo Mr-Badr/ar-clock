@@ -58,6 +58,18 @@ function diffTone(absHours) {
   return 'danger';
 }
 
+// "12:09:44 م": digits isolated LTR, the Arabic period marker after them in reading order (it sits
+// to their left on screen) and smaller, so the clock fits one line on a 390px screen.
+function HeroTime({ text }) {
+  const [digits, period] = String(text || '').split(' ');
+  return (
+    <>
+      <bdi dir="ltr">{digits}</bdi>
+      {period ? <span className="td-hero__period"> {period}</span> : null}
+    </>
+  );
+}
+
 export default function HeroLiveComparison(props) {
   const {
     fromCity, toCity, diffMinutes, diffLabel,
@@ -106,7 +118,7 @@ export default function HeroLiveComparison(props) {
       <div className="td-hero__grid">
         <div className="td-hero__city">
           <p className="td-hero__name">{fromCity.city_name_ar}</p>
-          <p className="td-hero__time tabular-nums" dir="ltr" suppressHydrationWarning>{fmt12(fromT.h, fromT.m, fromT.s)}</p>
+          <p className="td-hero__time tabular-nums" suppressHydrationWarning><HeroTime text={fmt12(fromT.h, fromT.m, fromT.s)} /></p>
           {(() => {
             const b = dstBadge(fromObservesDST, fromDSTActive);
             const Icon = b.icon;
@@ -129,7 +141,7 @@ export default function HeroLiveComparison(props) {
 
         <div className="td-hero__city">
           <p className="td-hero__name">{toCity.city_name_ar}</p>
-          <p className="td-hero__time tabular-nums" dir="ltr" suppressHydrationWarning>{fmt12(toT.h, toT.m, toT.s)}</p>
+          <p className="td-hero__time tabular-nums" suppressHydrationWarning><HeroTime text={fmt12(toT.h, toT.m, toT.s)} /></p>
           {(() => {
             const b = dstBadge(toObservesDST, toDSTActive);
             const Icon = b.icon;

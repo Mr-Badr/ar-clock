@@ -524,6 +524,11 @@ const nextConfig = {
         destination: 'https://miqatona.com/:path*',
         permanent: true,
       },
+      // Neighborhood duplicates folded into their city (src/lib/geo/city-record-fixes.js CITY_MERGED_INTO).
+      { source: '/time-now/lebanon/ras-bayrut', destination: '/time-now/lebanon/beirut', permanent: true },
+      { source: '/imsakiya/lebanon/ras-bayrut', destination: '/imsakiya/lebanon/beirut', permanent: true },
+      { source: '/time-difference/lebanon-ras-bayrut/:to', destination: '/time-difference/lebanon-beirut/:to', permanent: true },
+      { source: '/time-difference/:from/lebanon-ras-bayrut', destination: '/time-difference/:from/lebanon-beirut', permanent: true },
       {
         source: '/&',
         destination: '/',

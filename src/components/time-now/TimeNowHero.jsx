@@ -17,6 +17,7 @@ import { effectiveTimeZone } from '@/lib/tz-overrides';
  *   tzLabel       — English TZ name e.g. "Eastern European Time"
  */
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { TIME_NOW_HERO_ID } from './time-now-prepaint';
 import { Fullscreen, Minimize2, ZoomIn, ZoomOut, Share2 } from 'lucide-react';
 import DatePill from '../clocks/DatePill';
 import {
@@ -84,20 +85,20 @@ function twelveHourReading(h, m) {
 }
 
 /* ─── DIGIT UNIT ─────────────────────────────────────────────────── */
-function Unit({ value, label, staggerIndex, visible }) {
-  const str = pad2(value);
+function Unit({ value, unit, label, staggerIndex }) {
+  // value is null until the client clock runs; the prepaint script fills the
+  // digits via data-tn-u / data-tn-i before first paint.
+  const str = value == null ? '--' : pad2(value);
   return (
-    <div style={{
-      display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.55rem',
-      animation: `ct-unit-enter 0.36s cubic-bezier(0.22,1,0.36,1) ${staggerIndex * 0.06}s both`,
-      opacity: visible ? undefined : 0,
-    }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.55rem' }}>
       <div style={{ display: 'flex', lineHeight: 1 }}>
         {str.split('').map((ch, i) => (
           <span
             key={`${staggerIndex}-${i}-${ch}`}
             suppressHydrationWarning aria-hidden
             className="ct-digit"
+            data-tn-u={unit}
+            data-tn-i={i}
           >
             {ch}
           </span>
@@ -108,8 +109,8 @@ function Unit({ value, label, staggerIndex, visible }) {
   );
 }
 
-function Colon({ visible }) {
-  return <span className="ct-sep-char" aria-hidden style={{ opacity: visible ? undefined : 0 }}>:</span>;
+function Colon() {
+  return <span className="ct-sep-char" aria-hidden>:</span>;
 }
 
 const UNITS = [
@@ -164,23 +165,16 @@ export default function TimeNowHero({
   countryCode,
 }) {
   const [td, setTd] = useState(null);
-  const [visible, setVisible] = useState(false);
   const [isFS, setIsFS] = useState(false);
   const [zoom, setZoom] = useState(1);
   const containerRef = useRef(null);
   const wakeLockRef = useRef(null);
   const { copied: shareCopied, copy: copyShareUrl } = useCopyFeedback(2500);
 
-  const [mounted, setMounted] = useState(false);
-
   const activeTz = useMemo(() => getSafeTimezone(ianaTimezone) || ianaTimezone, [ianaTimezone]);
 
   useEffect(() => {
-    setMounted(true);
-    const tick = () => {
-      setTd(getTimeData(activeTz));
-      setVisible(true);
-    };
+    const tick = () => setTd(getTimeData(activeTz));
     tick();
     const id = setInterval(tick, 1_000);
     return () => clearInterval(id);
@@ -263,43 +257,11 @@ export default function TimeNowHero({
   const viewportWidth = useViewportWidth();
   const scaleValue = getFullscreenScale(zoom, 'threeUnit', viewportWidth);
   const zoomLabel = getFullscreenZoomLabel(zoom);
-  const t = td ?? { h: 0, m: 0, s: 0, dateAr: '', dateHijri: '' };
+  const t = td ?? { h: null, m: null, s: null, dateAr: '', dateHijri: '', offset: '' };
+  const twelve = td ? twelveHourReading(td.h, td.m) : { clock: '--:--', period: '' };
 
   /* ── Auto-hide toolbar after a few idle seconds in fullscreen ── */
   const controlsVisible = useFullscreenIdleHide(isFS);
-
-  /* ══ MOUNT CHECK ══ */
-  if (!mounted) {
-    return (
-      <div style={HERO_WRAPPER_STYLE}>
-        <div
-          className="ct-clock-card"
-          data-clock-variant="three-unit"
-          style={{ ...HERO_CARD_STYLE, minHeight: '320px', animation: 'none' }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', color: 'var(--text-muted)', fontSize: 'var(--text-sm)', fontWeight: 700 }}>
-              يتم ضبط الساعة الان
-            </span>
-            <span style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', color: 'var(--accent-alt)', fontSize: 'var(--text-sm)', fontWeight: 700 }}>
-              {cityNameAr || 'توقيتك المحلي'}
-            </span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'clamp(0.5rem, 3cqi, 2.5rem)', direction: 'ltr', opacity: 0.72 }}>
-            {UNITS.map(({ key, label }, index) => (
-              <div key={`placeholder-${key}`} style={{ display: 'flex', alignItems: 'center', gap: 'clamp(0.5rem, 3cqi, 2.5rem)' }}>
-                <Unit value={0} label={label} staggerIndex={index} visible />
-                {index < UNITS.length - 1 && <Colon visible />}
-              </div>
-            ))}
-          </div>
-          <p style={{ margin: 0, textAlign: 'center', color: 'var(--text-secondary)', fontSize: 'var(--text-sm)', lineHeight: 1.8 }}>
-            ستظهر الساعة الحية والتاريخ المحلي خلال لحظات، حسب المنطقة الزمنية المرتبطة بالمدينة.
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   /* ══ FULLSCREEN ══ */
   if (isFS) {
@@ -352,10 +314,8 @@ export default function TimeNowHero({
       <div
         className="ct-clock-card"
         data-clock-variant="three-unit"
-        style={{
-          ...HERO_CARD_STYLE,
-          animation: 'ct-card-enter 0.42s cubic-bezier(0.22,1,0.36,1) both'
-        }}
+        id={TIME_NOW_HERO_ID}
+        style={HERO_CARD_STYLE}
         suppressHydrationWarning
       >
         {/* Toolbar */}
@@ -392,16 +352,16 @@ export default function TimeNowHero({
           className="ct-row-desktop"
           style={{
             alignItems: 'center', justifyContent: 'center', gap: 'clamp(0.5rem, 3cqi, 2.5rem)', direction: 'ltr',
-            opacity: visible ? 1 : 0, transform: visible ? 'none' : 'scale(0.98)',
-            transition: 'opacity 0.4s ease, transform 0.4s ease',
           }}
           role="timer" aria-live="off"
-          aria-label={`الوقت الان في ${cityNameAr}: ${pad2(t.h)} ساعة و ${pad2(t.m)} دقيقة و ${pad2(t.s)} ثانية`}
+          aria-label={td
+            ? `الوقت الان في ${cityNameAr}: ${pad2(t.h)} ساعة و ${pad2(t.m)} دقيقة و ${pad2(t.s)} ثانية`
+            : `الوقت الان في ${cityNameAr}`}
         >
           {UNITS.map(({ key, label }, i) => (
             <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 'clamp(0.5rem, 3cqi, 2.5rem)' }}>
-              <Unit value={t[key]} label={label} staggerIndex={i} visible={visible} />
-              {i < UNITS.length - 1 && <Colon visible={visible} />}
+              <Unit value={t[key]} unit={key} label={label} staggerIndex={i} />
+              {i < UNITS.length - 1 && <Colon />}
             </div>
           ))}
         </div>
@@ -411,41 +371,32 @@ export default function TimeNowHero({
           className="ct-row-mobile"
           style={{
             flexDirection: 'column', alignItems: 'center', gap: '1.25rem', direction: 'ltr',
-            opacity: visible ? 1 : 0, transform: visible ? 'none' : 'scale(0.98)',
-            transition: 'opacity 0.4s ease, transform 0.4s ease',
           }}
         >
           {/* Top Row: Hours */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Unit value={t.h} label="ساعة" staggerIndex={0} visible={visible} />
+            <Unit value={t.h} unit="h" label="ساعة" staggerIndex={0} />
           </div>
 
           {/* Bottom Row: Minutes : Seconds */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
-            <Unit value={t.m} label="دقيقة" staggerIndex={1} visible={visible} />
-            <Colon visible={visible} />
-            <Unit value={t.s} label="ثانية" staggerIndex={2} visible={visible} />
+            <Unit value={t.m} unit="m" label="دقيقة" staggerIndex={1} />
+            <Colon />
+            <Unit value={t.s} unit="s" label="ثانية" staggerIndex={2} />
           </div>
         </div>
 
-        {/* 12-hour reading + live offset (client-computed, always current) */}
-        {mounted && td ? (
-          <p
-            suppressHydrationWarning
-            style={{ margin: 0, textAlign: 'center', fontSize: 'var(--text-base)', fontWeight: '700', color: 'var(--text-primary)' }}
-          >
-            الساعة <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>{twelveHourReading(t.h, t.m).clock}</span>{' '}
-            {twelveHourReading(t.h, t.m).period}
-            {t.offset ? (
-              <span style={{ color: 'var(--text-muted)', fontWeight: '600', fontSize: 'var(--text-sm)' }}>
-                {' · بتوقيت '}<span dir="ltr" style={{ unicodeBidi: 'isolate' }}>{t.offset}</span>
-              </span>
-            ) : null}
-          </p>
-        ) : null}
+        {/* 12-hour reading + live offset (prepainted, then client-computed) */}
+        <p style={{ margin: 0, textAlign: 'center', fontSize: 'var(--text-base)', fontWeight: '700', color: 'var(--text-primary)' }}>
+          الساعة <span dir="ltr" style={{ unicodeBidi: 'isolate' }} data-tn="c12" suppressHydrationWarning>{twelve.clock}</span>{' '}
+          <span data-tn="per" suppressHydrationWarning>{twelve.period}</span>
+          <span style={{ color: 'var(--text-muted)', fontWeight: '600', fontSize: 'var(--text-sm)' }}>
+            {' · بتوقيت '}<span dir="ltr" style={{ unicodeBidi: 'isolate' }} data-tn="off" suppressHydrationWarning>{t.offset || 'UTC'}</span>
+          </span>
+        </p>
 
         {/* Date pill */}
-        <DatePill dateAr={t.dateAr} dateHijri={t.dateHijri} />
+        <DatePill dateAr={t.dateAr} dateHijri={t.dateHijri} reserve />
       </div>
     </div>
   );

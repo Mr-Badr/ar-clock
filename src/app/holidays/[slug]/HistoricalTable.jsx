@@ -22,7 +22,7 @@ function umalquraDate(hijriYear, month, day) {
   }
 }
 
-export default function HistoricalTable({ event, hijriYear, currentYear }) {
+export default function HistoricalTable({ event, hijriYear, currentYear, lead = '', sourceNote = '' }) {
   if (event.type !== 'hijri') return null;
   // hijriYear is the Hijri year of the UPCOMING occurrence (not the current
   // Gregorian year), so each row is converted on its own rather than paired
@@ -42,6 +42,11 @@ export default function HistoricalTable({ event, hijriYear, currentYear }) {
       <h2 id="hist-h" style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--font-bold)', color: 'var(--text-primary)', marginBottom: 'var(--space-4)' }}>
         مواعيد السنوات المتعاقبة: {event.name}
       </h2>
+      {lead ? (
+        <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 'var(--leading-relaxed)', marginBottom: 'var(--space-4)' }}>
+          {lead}
+        </p>
+      ) : null}
       <div style={{ overflowX: 'auto', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-default)' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }} dir="rtl">
           <caption className="sr-only">تواريخ {event.name} لعدة سنوات</caption>
@@ -69,6 +74,11 @@ export default function HistoricalTable({ event, hijriYear, currentYear }) {
           </tbody>
         </table>
       </div>
+      {sourceNote ? (
+        <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginTop: 'var(--space-2)' }}>
+          {sourceNote}
+        </p>
+      ) : null}
     </section>
   );
 }

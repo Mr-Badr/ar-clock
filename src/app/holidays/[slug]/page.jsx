@@ -33,6 +33,11 @@ import { getHolidayMetadata } from '@/lib/holidays/metadata';
 import { getHolidayPageCriticalData } from '@/lib/holidays/page-data';
 import { getHolidaySource } from '@/lib/holidays/repository';
 import styles from '../HolidaysV4.module.css';
+import MyCityImsakiyaLink from '@/components/shared/MyCityImsakiyaLink.client';
+import { formatArabicCount } from '@/lib/arabic-count';
+
+// Ramadan-season pages: one tap from the countdown to the visitor's own imsakiya.
+const IMSAKIYA_LINK_SLUGS = new Set(['ramadan', 'shaban-start', 'nisf-shaban', 'last-ten-nights-ramadan', 'laylat-al-qadr', 'eid-al-fitr']);
 
 function getPriorityHolidayStaticSlugs(limit) {
   const safeSlugs = Array.isArray(ALL_EVENT_SLUGS) ? ALL_EVENT_SLUGS.filter((slug) => typeof slug === 'string' && slug.trim().length > 0) : [];
@@ -214,8 +219,8 @@ export default async function HolidayPage({ params }) {
             >
               <strong style={{ color: 'var(--text-secondary)' }}>{displayTitle}</strong>
               {hijriStr
-                ? ` يصادف هذا العام ${gregStr} الموافق ${hijriStr}. متبقي ${remaining.days} يوم${remaining.hours > 0 ? ` و${remaining.hours} ساعة` : ''}.`
-                : ` يصادف هذا العام ${gregStr}. متبقي ${remaining.days} يوم.`
+                ? ` يصادف هذا العام ${gregStr} الموافق ${hijriStr}. متبقي ${formatArabicCount(remaining.days, 'day')}${remaining.hours > 0 ? ` و${formatArabicCount(remaining.hours, 'hour')}` : ''}.`
+                : ` يصادف هذا العام ${gregStr}. متبقي ${formatArabicCount(remaining.days, 'day')}.`
               }
               {event.type === 'hijri' && ' يُحسب الموعد وفق تقويم أم القرى الرسمي ويتقدم ~11 يوماً كل عام.'}
               {event.type === 'fixed' && ' الموعد ثابت كل عام في نفس اليوم.'}
@@ -309,6 +314,8 @@ export default async function HolidayPage({ params }) {
             </span>
           )}
         </div>
+
+        {IMSAKIYA_LINK_SLUGS.has(slug) ? <MyCityImsakiyaLink /> : null}
 
         {/* ── RAMADAN SEASON TIMELINE — Sha'ban → Eid key dates (season slugs only) ── */}
         <SeasonTimeline slug={slug} hijriYear={hijriYearNum} />

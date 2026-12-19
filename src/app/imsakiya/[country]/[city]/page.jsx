@@ -24,6 +24,9 @@ import {
 } from '@/lib/imsakiyaEngine';
 import ImsakiyaToday from '@/components/imsakiya/ImsakiyaToday.client';
 import PrintImsakiyaButton from '@/components/imsakiya/PrintImsakiyaButton.client';
+import RememberMyCity from '@/components/shared/RememberMyCity.client';
+import { logGeoDemand } from '@/lib/geo/demand-log.server';
+import NearbyImsakiyaCities from '@/components/imsakiya/NearbyImsakiyaCities';
 import AdLayoutWrapper from '@/components/ads/AdLayoutWrapper';
 import AdTopBanner from '@/components/ads/AdTopBanner';
 import AdInArticle from '@/components/ads/AdInArticle';
@@ -139,7 +142,13 @@ export async function generateMetadata({ params }) {
     `عدد ساعات الصيام في ${cityAr}`,
   ];
 
-  return buildCanonicalMetadata({ title, description, keywords, url });
+  const metadata = buildCanonicalMetadata({ title, description, keywords, url });
+  // Catalog city (no published page yet): useful for the visitor who searched it, kept out of the
+  // index until demand promotes it into the snapshot.
+  if (city.is_published === false) {
+    metadata.robots = { index: false, follow: true, googleBot: { index: false, follow: true } };
+  }
+  return metadata;
 }
 
 export default async function ImsakiyaCityPage({ params }) {
@@ -150,6 +159,9 @@ export default async function ImsakiyaCityPage({ params }) {
   if (!resolved) notFound();
 
   const { country, city } = resolved;
+  if (city.is_published === false) {
+    logGeoDemand({ type: 'page', route: 'imsakiya', key: `${city.country_code}:${city.city_slug}` });
+  }
   const hijriYear = _hijriYear;
   const imsakiya = generateImsakiya(city, hijriYear);
 
@@ -282,6 +294,7 @@ export default async function ImsakiyaCityPage({ params }) {
                 مواعيد السحور والإفطار وساعات الصيام لكل يوم من رمضان في {cityAr}، {countryAr}.
               </p>
               <ImsakiyaToday days={liveDays} cityAr={cityAr} />
+              <RememberMyCity countrySlug={countrySlug} citySlug={citySlug} cityAr={cityAr} />
               <p className="ims-caveat">
                 <Calendar size={16} aria-hidden="true" />
                 <span>
@@ -316,6 +329,11 @@ export default async function ImsakiyaCityPage({ params }) {
               </div>
             )}
           </section>
+
+          {/* In-article ad between the summary and the table: readers scroll through it to
+              reach the table (the old only slot sat below the method notes, past where most
+              phone readers stop). Second slot follows the table. */}
+          <AdInArticle slotId="imsakiya-city-pre-table" />
 
           {/* Imsakiya Table */}
           <section className="date-section" aria-labelledby="imsakiya-table-heading">
@@ -376,6 +394,8 @@ export default async function ImsakiyaCityPage({ params }) {
             </p>
           </section>
 
+          <AdInArticle slotId="imsakiya-city-mid" />
+
           {fastVsMakkah !== null && !isMakkahZone && Math.abs(fastVsMakkah) >= 5 ? (
             <section className="date-section max-w-3xl" aria-labelledby="imsakiya-city-compare-heading">
               <h2 id="imsakiya-city-compare-heading" className="date-section-title">
@@ -411,7 +431,12 @@ export default async function ImsakiyaCityPage({ params }) {
             </p>
           </section>
 
-          <AdInArticle slotId="imsakiya-city-mid" />
+          <NearbyImsakiyaCities
+            city={city}
+            countrySlug={countrySlug}
+            countryCode={country.country_code}
+            hijriYear={hijriYear}
+          />
 
           <section className="date-section max-w-3xl" aria-labelledby="imsakiya-city-faq-heading">
             <h2 id="imsakiya-city-faq-heading" className="date-section-title">

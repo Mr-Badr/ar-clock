@@ -52,7 +52,9 @@ function formatArabicDurationUnit(value, singularLabel, dualLabel, pluralLabel) 
   if (!value) return null;
   if (value === 1) return `${formatNumber(value)} ${singularLabel}`;
   if (value === 2) return `${formatNumber(value)} ${dualLabel}`;
-  return `${formatNumber(value)} ${pluralLabel}`;
+  const lastTwo = Math.abs(value) % 100;
+  if (lastTwo >= 3 && lastTwo <= 10) return `${formatNumber(value)} ${pluralLabel}`;
+  return `${formatNumber(value)} ${singularLabel}`;
 }
 
 function formatServiceDuration(service) {

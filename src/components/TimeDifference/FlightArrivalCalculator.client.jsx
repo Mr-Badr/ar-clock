@@ -86,7 +86,7 @@ export default function FlightArrivalCalculator({ fromCityAr, toCityAr, diffMinu
               >
                 <ChevronDown size={15} />
               </button>
-              <span className="td-flight__stepper-val tabular-nums" dir="ltr">{durationH} س</span>
+              <span className="td-flight__stepper-val tabular-nums">{durationH} س</span>
               <button
                 type="button"
                 onClick={() => setDurationH((v) => Math.min(23, v + 1))}
@@ -105,7 +105,7 @@ export default function FlightArrivalCalculator({ fromCityAr, toCityAr, diffMinu
               >
                 <ChevronDown size={15} />
               </button>
-              <span className="td-flight__stepper-val tabular-nums" dir="ltr">{durationM} د</span>
+              <span className="td-flight__stepper-val tabular-nums">{durationM} د</span>
               <button
                 type="button"
                 onClick={() => setDurationM((v) => (v + 15) % 60)}
@@ -121,7 +121,7 @@ export default function FlightArrivalCalculator({ fromCityAr, toCityAr, diffMinu
 
       <div className="td-flight__banner">
         <p className="td-flight__banner-title">ستصل إلى {toCityAr} الساعة</p>
-        <p className="td-flight__banner-time tabular-nums" dir="ltr">{result.arrivalTime}</p>
+        <p className="td-flight__banner-time tabular-nums">{result.arrivalTime}</p>
         <p className="td-flight__banner-day">{dayOffsetLabel(result.dayOffset)} بتوقيت {toCityAr}</p>
       </div>
     </div>

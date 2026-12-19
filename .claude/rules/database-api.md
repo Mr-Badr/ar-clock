@@ -28,7 +28,9 @@ paths:
 
 ## API routes
 - `/api/cities-by-country` — serves snapshot data first
-- `/api/search-city` — serves snapshot search first
+- `/api/search-city` — published snapshot first (shared engine `src/lib/geo/search-engine.js`), then the server-only catalog (`src/data/geo/catalog.json`, unpublished cities, `is_published:false`), then typo-only matches; logs `[geo-demand]`
+- `/api/geo-demand` — POST beacon from the picker when an unpublished city / district is chosen (validated against real cities, no IP stored)
+- Unpublished (catalog/DB-only) cities must stay `noindex` and out of sitemaps/lists; publish only via `scripts/geo/geo-demand-report.mjs --promote` → `apply-city-additions.mjs`
 - `/api/ip-city` — IP geo lookup (disabled by default: `ENABLE_IP_GEO_LOOKUP=false`)
 - `/api/revalidate` — protected by `REVALIDATE_SECRET`
 

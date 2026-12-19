@@ -79,7 +79,9 @@ export default function DateRouteLoading({
       : 'نجهز تاريخ اليوم وأدوات التحويل ومسارات التقويم الآن.');
 
   return (
-    <div className={styles.page} dir="rtl" aria-busy="true">
+    // No visible copy: this fallback can sit in the HTML above the streamed page,
+    // and non-JS crawlers would read "جاري تحميل…" as the page's first sentence.
+    <div className={styles.page} dir="rtl" aria-busy="true" aria-label={`${resolvedTitle}. ${resolvedDescription}`}>
       <main className={styles.main}>
         <BreadcrumbSkeleton />
 
@@ -88,8 +90,6 @@ export default function DateRouteLoading({
             <Skeleton className={styles.titleLineWide} aria-hidden="true" />
             <Skeleton className={styles.bodyLine} aria-hidden="true" />
             <Skeleton className={styles.bodyLineShort} aria-hidden="true" />
-            <p className={styles.helperText}>{resolvedTitle}</p>
-            <p className={styles.helperTextSmall}>{resolvedDescription}</p>
           </section>
 
           {resolvedKind === 'hub' ? (

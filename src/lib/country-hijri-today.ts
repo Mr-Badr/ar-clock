@@ -57,6 +57,19 @@ export function resolveCountryHijriDate(countryCode: string, localDateIso: strin
   return { hijri: convertDate({ date: localDateIso, toCalendar: 'hijri', method }), method, announcedOffsetDays: 0 };
 }
 
+/**
+ * Reference clock for the general "today" pages (/date/today, /hijri, /gregorian):
+ * Mecca time. Most of the audience is UTC+2..+4; the UTC day was wrong for Gulf
+ * visitors every night from 21:00 UTC. Visitors elsewhere get the client notice.
+ */
+export const DATE_REFERENCE_TZ = 'Asia/Riyadh';
+export const DATE_REFERENCE_LABEL_AR = 'بتوقيت مكة المكرمة';
+
+/** Noon UTC of the current Mecca calendar day, so UTC getters return that day. */
+export function referenceDayDate(nowIso: string): Date {
+  return new Date(`${localDateIn(DATE_REFERENCE_TZ, nowIso)}T12:00:00Z`);
+}
+
 /** Local calendar date (YYYY-MM-DD) in `timezone` at `nowIso`. */
 export function localDateIn(timezone: string, nowIso: string): string {
   try {
@@ -125,6 +138,72 @@ export function buildArabHijriToday(nowIso: string): ArabHijriTodayRow[] {
       });
     } catch {
       /* skip a country rather than fail the page */
+    }
+  }
+  return rows;
+}
+
+/**
+ * Same rows for a fixed calendar date (day pages /date/Y/M/D): every country is
+ * on that date, so only the calendar method and any announced month start differ.
+ */
+export function buildArabHijriForDate(isoDate: string): ArabHijriTodayRow[] {
+  const rows: ArabHijriTodayRow[] = [];
+  for (const c of ARAB_DATE_COUNTRIES) {
+    try {
+      const { hijri, announcedOffsetDays } = resolveCountryHijriDate(c.code, isoDate);
+      rows.push({
+        code: c.code,
+        slug: c.slug,
+        nameAr: c.nameAr,
+        hijriAr: hijri.formatted.ar,
+        hijriDay: hijri.day,
+        announced: announcedOffsetDays !== 0,
+      });
+    } catch {
+      /* skip a country rather than fail the page */
+    }
+  }
+  return rows;
+}
+
+const GREGORIAN_MONTHS_AR = [
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+];
+
+/**
+ * Reverse view for Hijri day pages: on which Gregorian date each Arab country
+ * reads hijri (y/m/d). Searches ±2 days around the Umm al-Qura date
+ * (`umalquraIso`). Rows reuse the ArabHijriTodayRow shape so CountryHijriToday
+ * can group them: `hijriAr` carries the Gregorian label here.
+ */
+export function buildArabGregorianForHijri(
+  hijriYear: number,
+  hijriMonth: number,
+  hijriDay: number,
+  umalquraIso: string,
+): ArabHijriTodayRow[] {
+  const rows: ArabHijriTodayRow[] = [];
+  for (const c of ARAB_DATE_COUNTRIES) {
+    for (const delta of [0, 1, -1, 2, -2]) {
+      try {
+        const candidate = shiftIsoDate(umalquraIso, delta);
+        const { hijri, announcedOffsetDays } = resolveCountryHijriDate(c.code, candidate);
+        if (hijri.year !== hijriYear || hijri.month !== hijriMonth || hijri.day !== hijriDay) continue;
+        const [gy, gm, gd] = candidate.split('-').map(Number);
+        rows.push({
+          code: c.code,
+          slug: c.slug,
+          nameAr: c.nameAr,
+          hijriAr: `${hijri.dayNameAr ?? ''} ${gd} ${GREGORIAN_MONTHS_AR[gm - 1]} ${gy}`.trim(),
+          hijriDay: gd,
+          announced: announcedOffsetDays !== 0,
+        });
+        break;
+      } catch {
+        /* try the next candidate */
+      }
     }
   }
   return rows;

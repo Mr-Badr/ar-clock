@@ -10,6 +10,7 @@ import { getCachedNowIso } from '@/lib/date-utils';
 import { convertDate, GREGORIAN_MONTH_NAMES_AR, type ConversionMethod } from '@/lib/date-adapter';
 import { getSafeTimezone } from '@/lib/country-utils';
 import { COUNTRY_HIJRI_METHOD_OVERRIDES, GLOBAL_HIJRI_METHOD, resolveCountryHijriDate } from '@/lib/country-hijri-today';
+import { shiftIsoDate } from '@/lib/hijri-country-offsets';
 import CountryFlag from '@/components/shared/CountryFlag';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { DateBreadcrumb, buildBreadcrumbJsonLd } from '@/components/date/DateBreadcrumb';
@@ -20,6 +21,9 @@ import { SiteDotLinkList } from '@/components/shared/SiteDotLinkList';
 import { SiteRelatedCardGrid } from '@/components/shared/SiteRelatedCardGrid';
 import AdLayoutWrapper from '@/components/ads/AdLayoutWrapper';
 import AdInArticle from '@/components/ads/AdInArticle';
+import UpcomingOccasions from '@/components/date/UpcomingOccasions';
+import { getUpcomingIslamicOccasions } from '@/lib/upcoming-islamic-occasions';
+import { COUNTRY_HUBS } from '@/lib/holidays/country-hub-data';
 import AdTopBanner from '@/components/ads/AdTopBanner';
 import { Calendar, Clock, ArrowLeftRight, type LucideIcon } from 'lucide-react';
 import styles from '@/app/date/DateRoutePage.module.css';
@@ -101,7 +105,7 @@ const COUNTRY_DATE_LOCAL_CONTEXT: Partial<Record<string, CountryDateLocalContext
     comparisonCue: 'إذا كان الموعد مع الخليج أو المشرق، راجع الساعة المحلية لأن فرق التوقيت قد يجعل اليوم مختلفاً.',
   },
   algeria: {
-    audience: 'للمستخدم الذي يريد تاريخاً واضحاً داخل الجزائر أو عند التنسيق مع تونس والمغرب وفرنسا',
+    audience: 'لمن يريد تاريخاً واضحاً داخل الجزائر أو عند التنسيق مع تونس والمغرب وفرنسا',
     dailyUse: 'استخدمه في المواعيد الإدارية، الرسائل المهنية، المناسبات العائلية، أو مراجعة اليوم قبل حجز سفر.',
     calendarRisk: 'أكثر لبس يحدث عندما تخلط بين التاريخ المحلي في الجزائر وتاريخ جهاز مضبوط على بلد آخر.',
     officialReminder: 'في العطل والمناسبات الدينية، يبقى إعلان الجهات الجزائرية هو المرجع النهائي.',
@@ -278,6 +282,64 @@ function getHijriMethodNameAr(method: ConversionMethod): string {
   return 'الحساب الفلكي';
 }
 
+const ARABIC_INDIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+function toArabicIndicDigits(value: string): string {
+  return value.replace(/[0-9]/g, (digit) => ARABIC_INDIC_DIGITS[Number(digit)]);
+}
+
+/** d/m/yyyy, the way Arabic forms and messages write a date in numbers. */
+function numericDate(day: number, month: number, year: number): string {
+  return `${day}/${month}/${year}`;
+}
+
+function padDatePart(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+interface CountryWeekRow {
+  iso: string;
+  href: string;
+  dayNameAr: string;
+  gregorianLabel: string;
+  hijriLabel: string;
+  hijriNumeric: string;
+  hijriMonth: number;
+  isToday: boolean;
+  /** Table labels: day + month, the year only when it differs from today's. */
+  hijriShort: string;
+  gregorianShort: string;
+}
+
+/** Today and the next six local days, each with the country's Hijri reading. */
+function buildCountryWeekRows(countryCode: string, localDateIso: string): CountryWeekRow[] {
+  const rows: CountryWeekRow[] = [];
+  let todayHijriYear = 0;
+  const todayGregorianYear = Number(localDateIso.slice(0, 4));
+  for (let offset = 0; offset < 7; offset += 1) {
+    const iso = shiftIsoDate(localDateIso, offset);
+    try {
+      const { hijri } = resolveCountryHijriDate(countryCode, iso);
+      const [y, m, d] = iso.split('-').map(Number);
+      if (offset === 0) todayHijriYear = hijri.year;
+      rows.push({
+        hijriShort: `${hijri.day} ${hijri.monthNameAr}${hijri.year !== todayHijriYear ? ` ${hijri.year} هـ` : ''}`,
+        gregorianShort: `${d} ${GREGORIAN_MONTH_NAMES_AR[m - 1]}${y !== todayGregorianYear ? ` ${y}` : ''}`,
+        iso,
+        href: `/date/${y}/${padDatePart(m)}/${padDatePart(d)}`,
+        dayNameAr: hijri.dayNameAr,
+        gregorianLabel: `${d} ${GREGORIAN_MONTH_NAMES_AR[m - 1]} ${y}`,
+        hijriLabel: `${hijri.day} ${hijri.monthNameAr} ${hijri.year} هـ`,
+        hijriNumeric: numericDate(hijri.day, hijri.month, hijri.year),
+        hijriMonth: hijri.month,
+        isToday: offset === 0,
+      });
+    } catch {
+      // A date the converter cannot place is skipped; the table stays useful.
+    }
+  }
+  return rows;
+}
+
 function resolveCountryHijriMethod(countryCode: string) {
   const normalizedCode = String(countryCode || '').toUpperCase();
   const method = COUNTRY_HIJRI_METHOD_OVERRIDES[normalizedCode] ?? GLOBAL_HIJRI_METHOD;
@@ -285,7 +347,7 @@ function resolveCountryHijriMethod(countryCode: string) {
   const methodNameAr = getHijriMethodNameAr(method);
 
   const methodNoteAr = isGlobalDefault
-    ? 'للدول التي لا يتوفر لها تخصيص محلي في قاعدة البيانات، نستخدم الحساب الفلكي كإعداد افتراضي عالمي.'
+    ? 'يبدأ الشهر الهجري في هذا البلد بإعلان رسمي بعد رؤية الهلال، والحساب الفلكي يطابق هذا الإعلان في أغلب الأشهر. عندما يُعلن بدء الشهر بيوم مختلف نعتمد التاريخ المعلن.'
     : method === 'umalqura'
       ? 'تم اختيار هذه الطريقة لأنها الأقرب للاستخدام الرسمي في هذا البلد.'
       : 'تم اختيار هذه الطريقة لأنها الأقرب للاستخدام الشائع في هذا البلد.';
@@ -311,8 +373,8 @@ function buildCountryDateLocalContext(args: {
     ? `تُقرأ الصفحة على توقيت ${args.capitalNameAr} عندما تتوفر بيانات العاصمة، ثم تعرض المنطقة الزمنية ${args.timezone} حتى تعرف المرجع بدقة.`
     : `تُقرأ الصفحة على المنطقة الزمنية ${args.timezone} لأنها المرجع المتاح لتاريخ اليوم في ${args.countryNameAr}.`;
   const methodFit = args.isGlobalDefault
-    ? `الهجري هنا محسوب بطريقة ${args.methodNameAr} كمرجع عملي سريع، لذلك يبقى الإعلان المحلي مهماً عند أول الشهر وآخره.`
-    : `الهجري هنا يستخدم ${args.methodNameAr} لأنه أقرب للمنهج المناسب لهذه الدولة في قاعدة ميقاتنا.`;
+    ? `الهجري هنا محسوب حسب ${args.methodNameAr}، وهو يطابق إعلان بداية الشهر في أغلب الأشهر. في أول الشهر وآخره قد يُعلن بدء الشهر برؤية الهلال بفارق يوم، فانتبه لذلك في رمضان وشوال وذي الحجة.`
+    : `الهجري هنا يتبع ${args.methodNameAr}، وهو الأقرب للتقويم المستخدم في ${args.countryNameAr}.`;
 
   if (!seed) {
     return {
@@ -337,7 +399,7 @@ function buildCountryDateLocalContext(args: {
   }
 
   return {
-    intro: `${seed.audience}، تعرض هذه الصفحة تاريخ اليوم في ${args.countryNameAr} بطريقة تصلح للاستخدام العملي لا كمعلومة مجردة.`,
+    intro: `${seed.audience}: هنا تاريخ اليوم في ${args.countryNameAr} بالهجري والميلادي وبالأرقام، جاهزاً لتكتبه في رسالة أو موعد أو نموذج.`,
     timezoneNote: `${timezonePlace} ${seed.dailyUse} ${seed.calendarRisk}`,
     officialNote: `${methodFit} ${seed.officialReminder}`,
     cards: [
@@ -357,31 +419,6 @@ function buildCountryDateLocalContext(args: {
   };
 }
  
-function buildCountryDateDecisionRows(
-  countryNameAr: string,
-  methodNameAr: string,
-  localContext: CountryDateLocalContext,
-): CountryDateDecisionRow[] {
-  return [
-    {
-      label: 'تريد مشاركة التاريخ اليوم',
-      value: localContext.cards[0].value,
-    },
-    {
-      label: 'الموعد قريب من منتصف الليل',
-      value: 'افتح صفحة الوقت الان أولاً، لأن فرق ساعة أو ساعتين قد يعني أن اليوم المحلي لم يبدأ بعد في بلد المقارنة.',
-    },
-    {
-      label: 'الموعد ديني أو حكومي',
-      value: `استخدم ${methodNameAr} للفهم السريع. ${localContext.officialNote}`,
-    },
-    {
-      label: 'لديك تاريخ قديم أو تاريخ ميلاد',
-      value: 'استخدم محول التاريخ بدلاً من صفحة اليوم، ثم احتفظ بالتاريخ الأصلي كما ورد في الوثيقة.',
-    },
-  ];
-}
-
 function buildCountryDateFaqItems(
   countryNameAr: string,
   methodNameAr: string,
@@ -630,6 +667,12 @@ export default async function CountryDatePage({
     }
   };
 
+  const hijriNumeric = numericDate(hijri.day, hijri.month, hijri.year);
+  const gregorianNumeric = numericDate(gregorian.day, gregorian.month, gregorian.year);
+  const weekRows = buildCountryWeekRows(country.country_code, localDateIso);
+  const tomorrowRow = weekRows.find((row) => !row.isToday) ?? null;
+  const weekCrossesHijriMonth = weekRows.some((row) => row.hijriMonth !== hijri.month);
+
   const breadcrumb = [
     { label: 'الرئيسية', href: '/' },
     { label: 'التاريخ', href: '/date' },
@@ -644,7 +687,8 @@ export default async function CountryDatePage({
     isGlobalDefault,
     capitalNameAr: capital?.name_ar ?? null,
   });
-  const decisionRows = buildCountryDateDecisionRows(country.name_ar, methodNameAr, localContext);
+  const upcomingOccasions = getUpcomingIslamicOccasions(localDateIso, 4);
+  const holidayHub = COUNTRY_HUBS.find((hub) => hub.code === String(country.country_code).toLowerCase()) || null;
   const faqItems = buildCountryDateFaqItems(
     country.name_ar,
     methodNameAr,
@@ -652,6 +696,18 @@ export default async function CountryDatePage({
     hijri.formatted.ar,
     gregorian.formatted.ar,
     localContext,
+  );
+  // Numeric and tomorrow answers sit right after the two headline questions:
+  // "تاريخ اليوم هجري بالأرقام" and "التاريخ الهجري غداً" are real query shapes.
+  faqItems.splice(2, 0,
+    {
+      question: `كم التاريخ الهجري اليوم بالأرقام في ${country.name_ar}؟`,
+      answer: `تاريخ اليوم هجري بالأرقام في ${country.name_ar} هو ${hijriNumeric} هـ (${toArabicIndicDigits(hijriNumeric)})، ويوافق بالميلادي ${gregorianNumeric} م (${toArabicIndicDigits(gregorianNumeric)}). الترتيب: اليوم ثم الشهر ثم السنة.`,
+    },
+    ...(tomorrowRow ? [{
+      question: `كم التاريخ الهجري غداً في ${country.name_ar}؟`,
+      answer: `غداً ${tomorrowRow.dayNameAr} يوافق ${tomorrowRow.hijriLabel} (${tomorrowRow.hijriNumeric})، وبالميلادي ${tomorrowRow.gregorianLabel}م. إذا كان الغد أول الشهر الهجري فقد يتغير بيوم حسب إعلان رؤية الهلال.`,
+    }] : []),
   );
   const breadcrumbSchema = buildBreadcrumbJsonLd(breadcrumb, BASE_URL);
   const webPageSchema = {
@@ -699,7 +755,14 @@ export default async function CountryDatePage({
                 {hijri.formatted.ar}، يوافق <strong>{gregorian.formatted.ar}م</strong>
               </p>
               <p className="date-hero-copy">
-                يوم {hijri.dayNameAr} حسب المنطقة الزمنية <span dir="ltr">{timezone}</span>، بطريقة حساب {methodNameAr}.
+                بالأرقام: <strong><bdi dir="ltr">{hijriNumeric}</bdi> هـ</strong>
+                {' · '}
+                <strong><bdi dir="ltr">{gregorianNumeric}</bdi> م</strong>
+                {' · '}
+                <bdi dir="ltr">{toArabicIndicDigits(hijriNumeric)}</bdi> هـ
+              </p>
+              <p className="date-hero-copy">
+                يوم {hijri.dayNameAr} حسب المنطقة الزمنية <span dir="ltr">{timezone}</span>، وفق {methodNameAr}.
                 اقرأ التاريخين معاً قبل المشاركة، لأن فرق التوقيت أو طريقة اعتماد بداية الشهر قد يغيّران فهم الموعد.
               </p>
               <div className="date-hero-quick-actions">
@@ -726,6 +789,68 @@ export default async function CountryDatePage({
               />
             </ErrorBoundary>
           </section>
+
+          {weekRows.length > 1 ? (
+            <section className="date-section max-w-3xl" aria-labelledby="country-date-week">
+              <h2 id="country-date-week" className="date-section-title">
+                التاريخ الهجري هذا الأسبوع في {country.name_ar}
+              </h2>
+              <div className="table-wrapper" dir="rtl">
+                <table className="table table--compact">
+                  <caption className="sr-only">
+                    اليوم والأيام الستة القادمة في {country.name_ar} بالتاريخين الهجري ({hijri.year} هـ) والميلادي ({gregorian.year})
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">اليوم</th>
+                      <th scope="col">الهجري</th>
+                      <th scope="col">الميلادي</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {weekRows.map((row) => (
+                      <tr key={row.iso} aria-current={row.isToday ? 'date' : undefined}>
+                        <td className={row.isToday ? 'td-accent' : undefined}>
+                          <span className="flex flex-wrap items-center gap-2">
+                            {row.isToday && <span className="badge badge-accent">اليوم</span>}
+                            <span>{row.dayNameAr}</span>
+                          </span>
+                        </td>
+                        <td className={`whitespace-nowrap ${row.isToday ? 'td-accent' : ''}`}>{row.hijriShort}</td>
+                        <td className={`whitespace-nowrap ${row.isToday ? 'td-accent' : ''}`}>
+                          <Link href={row.href} className="date-action" aria-label={row.gregorianLabel}>{row.gregorianShort}</Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {weekCrossesHijriMonth ? (
+                <p className="date-editorial-copy mt-3 mb-0">
+                  يبدأ شهر هجري جديد خلال هذا الأسبوع: الأيام التي تليه محسوبة، وقد تختلف بيوم إذا أُعلن بدء الشهر برؤية الهلال في {country.name_ar}.
+                </p>
+              ) : null}
+            </section>
+          ) : null}
+
+          <section className="mb-10" aria-label={`المناسبات القادمة في ${country.name_ar}`}>
+            <UpcomingOccasions
+              rows={upcomingOccasions}
+              headingId="country-upcoming-occasions-heading"
+              title={`كم باقي على المناسبات القادمة في ${country.name_ar}؟`}
+              lead={`أقرب المناسبات الإسلامية من تاريخ اليوم في ${country.name_ar}. اضغط أي مناسبة لعدّادها التنازلي وموعدها في كل دولة.`}
+            />
+            {holidayHub ? (
+              <p className="date-editorial-copy mt-4 mb-0">
+                <Link href={`/holidays/country/${holidayHub.slug}`} className="text-accent font-semibold underline underline-offset-4">
+                  جدول العطل الرسمية في {country.name_ar} بالتاريخين الهجري والميلادي
+                </Link>
+              </p>
+            ) : null}
+          </section>
+
+          {/* In-article ad after the occasions list (was below the FAQ, where few readers reach). */}
+          <AdInArticle slotId={`mid-date-country-${countrySlug}-1`} slotKey="inArticleDate" />
 
           {/* Plain text — a heading and one sentence don't earn a bordered panel
               (DESIGN.md Law 4). */}
@@ -761,52 +886,6 @@ export default async function CountryDatePage({
             </div>
           </section>
 
-          {/* Plain text list — no bordered panel (DESIGN.md Law 4). */}
-          <section className="date-section max-w-3xl" aria-labelledby="country-date-decision">
-            <h2 id="country-date-decision" className="date-section-title">
-              قبل أن تعتمد التاريخ في {country.name_ar}
-            </h2>
-            <div className="date-detail-list">
-              {decisionRows.map((row) => (
-                <div key={row.label} className="date-detail-row">
-                  <span className="date-detail-label">{row.label}</span>
-                  <span className="date-detail-value">{row.value}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Condensed from six paragraphs to two (owner, 2026-08-13: "no one wants to
-              read all of that") — the three benefit cards become an icon-chip inline list. */}
-          <section className="date-section max-w-3xl" aria-labelledby="country-date-reading">
-            <h2 id="country-date-reading" className="date-section-title">
-              كيف تقرأ التاريخ اليوم في {country.name_ar}؟
-            </h2>
-            <p className="date-editorial-copy">
-              التاريخ هنا له وجهان: ميلادي تستخدمه أغلب التطبيقات والحجوزات، وهجري تحتاجه للمناسبات الدينية
-              والعائلية. الصفحة تقرأ اليوم المحلي في {country.name_ar} نفسها، لا توقيت جهازك — مهم عند تنسيق
-              موعد مع بلد آخر قد يكون ما زال في يومه السابق.
-            </p>
-            <p className="date-editorial-copy">
-              إذا كان الموعد دينياً أو حكومياً، اعتبر التاريخ هنا مرجعاً حسابياً واضحاً، ثم قارنه بالإعلان
-              الرسمي داخل {country.name_ar}. للاستخدام اليومي، وجود الهجري والميلادي معاً يكفي غالباً.
-            </p>
-            <ul className="date-use-inline-list">
-              <li>
-                <span className="date-use-icon" aria-hidden="true"><Clock size={16} strokeWidth={1.75} /></span>
-                <span><strong>للمواعيد اليومية</strong> — استخدم التاريخ المحلي عندما يكون الموعد مرتبطاً بـ {country.name_ar} لا بجهازك الحالي.</span>
-              </li>
-              <li>
-                <span className="date-use-icon" aria-hidden="true"><Calendar size={16} strokeWidth={1.75} /></span>
-                <span><strong>للهجري</strong> — راجع طريقة الحساب لأن الإعلان الرسمي قد يغيّر بداية الشهر عند الحالات الحساسة.</span>
-              </li>
-              <li>
-                <span className="date-use-icon" aria-hidden="true"><ArrowLeftRight size={16} strokeWidth={1.75} /></span>
-                <span><strong>للمقارنة</strong> — افتح محوّل التاريخ إذا كنت تريد مقارنة يوم سابق أو لاحق لا تاريخ اليوم فقط.</span>
-              </li>
-            </ul>
-          </section>
-
           {/* FAQ — the one pattern used everywhere (owner, 2026-08-13: "FAQ should always
               be like the FAQ in tools pages"). */}
           <section className="date-section max-w-3xl" aria-labelledby="country-date-faq-heading">
@@ -815,8 +894,6 @@ export default async function CountryDatePage({
             </h2>
             <SiteFaqAccordion items={faqItems} />
           </section>
-
-          <AdInArticle slotId={`mid-date-country-${countrySlug}-1`} slotKey="inArticleDate" />
 
           {/* Related pages — small, clean, unique CARDS (owner, 2026-08-13), not a list. */}
           <section className="date-section max-w-3xl">

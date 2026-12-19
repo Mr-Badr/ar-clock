@@ -36,7 +36,7 @@ export default function TodayClientHydration({ serverDate }: TodayClientHydratio
       <span className="badge badge-info">تنبيه</span>
       <span className="leading-relaxed">
         بتوقيتك المحلي، اليوم هو <strong>{dayName} {d} {monthName} {y}</strong>.
-        التاريخ المعروض أعلاه قد يختلف قليلاً بسبب فارق التوقيت.
+        التاريخ في الصفحة محسوب بتوقيت مكة المكرمة، لذلك يختلف عن يومك بسبب فارق التوقيت.
       </span>
     </div>
   );

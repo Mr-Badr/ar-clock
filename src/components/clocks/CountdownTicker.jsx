@@ -1,4 +1,5 @@
 'use client';
+import { formatArabicCount } from '@/lib/arabic-count';
 /**
  * components/clocks/CountdownTicker.jsx
  *
@@ -122,7 +123,7 @@ function TickerRow({ r }) {
       className="ct-row-unified"
       dir="ltr"
       role="timer"
-      aria-label={`${r.days} يوم و ${r.hours} ساعة و ${r.minutes} دقيقة و ${r.seconds} ثانية`}
+      aria-label={`${formatArabicCount(r.days, 'day')} و${formatArabicCount(r.hours, 'hour')} و${formatArabicCount(r.minutes, 'minute')} و${formatArabicCount(r.seconds, 'second')}`}
       aria-live="off"
     >
       {ALL_UNITS.map(({ key, label }, i) => (
@@ -685,10 +686,10 @@ export default function CountdownTicker({
               <span>الآن</span>
               <span suppressHydrationWarning>
                 {r.days > 0
-                  ? `${r.days} يوم${r.hours > 0 ? ` و ${r.hours} ساعة` : ''} متبقي`
+                  ? `متبقي ${formatArabicCount(r.days, 'day')}${r.hours > 0 ? ` و${formatArabicCount(r.hours, 'hour')}` : ''}`
                   : r.hours > 0
-                    ? `${r.hours} ساعة و ${r.minutes} دقيقة متبقي`
-                    : `${r.minutes} دقيقة و ${r.seconds} ثانية متبقي`
+                    ? `متبقي ${formatArabicCount(r.hours, 'hour')} و${formatArabicCount(r.minutes, 'minute')}`
+                    : `متبقي ${formatArabicCount(r.minutes, 'minute')} و${formatArabicCount(r.seconds, 'second')}`
                 }
               </span>
             </div>

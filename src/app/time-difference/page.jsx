@@ -13,6 +13,7 @@ import { appendToolDiscoveryLinks } from '@/lib/seo/discovery-links';
 import { getSiteUrl } from '@/lib/site-config';
 import { buildCanonicalMetadata } from '@/lib/seo/metadata';
 import { buildTimeDifferenceHubKeywords } from '@/lib/seo/section-search-intent';
+import { getPreferredTimeDifferenceDirection } from '@/lib/seo/time-difference-indexing';
 import { buildFreeToolPageSchema } from '@/lib/seo/tool-schema';
 /**
  * Metadata (Next.js App Router)
@@ -88,8 +89,13 @@ function isValidPopularPair(pair) {
   );
 }
 
+// Each pair in the direction Google indexes (P4): a link to the reverse direction would land on a
+// page that canonicalises elsewhere.
 const SAFE_POPULAR_PAIRS = Array.isArray(POPULAR_PAIRS)
-  ? POPULAR_PAIRS.filter(isValidPopularPair)
+  ? POPULAR_PAIRS.filter(isValidPopularPair).map((pair) => {
+      const preferred = getPreferredTimeDifferenceDirection(pair.from.slug, pair.to.slug);
+      return preferred.from === pair.from.slug ? pair : { ...pair, from: pair.to, to: pair.from };
+    })
   : [];
 
 export const metadata = buildCanonicalMetadata({

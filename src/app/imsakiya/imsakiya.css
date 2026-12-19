@@ -199,6 +199,64 @@
   }
 }
 
+/* ── 4b. Nearby cities (iftar on day 1): a plain two-column list, not cards ── */
+.ims-nearby {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: var(--space-6);
+}
+@media (min-width: 640px) {
+  .ims-nearby {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.ims-nearby__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 3rem;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.ims-nearby__link:hover .ims-nearby__name {
+  color: var(--accent-alt);
+}
+.ims-nearby__link:focus-visible {
+  outline: 2px solid var(--accent-alt);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+.ims-nearby__name {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+  min-width: 0;
+}
+.ims-nearby__km {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.ims-nearby__iftar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ims-nearby__diff {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
 /* ── 5. Print / "save as PDF": the table on one sheet, no site chrome or ads ── */
 @media print {
   .header-nav,

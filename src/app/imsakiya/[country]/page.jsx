@@ -88,10 +88,10 @@ export default async function ImsakiyaCountryPage({ params }) {
   const ramadanStart = getRamadanGregorianStart(hijriYear);
   const countryAr = country.name_ar || countrySlug;
 
-  // Sort by population desc, limit to 40 cities
+  // Every city, largest first: the dot list stays compact, and smaller towns ("امساكية سطيف")
+  // need a crawlable link from the country page, not only from the sitemap.
   const topCities = [...cities]
     .sort((a, b) => (b.population || 0) - (a.population || 0))
-    .slice(0, 40)
     .filter(c => c.city_slug);
 
   const breadcrumbSchema = {

@@ -3331,6 +3331,37 @@ html:not(.light) .tooltip-content.tooltip--danger .tooltip-arrow,
   font-variant-numeric: tabular-nums;
 }
 
+/* Fact rows for long values (calendar year pages): on phones one compact row per fact
+   (label start, value end) instead of 2x2 tiles where "16 يونيو 2026 إلى 5 يونيو 2027"
+   wrapped into four huge lines. Wider screens keep the tile grid. */
+@media (max-width: 47.99rem) {
+  .date-stat-grid--facts {
+    grid-template-columns: 1fr;
+    gap: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    padding-inline: var(--space-4);
+  }
+  .date-stat-grid--facts .date-stat-item {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: var(--space-3) 0;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+  .date-stat-grid--facts .date-stat-item + .date-stat-item {
+    border-top: 1px solid var(--border-subtle);
+  }
+  .date-stat-grid--facts .date-stat-value {
+    font-size: var(--text-base);
+    text-align: end;
+  }
+}
+
 .date-stat-label {
   color: var(--text-muted);
   font-size: var(--text-xs);
@@ -4195,6 +4226,77 @@ html:not(.light) .tooltip-content.tooltip--danger .tooltip-arrow,
   min-height: 34px;
 }
 
+/* One-month calendar on day pages (DayMonthCalendar): bigger cells, 44 px
+   touch targets at 390 px, the page's own day uses the --today fill. */
+.date-month-panel--single {
+  max-width: 30rem;
+}
+
+.date-month-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding-inline: var(--space-1);
+}
+
+.date-day-grid--roomy {
+  gap: 4px;
+}
+
+.date-day-grid--roomy .date-day-spacer,
+.date-day-grid--roomy .date-day-link {
+  min-height: 46px;
+}
+
+.date-day-grid--roomy .date-day-main {
+  font-size: var(--text-base);
+}
+
+.date-month-cal-lead {
+  margin: 0 0 var(--space-4);
+  max-width: 62ch;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
+.date-month-occasions {
+  display: grid;
+  gap: 0;
+  max-width: 30rem;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.date-month-occasion {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr auto;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-weight: var(--font-semibold);
+  text-decoration: none;
+}
+
+.date-month-occasion:hover {
+  color: var(--accent);
+}
+
+.date-month-occasion-day {
+  color: var(--success);
+  font-variant-numeric: tabular-nums;
+}
+
+.date-month-occasion-hijri {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+}
+
 .date-day-link {
   align-items: center;
   border: 1px solid transparent;
@@ -4492,5 +4594,52 @@ html:not(.light) .tooltip-content.tooltip--danger .tooltip-arrow,
   color: var(--accent-alt);
   font-size: var(--text-sm);
   font-weight: var(--font-semibold);
+}
+
+
+/* "مدينتي" one-tap imsakiya link (MyCityImsakiyaLink.client.jsx). Fixed min-height: the
+   server renders the generic text in the same box the client fills with the visitor's city,
+   so nothing shifts. Tinted surface + icon chip, no stripe. */
+.my-city-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 4.25rem;
+  padding: var(--space-3) var(--space-4);
+  margin-block: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+}
+.my-city-link__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--accent);
+}
+.my-city-link__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  flex: 1;
+}
+.my-city-link__title {
+  color: var(--text-primary);
+  font-weight: var(--font-bold);
+  font-size: var(--text-base);
+  line-height: var(--leading-snug);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-underline-offset: 0.25em;
+}
+.my-city-link__meta {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
 }
 

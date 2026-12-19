@@ -61,6 +61,10 @@ import {
 
 import { PRIORITY_COUNTRY_SLUGS, GLOBAL_POPULAR_COUNTRIES } from '@/lib/db/constants';
 
+import { preparePlace, rankPlaces } from '@/lib/geo/search-engine';
+import { normalizePlaceText } from '@/lib/geo/search-normalize';
+import { PLACE_ALIASES } from '@/lib/geo/place-aliases';
+
 import './SearchCity.css';
 
 /* ── Constants ──────────────────────────────────────────────────────────── */
@@ -70,114 +74,85 @@ const GEO_TIMEOUT_MS = 8000;
 const MIN_GLOBAL_QUERY_LENGTH = 2;
 const API_FALLBACK_MIN_QUERY_LENGTH = 2;
 
-/* ── Arabic Normalization ──────────────────────────────────────────────── */
+/* ── Search ranking ─────────────────────────────────────────────────────
+   One engine for the picker and /api/search-city (src/lib/geo/search-engine.js): Arabic spelling
+   variants, the article "ال", spaces ("ابوظبي"), aliases ("كازابلانكا"), small typos, and a
+   country typed in the query ("طرابلس ليبيا") all resolve. Prepared entries are cached per list. */
 
-function normalizeArabic(s = '') {
-  if (!s) return '';
-  return s
-    .toLowerCase()
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/[ؤئ]/g, 'ء')
-    .replace(/ة/g, 'ه')
-    .replace(/ى/g, 'ي')
-    // Remove tashkeel (diacritics) and tatweel (kashida)
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
-    // Remove all punctuation and symbols (typing mistakes)
-    .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()\[\]"'?:؛،؟]/g, ' ')
-    // Strip definite article 'ال' at start of ANY word
-    .replace(/(^|\s)ال/g, '$1')
-    .trim()
-    // Collapse multiple spaces into one to avoid matching issues
-    .replace(/\s+/g, ' ');
+const preparedListCache = new WeakMap();
+
+function prepareCityList(cities) {
+  let prepared = preparedListCache.get(cities);
+  if (!prepared) {
+    prepared = cities.map((city, i) => preparePlace(i, {
+      names: [
+        city.city_name_ar,
+        city.city_name_en,
+        ...(city.aliases || PLACE_ALIASES[`${city.country_code}:${city.city_slug}`] || []),
+      ],
+      countryCode: city.country_code,
+      population: city.population,
+      isCapital: city.is_capital,
+    }));
+    preparedListCache.set(cities, prepared);
+  }
+  return prepared;
 }
 
-function filterCitiesLocally(cities, q) {
+let countryKeysCache = { source: null, keys: [] };
+function countrySearchKeys(countries) {
+  if (countryKeysCache.source !== countries) {
+    countryKeysCache = {
+      source: countries,
+      keys: (countries || []).map((c) => ({
+        code: String(c.country_code || c.code || '').toUpperCase(),
+        keys: [c.name_ar, c.name_en].map((n) => normalizePlaceText(n || '')).filter(Boolean),
+      })).filter((c) => c.code),
+    };
+  }
+  return countryKeysCache.keys;
+}
+
+function rankCitiesLocally(cities, q, countries = []) {
+  if (!Array.isArray(cities) || cities.length === 0 || !q.trim()) return [];
+  return rankPlaces(prepareCityList(cities), q, { limit: 80, countries: countrySearchKeys(countries) })
+    .map(({ ref, typo }) => ({ city: cities[ref], typo }));
+}
+
+function filterCitiesLocally(cities, q, countries = []) {
+  if (!Array.isArray(cities) || cities.length === 0) return [];
   if (!q.trim()) return cities.slice(0, 80); // Show more when idle
-  const normalizedQuery = normalizeArabic(q);
-
-  return cities
-    .filter(city => {
-      const cityAr = normalizeArabic(city.city_name_ar);
-      const cityEn = (city.city_name_en || '').toLowerCase();
-      const countryAr = normalizeArabic(city.country_name_ar || '');
-      // Support English search terms but show Arabic
-      const qLower = normalizedQuery.toLowerCase();
-      // We check both Arabic and English normalized versions
-      return cityAr.includes(normalizedQuery) || cityEn.includes(qLower) || countryAr.includes(normalizedQuery);
-    })
-    .sort((a, b) => {
-      const aAr = normalizeArabic(a.city_name_ar);
-      const bAr = normalizeArabic(b.city_name_ar);
-      const aStarts = aAr.startsWith(normalizedQuery);
-      const bStarts = bAr.startsWith(normalizedQuery);
-
-      if (aStarts && !bStarts) return -1;
-      if (!aStarts && bStarts) return 1;
-
-      if (a.is_capital && !b.is_capital) return -1;
-      if (!a.is_capital && b.is_capital) return 1;
-
-      return (b.priority || 0) - (a.priority || 0) || (b.population || 0) - (a.population || 0);
-    })
-    .slice(0, 80);
+  return rankCitiesLocally(cities, q, countries).map(({ city }) => city);
 }
 
 function filterCountriesLocally(countries, q) {
-  if (!q.trim()) return [];
-  const normalizedQuery = normalizeArabic(q);
-
-  return countries
-    .filter(c => {
-      const cAr = normalizeArabic(c.name_ar);
-      const cEn = (c.name_en || '').toLowerCase();
-      const qLower = normalizedQuery.toLowerCase();
-      return cAr.includes(normalizedQuery) || cEn.includes(qLower);
-    })
-    .sort((a, b) => {
-      const aAr = normalizeArabic(a.name_ar);
-      const bAr = normalizeArabic(b.name_ar);
-      const aStarts = aAr.startsWith(normalizedQuery);
-      const bStarts = bAr.startsWith(normalizedQuery);
-
-      if (aStarts && !bStarts) return -1;
-      if (!aStarts && bStarts) return 1;
-
-      return 0; // Maintain original sorted order if both match similarly
-    })
-    .slice(0, 5); // Max 5 country suggestions
+  if (!q.trim() || !Array.isArray(countries)) return [];
+  const prepared = countries.map((c, i) => preparePlace(i, { names: [c.name_ar, c.name_en] }));
+  return rankPlaces(prepared, q, { limit: 5 }).map(({ ref }) => countries[ref]);
 }
 
-function sortCitySearchResults(cities, query) {
-  const normalizedQuery = normalizeArabic(query);
-
-  return [...cities].sort((a, b) => {
-    const aAr = normalizeArabic(a.city_name_ar);
-    const bAr = normalizeArabic(b.city_name_ar);
-    const aStarts = normalizedQuery ? aAr.startsWith(normalizedQuery) : false;
-    const bStarts = normalizedQuery ? bAr.startsWith(normalizedQuery) : false;
-
-    if (aStarts && !bStarts) return -1;
-    if (!aStarts && bStarts) return 1;
-
-    if (a.is_capital && !b.is_capital) return -1;
-    if (!a.is_capital && b.is_capital) return 1;
-
-    return (b.priority || 0) - (a.priority || 0) || (b.population || 0) - (a.population || 0);
-  });
-}
-
-function mergeCityResults(query, ...resultSets) {
+// Published cities ranked together; catalog cities from the API (not published yet) follow them.
+function mergeCityResults(query, countries, ...resultSets) {
   const merged = new Map();
 
   for (const resultSet of resultSets) {
     for (const city of resultSet || []) {
       if (!city?.city_slug) continue;
       const dedupeKey = `${city.country_slug || ''}:${city.city_slug}`;
-      merged.set(dedupeKey, city);
+      if (!merged.has(dedupeKey)) merged.set(dedupeKey, city);
     }
   }
 
-  return sortCitySearchResults(Array.from(merged.values()), query).slice(0, 80);
+  const all = Array.from(merged.values());
+  const published = all.filter((city) => city.is_published !== false && !city.via_name_ar && !city.match_typo);
+  const extra = all.filter((city) => city.is_published === false || city.via_name_ar);
+  const ranked = rankCitiesLocally(published, query, countries);
+  // Real name matches, then catalog/district matches from the server, then typo-only matches.
+  return [
+    ...ranked.filter((hit) => !hit.typo).map((hit) => hit.city),
+    ...extra,
+    ...ranked.filter((hit) => hit.typo).map((hit) => hit.city),
+  ].slice(0, 80);
 }
 
 /* ── Helpers ────────────────────────────────────────────────────────────── */
@@ -223,16 +198,51 @@ const SkeletonRows = memo(function SkeletonRows() {
   );
 });
 
+// Demand signal for cities that are not published yet (catalog) or reached through a district
+// name: logged server-side by /api/geo-demand, read by scripts/geo/geo-demand-report.mjs.
+let lastGeoDemand = { key: '', at: 0 };
+function reportGeoDemand(city, query) {
+  if (!city || (city.is_published !== false && !city.via_name_ar)) return;
+  // cmdk's onSelect and the link click can both fire for one tap.
+  const key = `${city.country_code}:${city.city_slug}`;
+  const now = Date.now();
+  if (lastGeoDemand.key === key && now - lastGeoDemand.at < 2000) return;
+  lastGeoDemand = { key, at: now };
+  try {
+    const body = JSON.stringify({
+      countryCode: city.country_code,
+      citySlug: city.city_slug,
+      via: city.via_name_ar || null,
+      query: String(query || '').slice(0, 80),
+    });
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      navigator.sendBeacon('/api/geo-demand', new Blob([body], { type: 'application/json' }));
+    } else {
+      void fetch('/api/geo-demand', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true });
+    }
+  } catch {
+    // Never block navigation on analytics.
+  }
+}
+
 const CityRow = memo(function CityRow({ city, query, showCountry, onSelect }) {
   const href = cityHref(city);
   const handleClick = useCallback(
-    (e) => { if (onSelect) { e.preventDefault(); onSelect(city); } },
-    [city, onSelect]
+    (e) => {
+      reportGeoDemand(city, query);
+      if (onSelect) { e.preventDefault(); onSelect(city); }
+    },
+    [city, onSelect, query]
   );
+  // A district hit ("مدينة نصر") opens its city (القاهرة): show what was typed, then the city.
+  const displayName = city.via_name_ar || city.city_name_ar;
+  const metaLabel = city.via_name_ar
+    ? `${city.city_name_ar}${city.country_name_ar ? `، ${city.country_name_ar}` : ''}`
+    : city.country_name_ar;
   return (
     <CommandItem
       value={`${city.city_name_ar} ${city.city_name_en ?? ''} ${city.country_name_ar ?? ''} ${city.city_slug} ${city.country_slug}`}
-      onSelect={() => onSelect?.(city)}
+      onSelect={() => { reportGeoDemand(city, query); onSelect?.(city); }}
       asChild
       className="sc-item"
       aria-label={`${city.city_name_ar}${city.country_name_ar ? `، ${city.country_name_ar}` : ''}`}
@@ -252,14 +262,14 @@ const CityRow = memo(function CityRow({ city, query, showCountry, onSelect }) {
                 <CountryFlag code={city.country_code} />
               </span>
             )}
-            {highlight(city.city_name_ar, query)}
+            {highlight(displayName, query)}
           </span>
           {/* We don't care if user searches in English, we only show Arabic names now */}
         </span>
 
         <span className="sc-item__meta">
-          {showCountry && city.country_name_ar && (
-            <span className="sc-item__country">{city.country_name_ar}</span>
+          {(showCountry || city.via_name_ar) && metaLabel && (
+            <span className="sc-item__country">{metaLabel}</span>
           )}
         </span>
       </Link>
@@ -430,7 +440,7 @@ export default function SearchCity({
       if (countrySlug && !forceGlobal) {
         const allCities = await loadCountryCities(countrySlug);
         if (signal.aborted) return;
-        const filtered = filterCitiesLocally(allCities, q);
+        const filtered = filterCitiesLocally(allCities, q, countries);
         startTransition(() => setResults(filtered));
         setIsSearching(false);
         return;
@@ -442,7 +452,7 @@ export default function SearchCity({
       let localMatches = [];
       const allCachedCities = getLoadedCountryCities();
       if (allCachedCities.length > 0) {
-        localMatches = filterCitiesLocally(allCachedCities, q);
+        localMatches = filterCitiesLocally(allCachedCities, q, countries);
         // Show local matches immediately while API is fetching
         if (localMatches.length > 0) {
           startTransition(() => setResults(localMatches));
@@ -450,10 +460,10 @@ export default function SearchCity({
       }
 
       // Layer 2: Global static index
-      const indexMatches = filterCitiesLocally(await loadCitySearchIndex(), q);
+      const indexMatches = filterCitiesLocally(await loadCitySearchIndex(), q, countries);
       if (signal.aborted) return;
 
-      const mergedLocalResults = mergeCityResults(q, localMatches, indexMatches);
+      const mergedLocalResults = mergeCityResults(q, countries, localMatches, indexMatches);
       startTransition(() => setResults(mergedLocalResults));
 
       const shouldSkipApiFallback = (
@@ -481,7 +491,7 @@ export default function SearchCity({
       if (signal.aborted) return;
 
       startTransition(() => {
-        setResults(mergeCityResults(q, mergedLocalResults, apiData));
+        setResults(mergeCityResults(q, countries, mergedLocalResults, apiData));
       });
     } catch (err) {
       if (err.name !== 'AbortError') console.error('Search error', err);

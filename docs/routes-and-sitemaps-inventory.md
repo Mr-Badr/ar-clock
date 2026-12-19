@@ -111,9 +111,9 @@ Primary sitemap submission URL:
 - `/holidays/sitemap.xml` — canonical event pages + all 29 `/holidays/country/[country]` hubs
   (country hubs added 2026-08-23 — they existed live and were internally linked from `/holidays`
   but had never been sitemapped)
-- `/time-difference/sitemap.xml` — grew ~155 → ~8,200 URLs 2026-08-24: hub-pair generation now
-  pulls real per-country cities DB-first (`getTopCitiesByCountry`) instead of one hub city per
-  country — see `src/lib/seo/time-difference-priority-pairs.js`
+- `/time-difference/sitemap.xml` — ~4,000 URLs since 2026-12-19: every generated pair once, in its preferred
+  direction (searched pairs + country hubs first). The reverse URL canonicalises to it. Source:
+  `src/lib/seo/time-difference-indexing.js` + `src/lib/seo/time-difference-priority-pairs.js`.
 - `/time-now/sitemap.xml` — already ALL-scoped (every real country + city, `GEO_ROUTE_INDEXING_
   POLICIES.timeNow`); unchanged 2026-08-24, used as the reference pattern for the other fixes below
 - `/imsakiya/sitemap.xml` — broadened 2026-08-24 from a ~20-country/60-city curated slice to all

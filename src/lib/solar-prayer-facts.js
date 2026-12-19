@@ -1,3 +1,4 @@
+import { formatArabicHoursMinutes } from './arabic-count.js';
 import { calculatePrayerTimes, formatTime } from './prayerEngine';
 
 const KAABA_COORDINATES = {
@@ -26,19 +27,7 @@ function formatMinutesDuration(totalMinutes) {
     return '';
   }
 
-  const roundedMinutes = Math.round(totalMinutes);
-  const hours = Math.floor(roundedMinutes / 60);
-  const minutes = roundedMinutes % 60;
-
-  if (hours === 0) {
-    return `${minutes} دقيقة`;
-  }
-
-  if (minutes === 0) {
-    return `${hours} ساعة`;
-  }
-
-  return `${hours} ساعة و${minutes} دقيقة`;
+  return formatArabicHoursMinutes(totalMinutes);
 }
 
 function getDurationLabel(startIso, endIso) {

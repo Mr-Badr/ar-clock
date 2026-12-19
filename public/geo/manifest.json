@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-04-16T17:45:17.068Z",
   "countryCount": 252,
-  "cityCount": 1389,
+  "cityCount": 2528,
   "countriesPath": "/geo/countries.json",
   "citySearchIndexPath": "/geo/city-search-index.json",
   "cityFilePattern": "/geo/cities/{countrySlug}.json",

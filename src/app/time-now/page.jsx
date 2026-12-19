@@ -10,6 +10,7 @@ import AdMultiplex from '@/components/ads/AdMultiplex';
 import AdTopBanner from '@/components/ads/AdTopBanner';
 import SearchCity from '@/components/SearchCityWrapper.client';
 import TimeNowHero from '@/components/time-now/TimeNowHero';
+import TimeNowHeroPrepaint from '@/components/time-now/TimeNowHeroPrepaint';
 import { buildCanonicalMetadata } from '@/lib/seo/metadata';
 import { buildTimeNowKeywords } from '@/lib/seo/section-search-intent';
 import { getSiteUrl } from '@/lib/site-config';
@@ -188,6 +189,7 @@ export default function TimeNowPage() {
           <div className={styles.clockSection} aria-labelledby="time-now-local-clock-heading">
             <Suspense fallback={<div className={styles.heroSkeleton} />}>
               <TimeNowHero cityNameAr="توقيتك المحلي" />
+              <TimeNowHeroPrepaint />
             </Suspense>
           </div>
         </section>

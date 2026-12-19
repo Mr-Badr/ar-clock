@@ -98,8 +98,8 @@ export default function SharedHoursBar({ fromCityAr, toCityAr, fromTz, diffMinut
         <div className="td-hours__banner td-hours__banner--success">
           <p className="td-hours__banner-title"><CheckCircle2 size={13} aria-hidden="true" /> يوجد وقت مشترك مناسب للتواصل</p>
           <div className="td-hours__banner-grid">
-            <div><span className="td-hours__banner-city">{fromCityAr}</span><span className="td-hours__banner-time tabular-nums" dir="ltr">{fmtTime(overlapStart * 60)} – {fmtTime(overlapEnd * 60)}</span></div>
-            <div><span className="td-hours__banner-city">{toCityAr}</span><span className="td-hours__banner-time tabular-nums" dir="ltr">{fmtTime((overlapStart + diffHours) * 60)} – {fmtTime((overlapEnd + diffHours) * 60)}</span></div>
+            <div><span className="td-hours__banner-city">{fromCityAr}</span><span className="td-hours__banner-time tabular-nums"><bdi>{fmtTime(overlapStart * 60)}</bdi> – <bdi>{fmtTime(overlapEnd * 60)}</bdi></span></div>
+            <div><span className="td-hours__banner-city">{toCityAr}</span><span className="td-hours__banner-time tabular-nums"><bdi>{fmtTime((overlapStart + diffHours) * 60)}</bdi> – <bdi>{fmtTime((overlapEnd + diffHours) * 60)}</bdi></span></div>
           </div>
         </div>
       ) : (

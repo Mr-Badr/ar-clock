@@ -32,9 +32,7 @@ export function TimeNowFAQ({ placeLabelAr, introText, items }) {
       <h2 id="faq-h2" className="date-editorial-title">
         أسئلة تساعدك على قراءة الوقت في {safePlaceLabel}
       </h2>
-      <p className="date-editorial-copy mb-4">
-        {introText || `إجابات مختصرة عن الساعة الان في ${safePlaceLabel}، المنطقة الزمنية، والتاريخ المحلي اليوم.`}
-      </p>
+      {introText ? <p className="date-editorial-copy mb-4">{introText}</p> : null}
       <SiteFaqAccordion items={visibleItems.map((item) => ({ question: item.q, answer: item.a }))} />
     </section>
   );

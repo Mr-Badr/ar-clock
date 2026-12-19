@@ -50,6 +50,19 @@ When a city has bad data, fix `public/geo/cities/<country>.json` directly. The s
 |---|---|---|---|
 | /time-now/united-states/philadelphia | Philadelphia | lat 32.77, lon -89.11, tz America/Chicago (Philadelphia, MS) | lat 39.95, lon -75.16, tz America/New_York (Philadelphia, PA) |
 
+**2026-12-18 — homonym audit (21 records).** The Philadelphia fix above had only reached
+`public/geo/cities/united-states.json`; the SERVER reads `public/geo/city-search-index.json`, so the
+page still showed Mississippi. Audit via `/api/cities-by-country` found 20 more same-name-town records
+(Dallas GA, Las Vegas NM, Manhattan KS, Memphis FL, Fresno TX, Oakland TN, Long Beach MS, Cleveland MS,
+Nashville NC, Portland TN, Jacksonville AL, Brooklyn MD, Columbus GA, Arlington TN; Brazil Campo
+Grande/Boa Vista/Belém; Essen; Depok; Bahçelievler). Now:
+- Source of truth for corrections: `src/lib/geo/city-record-fixes.js` (applied at runtime in
+  `src/lib/db/queries/cities.ts`, live-DB path included).
+- `node scripts/geo/apply-city-record-fixes.mjs` writes the same table into BOTH snapshot files
+  (per-country + search index). Run it after any `geo:snapshot` rebuild.
+- `validate:geo` cannot catch this class (right country, wrong town). Audit by eye: a big city whose
+  coordinates or zone don't match where it really is.
+
 ## When You Add a New City Page Type
 1. Add `isRenderableCityData(city)` guard right after `if (!city) notFound()`
 2. Import from `@/lib/route-param-validation` — never copy the function locally

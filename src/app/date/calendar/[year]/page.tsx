@@ -10,6 +10,7 @@ import { SiteDotLinkList } from '@/components/shared/SiteDotLinkList';
 import { SiteRelatedCardGrid } from '@/components/shared/SiteRelatedCardGrid';
 import AdLayoutWrapper from '@/components/ads/AdLayoutWrapper';
 import AdTopBanner from '@/components/ads/AdTopBanner';
+import AdInArticle from '@/components/ads/AdInArticle';
 import { Calendar, ArrowLeftRight, CalendarDays } from 'lucide-react';
 import { convertDate, ISLAMIC_MONTH_NAMES_AR } from '@/lib/date-adapter';
 import { DAY_NAMES_AR, GREGORIAN_MONTHS_AR } from '@/lib/constants';
@@ -29,11 +30,6 @@ const PAGE_KEYWORDS = [
   'التقويم السنوي',
   'التاريخ الهجري والميلادي',
 ] as const;
-
-type DecisionRow = {
-  label: string;
-  value: string;
-};
 
 type SourceLink = {
   label: string;
@@ -99,35 +95,6 @@ function buildGregorianYearKeywords(year: string): string[] {
 
 function padDatePart(value: number): string {
   return String(value).padStart(2, '0');
-}
-
-function buildDecisionRows(
-  year: number,
-  totalDays: number,
-  isLeapYear: boolean,
-  firstHijriLabel: string,
-  lastHijriLabel: string
-): DecisionRow[] {
-  return [
-    {
-      label: 'إذا كنت تريد اختيار موعد داخل السنة',
-      value: `ابدأ من تقويم ${year} الكامل، راقب اليوم في الأسبوع، ثم افتح صفحة اليوم قبل إرسال الموعد.`,
-    },
-    {
-      label: 'إذا كنت تبحث عن المقابل الهجري',
-      value: `استخدم الرقم الصغير داخل كل يوم كدليل سريع، ثم افتح اليوم للتفاصيل لأن سنة ${year} تمتد هجرياً من ${firstHijriLabel} إلى ${lastHijriLabel}.`,
-    },
-    {
-      label: 'إذا كان الموعد دينياً أو عطلة رسمية',
-      value: 'اعتبر التاريخ هنا مرجعاً عملياً للتخطيط، ثم راجع إعلان الجهة الرسمية لأن بداية الشهر الهجري قد تختلف محلياً.',
-    },
-    {
-      label: 'إذا كنت تتأكد من السنة الكبيسة',
-      value: isLeapYear
-        ? `سنة ${year} كبيسة وفيها ${totalDays} يوماً، لذلك يحتوي فبراير على 29 يوماً.`
-        : `سنة ${year} عادية وفيها ${totalDays} يوماً، لذلك يحتوي فبراير على 28 يوماً.`,
-    },
-  ];
 }
 
 function buildKeyHijriEventsForGregorianYear(gregorianYear: number, hijriYears: number[]): YearEvent[] {
@@ -270,7 +237,6 @@ export default async function GregorianCalendarPage({
     href: `/date/${y}/${padDatePart(index + 1)}/01`,
     description: `افتح أول يوم من ${monthName} ثم انتقل داخل الشهر`,
   }));
-  const decisionRows = buildDecisionRows(y, totalDays, isLeapYear, firstHijriLabel, lastHijriLabel);
   const keyHijriEvents = buildKeyHijriEventsForGregorianYear(y, [firstHijriYear, lastHijriYear]);
 
   const faqItems = [
@@ -414,7 +380,7 @@ export default async function GregorianCalendarPage({
             </div>
           </section>
 
-        <section className="date-stat-grid mb-8">
+        <section className="date-stat-grid date-stat-grid--facts mb-8">
           {[
             { label: 'عدد الأيام', value: `${totalDays} يوماً` },
             { label: 'بداية السنة', value: `1 يناير · ${firstDayName}` },
@@ -432,36 +398,8 @@ export default async function GregorianCalendarPage({
           <YearlyCalendar year={y} serverTodayIso={serverTodayIso} now={now} />
         </section>
 
-        <section className="date-editorial-grid date-section">
-          <article className="date-editorial-block">
-            <h2 className="date-editorial-title">كيف يفيدك تقويم {year}؟</h2>
-            <p className="date-editorial-copy m-0">
-              يفيدك تقويم {year} في متابعة السنة كاملة من شاشة واحدة، ومعرفة توافق التاريخ الميلادي مع الهجري دون الحاجة إلى إدخال يوم بيوم. هذا مفيد للتخطيط الدراسي، والمواعيد الرسمية، والإجازات، وربط المناسبات الهجرية بالتقويم الميلادي.
-            </p>
-          </article>
-
-          <article className="date-editorial-block">
-            <h2 className="date-editorial-title">هل يتغيّر مقابل التاريخ الهجري؟</h2>
-            <p className="date-editorial-copy m-0">
-              المقابل الهجري في هذه الصفحة مبني على تقويم أم القرى، وهو مرجع رسمي واسع الاستخدام في السعودية ودول الخليج. قد يظهر اختلاف طفيف بيوم واحد في بعض الدول أو الجهات التي تعتمد الحساب الفلكي أو الإعلان المحلي لبداية الشهر.
-            </p>
-          </article>
-        </section>
-
-        {/* Plain text + chip list — no bordered panel (DESIGN.md Law 4). */}
-        <section className="date-section max-w-3xl">
-          <h2 className="date-section-title">شهور عام {year} الميلادي</h2>
-          <p className="date-editorial-copy mb-4">
-            افتح بداية كل شهر من شهور سنة {year} للوصول إلى اليوم المطلوب بسرعة. هذه الروابط مفيدة عندما تعرف الشهر ولا تريد التمرير داخل السنة كاملة.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {monthLinks.map((month) => (
-              <Link key={month.href} href={month.href} className="chip">
-                {month.label}
-              </Link>
-            ))}
-          </div>
-        </section>
+        {/* One in-article ad right after the 12-month grid (the page had none). */}
+        <AdInArticle slotId={`mid-date-calendar-${year}`} />
 
         {keyHijriEvents.length > 0 && (
           <section className="date-section max-w-3xl" aria-labelledby="gregorian-calendar-events-heading">
@@ -484,39 +422,27 @@ export default async function GregorianCalendarPage({
           </section>
         )}
 
-        <section className="date-section max-w-3xl" aria-labelledby="gregorian-calendar-decision-heading">
-          <h2 id="gregorian-calendar-decision-heading" className="date-section-title">
-            قاعدة القرار قبل الاعتماد على تقويم {year}
-          </h2>
-          <div className="date-detail-list">
-            {decisionRows.map((row) => (
-              <div key={row.label} className="date-detail-row">
-                <span className="date-detail-label">{row.label}</span>
-                <span className="date-detail-value">{row.value}</span>
-              </div>
+        {/* Plain text + chip list — no bordered panel (DESIGN.md Law 4). */}
+        <section className="date-section max-w-3xl">
+          <h2 className="date-section-title">شهور عام {year} الميلادي</h2>
+          <p className="date-editorial-copy mb-4">
+            افتح بداية كل شهر من شهور سنة {year} للوصول إلى اليوم المطلوب بسرعة. هذه الروابط مفيدة عندما تعرف الشهر ولا تريد التمرير داخل السنة كاملة.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {monthLinks.map((month) => (
+              <Link key={month.href} href={month.href} className="chip">
+                {month.label}
+              </Link>
             ))}
           </div>
         </section>
 
-        <section className="date-section">
-          <div className="max-w-3xl space-y-4">
-            <h2 className="date-editorial-title">كيف تقرأ تقويم {year} دون أن تضيع بين الشهور؟</h2>
-            <p className="date-editorial-copy">
-              ابدأ من الهدف لا من شكل التقويم. إذا كنت تبحث عن موعد واحد، افتح اليوم مباشرة من الشبكة. وإذا كنت تخطط لشهر كامل، فراجع بدايات الأسابيع ونهاياتها قبل اختيار التاريخ، لأن اليوم المناسب على الورق قد يكون قريباً من عطلة أو مناسبة هجرية أو نهاية شهر.
-            </p>
-            <p className="date-editorial-copy">
-              وجود المقابل الهجري داخل التقويم يساعدك على رؤية السنة كمسارين لا كقائمتين منفصلتين. هذا مهم في الدول العربية لأن الدراسة والعمل والحياة العائلية قد تستخدم الميلادي يومياً، بينما تبقى المناسبات الدينية والاجتماعية مرتبطة بالشهور الهجرية.
-            </p>
-            <p className="date-editorial-copy">
-              عند مشاركة تاريخ من تقويم {year}، افتح صفحة اليوم نفسه بدلاً من إرسال اسم الشهر فقط. صفحة اليوم تعرض التحويل بثلاث طرق واليوم السابق والتالي، وهذا يعطي المستلم سياقاً أوضح إذا كان يعيش في بلد يعتمد بداية شهر هجري مختلفة.
-            </p>
-            <p className="date-editorial-copy">
-              ومن الأفضل أن تحفظ رابط السنة أو الشهر عندما تعمل على خطة تمتد لعدة أسابيع، لأن الرجوع إلى نفس التقويم يمنع تكرار البحث ويجعل مراجعة التغييرات أسهل. بهذه الطريقة تتحول الصفحة من جدول ثابت إلى مرجع تخطيط تستخدمه أكثر من مرة خلال السنة.
-            </p>
-            <p className="date-editorial-copy">
-              هذا مهم خصوصاً عند تنسيق مواعيد بين العمل والعائلة، لأن التقويم الكامل يكشف لك ما لا يظهر في صفحة يوم واحد.
-            </p>
-          </div>
+
+        <section className="date-section max-w-3xl">
+          <h2 className="date-section-title">هل يتغيّر مقابل التاريخ الهجري؟</h2>
+          <p className="date-editorial-copy m-0">
+            المقابل الهجري في هذه الصفحة مبني على تقويم أم القرى، المعتمد في السعودية ودول الخليج. قد يختلف يوماً واحداً في الدول التي تبدأ الشهر بالرؤية أو بالحساب الفلكي، مثل المغرب ومصر، لذلك راجع إعلان بلدك قبل اعتماد مناسبة أو إجازة.
+          </p>
         </section>
 
         {/* FAQ — the one pattern used everywhere (owner, 2026-08-13: "FAQ should always

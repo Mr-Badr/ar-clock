@@ -27,6 +27,8 @@ import { getCachedNowIso } from '@/lib/date-utils';
 import { getSiteUrl } from '@/lib/site-config';
 import { buildDateKeywords } from '@/lib/seo/section-search-intent';
 import { logger, serializeError } from '@/lib/logger';
+import { referenceDayDate, DATE_REFERENCE_LABEL_AR } from '@/lib/country-hijri-today';
+import TodayClientHydration from '../TodayClientHydration';
 
 const BASE_URL = getSiteUrl();
 
@@ -191,7 +193,7 @@ export default function TodayGregorianPage() {
 }
 
 async function TodayGregorianDynamicContent() {
-  const now = await getTodayGregorianNow();
+  const now = referenceDayDate((await getTodayGregorianNow()).toISOString());
   const y = now.getUTCFullYear();
   const m = now.getUTCMonth() + 1;
   const d = now.getUTCDate();
@@ -321,6 +323,7 @@ async function TodayGregorianDynamicContent() {
 
   return (
     <>
+      <TodayClientHydration serverDate={isoDate} />
       <JsonLd
         data={[
           jsonLd,
@@ -350,7 +353,7 @@ async function TodayGregorianDynamicContent() {
                 </p>
               )}
               <p className="date-hero-copy">
-                ستجد أيضاً رقم الأسبوع، اليوم من السنة، الربع السنوي، وصيغة ISO حتى تختار
+                التاريخ {DATE_REFERENCE_LABEL_AR}. ستجد أيضاً رقم الأسبوع، اليوم من السنة، الربع السنوي، وصيغة ISO حتى تختار
                 الشكل المناسب للنماذج أو الرسائل أو التخطيط.
               </p>
               <div className="date-hero-quick-actions">

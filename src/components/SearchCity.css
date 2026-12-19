@@ -1165,8 +1165,10 @@
       padding: var(--space-5) var(--space-4) var(--space-4);
     }
 
+    /* Close button: inset 1.25rem + 2.75rem wide = 4rem from the edge; header pads 1rem, so the
+       title needs 3rem plus a gap to clear it (2.75rem overlapped the title by 4px). */
     .sc-dialog-intro {
-      padding-inline-start: 2.75rem;
+      padding-inline-start: 3.5rem;
     }
 
     .sc-dialog-footer {
@@ -1202,7 +1204,7 @@
       flex-direction: column;
       align-items: stretch;
       gap: var(--space-2);
-      padding-inline-start: 2.5rem;
+      padding-inline-start: 3.75rem;
     }
 
     .sc-dialog-input-shell {

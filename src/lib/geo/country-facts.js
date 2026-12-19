@@ -132,6 +132,14 @@ const LANGUAGE_AR = {
   Vietnamese: 'الفيتنامية',
 };
 
+// The source dataset joins the dialing root with the first area/sub-code
+// (US "+1201", Canada "+1204", Russia "+73"). These are the real country codes.
+// Caribbean NANP entries (+1809, +1876…) are left alone: their area code is part
+// of the international dialing code.
+const CALLING_CODE_FIXES = {
+  US: '+1', CA: '+1', RU: '+7', KZ: '+7', EH: '+212', VA: '+379', AX: '+358', SJ: '+47',
+};
+
 function translateLanguage(name) {
   if (!name || typeof name !== 'string') return null;
   return LANGUAGE_AR[name] || name;
@@ -167,7 +175,7 @@ export function getCountryFacts(countryCode) {
     currencyCode: raw.currencyCode || null,
     currencySymbol: raw.currencySymbol || null,
     languagesAr,
-    callingCode: raw.calling || null,
+    callingCode: CALLING_CODE_FIXES[countryCode.trim().toUpperCase()] || raw.calling || null,
     landlocked: Boolean(raw.landlocked),
   };
 }

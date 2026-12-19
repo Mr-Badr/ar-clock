@@ -6,7 +6,7 @@ import styles from './CountryHijriToday.module.css';
  * difference (e.g. Morocco after an official sighting) stands out at a glance.
  * Server component; rows come from buildArabHijriToday(nowIso).
  */
-export default function CountryHijriToday({ rows, headingId = 'hijri-by-country-heading' }) {
+export default function CountryHijriToday({ rows, headingId = 'hijri-by-country-heading', title = '', sameLead = '', diffLead = '' }) {
   if (!Array.isArray(rows) || rows.length === 0) return null;
 
   const groups = [];
@@ -26,12 +26,12 @@ export default function CountryHijriToday({ rows, headingId = 'hijri-by-country-
   return (
     <section className={styles.wrap} aria-labelledby={headingId}>
       <h2 id={headingId} className={styles.title}>
-        التاريخ الهجري اليوم في كل دولة عربية
+        {title || 'التاريخ الهجري اليوم في كل دولة عربية'}
       </h2>
       <p className={styles.lead}>
         {allSame
-          ? 'كل الدول العربية على التاريخ نفسه اليوم. قد يظهر فرق يوم في أول الشهر عندما تعلن دولة بدايته برؤية الهلال.'
-          : 'تختلف بداية الشهر الهجري بين الدول بحسب رؤية الهلال، لذلك قد يختلف تاريخ اليوم يوماً واحداً. اختر دولتك لتفاصيلها.'}
+          ? (sameLead || 'كل الدول العربية على التاريخ نفسه اليوم. قد يظهر فرق يوم في أول الشهر عندما تعلن دولة بدايته برؤية الهلال.')
+          : (diffLead || 'تختلف بداية الشهر الهجري بين الدول بحسب رؤية الهلال، لذلك قد يختلف تاريخ اليوم يوماً واحداً. اختر دولتك لتفاصيلها.')}
       </p>
       <ul className={styles.groups}>
         {groups.map((g) => (

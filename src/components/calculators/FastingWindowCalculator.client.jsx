@@ -1,5 +1,6 @@
 'use client';
 
+import { formatArabicHoursMinutes } from '@/lib/arabic-count';
 import { useEffect, useMemo, useState } from 'react';
 import { Leaf, Moon, ShareNetwork, Sun } from '@phosphor-icons/react';
 import { toast } from 'sonner';
@@ -42,10 +43,7 @@ function minutesDiff(from, to) {
   return ((to - from) % 1440 + 1440) % 1440;
 }
 function formatDuration(mins) {
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  if (m === 0) return `${h} ساعة`;
-  return `${h} ساعة و${m} دقيقة`;
+  return formatArabicHoursMinutes(mins);
 }
 function getStage(hours) {
   return STAGES.find((s) => hours >= s.fromH && hours < s.toH) ?? STAGES[STAGES.length - 1];

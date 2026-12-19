@@ -64,10 +64,6 @@ export async function RelatedSearches({ currentCountrySlug, currentCityAr }) {
       <h2 id="related-searches-heading" className="date-editorial-title">
         إذا كنت تقارن الوقت بين أكثر من بلد
       </h2>
-      <p className="date-editorial-copy mb-4">
-        اختر مساراً قريباً من نيتك الحالية بدلاً من الرجوع إلى فهرس طويل.
-        {currentCityAr ? ` ابدأ من ${currentCityAr} ثم افتح البلد الذي تريد تنسيق موعده أو متابعة فرق الوقت معه.` : ' هذه الدول هي الأكثر استخداماً عند تنسيق السفر والعمل والمكالمات اليومية.'}
-      </p>
       <SiteDotLinkList items={related} />
     </section>
   );

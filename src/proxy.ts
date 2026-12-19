@@ -9,6 +9,9 @@ import {
 import { getHijriMonthDays } from '@/lib/date-adapter';
 import snapshotCities from '../public/geo/city-search-index.json';
 import snapshotCountries from '../public/geo/countries.json';
+// Catalog (unpublished) city slugs per country: their pages render on demand with noindex, so
+// the route gate must let them through. Built by scripts/geo/build-geo-catalog.mjs.
+import catalogKeys from './data/geo/catalog-keys.json';
 
 const PUBLIC_FILE_PATTERN: RegExp = /\.[a-z0-9]{2,12}$/i;
 const GREGORIAN_DATE_MIN_YEAR: number = 1924;
@@ -107,8 +110,20 @@ function isKnownCountrySlug(countrySlug: string): boolean {
   return COUNTRY_SLUGS.has(countrySlug);
 }
 
+const catalogSlugSets = new Map<string, ReadonlySet<string>>();
+function isCatalogCity(countrySlug: string, citySlug: string): boolean {
+  if (RETIRED_COUNTRY_SLUGS.has(countrySlug)) return false;
+  let slugs = catalogSlugSets.get(countrySlug);
+  if (!slugs) {
+    const list = (catalogKeys as Record<string, string>)[countrySlug];
+    slugs = new Set(list ? list.split(' ') : []);
+    catalogSlugSets.set(countrySlug, slugs);
+  }
+  return slugs.has(citySlug);
+}
+
 function isKnownCityPair(countrySlug: string, citySlug: string): boolean {
-  return CITY_PAIRS.has(`${countrySlug}::${citySlug}`);
+  return CITY_PAIRS.has(`${countrySlug}::${citySlug}`) || isCatalogCity(countrySlug, citySlug);
 }
 
 function getTimeDifferenceCityCandidates(countrySlug: string, citySlug: string): string[] {

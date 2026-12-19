@@ -10,6 +10,7 @@ import { getSiteUrl } from '@/lib/site-config';
 import { getUpcomingRamadanHijriYear, getRamadanGregorianStart } from '@/lib/imsakiyaEngine';
 import AdLayoutWrapper from '@/components/ads/AdLayoutWrapper';
 import AdTopBanner from '@/components/ads/AdTopBanner';
+import MyCityImsakiyaLink from '@/components/shared/MyCityImsakiyaLink.client';
 import AdMultiplex from '@/components/ads/AdMultiplex';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SiteDotLinkList } from '@/components/shared/SiteDotLinkList';
@@ -178,6 +179,9 @@ export default function ImsakiyaHubPage() {
               </p>
             </div>
           </section>
+
+          {/* Returning visitors: one tap back to their own city's table. */}
+          <MyCityImsakiyaLink yearLabel={String(gregYear)} fallbackHref="#imsakiya-cities-heading" />
 
           {/* City picker — dot lists, not equal boxes (DESIGN.md §4.4 / §12.2, the
               site's one "choose from many links" pattern). */}

@@ -81,10 +81,11 @@ const Footer = () => {
               />
             </Link>
 
-            <h2 className="footer-brand-name">
+            {/* Not a heading: a footer brand name repeated on every page is not a section title. */}
+            <p className="footer-brand-name">
               <span aria-hidden="true">مـــيـــقــاتــنــا</span>
               <span className="footer-brand-name-sr">ميقاتنا — Miqatona</span>
-            </h2>
+            </p>
 
             <p className="footer-brand-desc">
               أدوات وحاسبات عربية، ومواعيد المناسبات — بلا تسجيل، وبتجربة بسيطة وسريعة.

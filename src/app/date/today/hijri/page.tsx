@@ -25,6 +25,8 @@ import { getCachedNowIso } from '@/lib/date-utils';
 import { getSiteUrl } from '@/lib/site-config';
 import { buildDateKeywords } from '@/lib/seo/section-search-intent';
 import { logger, serializeError } from '@/lib/logger';
+import { referenceDayDate, DATE_REFERENCE_LABEL_AR } from '@/lib/country-hijri-today';
+import TodayClientHydration from '../TodayClientHydration';
 
 const BASE_URL = getSiteUrl();
 
@@ -182,7 +184,7 @@ export default function TodayHijriPage() {
 }
 
 async function TodayHijriDynamicContent() {
-  const now = await getTodayHijriNow();
+  const now = referenceDayDate((await getTodayHijriNow()).toISOString());
   const y = now.getUTCFullYear();
   const m = now.getUTCMonth() + 1;
   const d = now.getUTCDate();
@@ -298,6 +300,7 @@ async function TodayHijriDynamicContent() {
 
   return (
     <>
+      <TodayClientHydration serverDate={`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`} />
       <JsonLd data={structuredData} />
       <AdLayoutWrapper>
         <main className="content-col pt-24 pb-20 mt-12">
@@ -321,7 +324,7 @@ async function TodayHijriDynamicContent() {
                   ميلادي
                 </p>
                 <p className="date-hero-copy">
-                  هذا هو التاريخ الهجري اليوم وفق تقويم أم القرى. إذا كان الموعد دينياً أو رسمياً، قارنه أيضاً مع إعلان بلدك لأن رؤية الهلال قد تغيّر بداية الشهر بيوم.
+                  هذا هو التاريخ الهجري اليوم وفق تقويم أم القرى {DATE_REFERENCE_LABEL_AR}. إذا كان الموعد دينياً أو رسمياً، قارنه أيضاً مع إعلان بلدك لأن رؤية الهلال قد تغيّر بداية الشهر بيوم.
                 </p>
                 {(isRam || events.length > 0 || isSacred) && (
                   <div className="flex flex-wrap gap-2">

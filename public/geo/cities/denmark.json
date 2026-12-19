@@ -13,5 +13,50 @@
     "is_capital": true,
     "priority": 1153615,
     "population": 1153615
+  },
+  {
+    "city_slug": "arhus",
+    "city_name_ar": "آرهوس",
+    "city_name_en": "Arhus",
+    "country_slug": "denmark",
+    "country_code": "DK",
+    "country_name_ar": "الدنمارك",
+    "country_name_en": "Denmark",
+    "timezone": "Europe/Copenhagen",
+    "lat": 56.15674,
+    "lon": 10.21076,
+    "is_capital": false,
+    "priority": 285273,
+    "population": 285273
+  },
+  {
+    "city_slug": "odense",
+    "city_name_ar": "أودنسه",
+    "city_name_en": "Odense",
+    "country_slug": "denmark",
+    "country_code": "DK",
+    "country_name_ar": "الدنمارك",
+    "country_name_en": "Denmark",
+    "timezone": "Europe/Copenhagen",
+    "lat": 55.39594,
+    "lon": 10.38831,
+    "is_capital": false,
+    "priority": 180863,
+    "population": 180863
+  },
+  {
+    "city_slug": "aalborg",
+    "city_name_ar": "آلبورغ",
+    "city_name_en": "Aalborg",
+    "country_slug": "denmark",
+    "country_code": "DK",
+    "country_name_ar": "الدنمارك",
+    "country_name_en": "Denmark",
+    "timezone": "Europe/Copenhagen",
+    "lat": 57.048,
+    "lon": 9.9187,
+    "is_capital": false,
+    "priority": 142937,
+    "population": 142937
   }
 ]

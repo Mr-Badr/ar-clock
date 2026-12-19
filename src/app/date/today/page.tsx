@@ -11,11 +11,14 @@ import { MethodComparisonTable } from '@/components/date/MethodComparisonTable';
 import { DateShareActions } from '@/components/date/DateShareActions';
 import DateRouteLoading from '@/components/date/DateRouteLoading';
 import {
-  DateEditorialSections,
   buildDateFaqJsonLd,
   type DateFaqItem,
-  type DateInsightItem,
 } from '@/components/date/DateEditorialSections';
+import { SiteFaqAccordion } from '@/components/shared/SiteFaqAccordion';
+import { DayMonthCalendar } from '@/components/date/DayMonthCalendar';
+import UpcomingOccasions from '@/components/date/UpcomingOccasions';
+import MyCityImsakiyaLink from '@/components/shared/MyCityImsakiyaLink.client';
+import { getUpcomingIslamicOccasions } from '@/lib/upcoming-islamic-occasions';
 import TodayClientHydration from './TodayClientHydration'; // Force TS Server refresh
 import { SiteDotLinkList } from '@/components/shared/SiteDotLinkList';
 import { SiteRelatedCardGrid } from '@/components/shared/SiteRelatedCardGrid';
@@ -24,7 +27,7 @@ import AdTopBanner from '@/components/ads/AdTopBanner';
 import AdInArticle from '@/components/ads/AdInArticle';
 import { Moon, CalendarDays, ArrowLeftRight } from 'lucide-react';
 import { getCachedNowIso } from '@/lib/date-utils';
-import { buildArabHijriToday } from '@/lib/country-hijri-today';
+import { buildArabHijriToday, referenceDayDate, DATE_REFERENCE_LABEL_AR } from '@/lib/country-hijri-today';
 import CountryHijriToday from '@/components/date/CountryHijriToday';
 import { getSiteUrl } from '@/lib/site-config';
 import { buildDateKeywords } from '@/lib/seo/section-search-intent';
@@ -115,7 +118,8 @@ export default function TodayPage() {
 }
 
 async function TodayDynamicContent() {
-  const now = await getTodayNow();
+  const realNow = await getTodayNow();
+  const now = referenceDayDate(realNow.toISOString());
   const y = now.getUTCFullYear();
   const m = now.getUTCMonth() + 1;
   const d = now.getUTCDate();
@@ -142,7 +146,7 @@ async function TodayDynamicContent() {
   }
 
   const hijri = umalqura;
-  const hijriByCountry = buildArabHijriToday(now.toISOString());
+  const hijriByCountry = buildArabHijriToday(realNow.toISOString());
   const isRamadan = hijri ? checkRamadan(hijri.month) : false;
   const isSacred = hijri ? isSacredMonth(hijri.month) : false;
   const islamicEventsResult = hijri ? getIslamicEventsForHijriDate(hijri.year, hijri.month, hijri.day) : [];
@@ -154,6 +158,10 @@ async function TodayDynamicContent() {
     { label: 'اليوم' },
   ];
 
+  const hijriNumeric = hijri ? `${hijri.day}/${hijri.month}/${hijri.year}` : null;
+  const gregorianNumeric = `${d}/${m}/${y}`;
+  const toIndic = (v: string) => v.replace(/[0-9]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[Number(c)]);
+
   const faqItems: DateFaqItem[] = [
     {
       question: 'كم تاريخ اليوم بالهجري والميلادي؟',
@@ -161,6 +169,10 @@ async function TodayDynamicContent() {
         ? `تاريخ اليوم هو ${gregorianFormatted} ميلادي، ويوافق ${hijri.formatted.ar} وفق تقويم أم القرى.`
         : `تاريخ اليوم الميلادي هو ${gregorianFormatted}، ويمكن استخدام محول التاريخ لمعرفة المقابل الهجري عند توفر النطاق المدعوم.`,
     },
+    ...(hijriNumeric ? [{
+      question: 'كم تاريخ اليوم هجري بالأرقام؟',
+      answer: `تاريخ اليوم هجري بالأرقام هو ${hijriNumeric} هـ (${toIndic(hijriNumeric)})، وبالميلادي ${gregorianNumeric} م (${toIndic(gregorianNumeric)}). الترتيب: اليوم ثم الشهر ثم السنة، حسب أم القرى ${DATE_REFERENCE_LABEL_AR}.`,
+    }] : []),
     {
       question: 'لماذا قد يختلف التاريخ الهجري عن تطبيق آخر؟',
       answer: 'الاختلاف غالباً لا يعني وجود خطأ، بل اختلاف طريقة إثبات بداية الشهر الهجري. بعض الجهات تعتمد تقويم أم القرى، وبعضها يعتمد الرؤية أو الحساب الفلكي، لذلك قد يظهر فرق يوم واحد.',
@@ -175,7 +187,7 @@ async function TodayDynamicContent() {
     },
     {
       question: 'لماذا قد يظهر تنبيه أن تاريخي المحلي مختلف؟',
-      answer: 'الصفحة تُرندر تاريخاً عاماً من الخادم حتى يكون المحتوى واضحاً لمحركات البحث، ثم يفحص المتصفح تاريخ جهازك. إذا كنت في منطقة زمنية دخلت يوماً جديداً قبل الخادم أو بعده، يظهر التنبيه حتى لا تعتمد على يوم غير يومك المحلي.',
+      answer: 'التاريخ في أعلى الصفحة محسوب بتوقيت مكة المكرمة، ثم يفحص المتصفح تاريخ جهازك. إذا كنت في بلد دخل يوماً جديداً قبل مكة أو بعدها (مثل المغرب قبل منتصف الليل أو أوروبا وأمريكا)، يظهر لك تنبيه بتاريخك المحلي حتى لا تعتمد على يوم غير يومك.',
     },
     {
       question: 'متى أحتاج صفحة الدولة بدلاً من تاريخ اليوم العام؟',
@@ -187,32 +199,7 @@ async function TodayDynamicContent() {
     },
   ];
 
-  const insights: DateInsightItem[] = [
-    {
-      badge: 'جواب سريع',
-      title: 'التاريخان في بطاقة واحدة',
-      body: 'يعرض القسم الأول التاريخ الهجري والميلادي معاً، ثم يضع بجانبهما اليوم من الأسبوع. بهذه الطريقة تعرف الإجابة التي جئت من أجلها قبل أن تدخل في تفاصيل التحويل أو التقويم.',
-      tone: 'accent',
-    },
-    {
-      badge: 'فهم الاختلاف',
-      title: 'مقارنة الطرق تمنع سوء الفهم',
-      body: 'وجود أم القرى والفلكي والمدني في نفس الصفحة يوضح لماذا قد ترى تاريخاً هجرياً مختلفاً في بلد آخر أو تطبيق آخر.',
-      tone: 'warning',
-    },
-    {
-      badge: 'استخدام يومي',
-      title: 'مناسب للنسخ والمشاركة والتخطيط',
-      body: 'معلومات اليوم من السنة ورقم الأسبوع والأيام المتبقية تساعدك في الدراسة والعمل والسفر. هي مفيدة عندما تريد كتابة موعد واضح، لا مجرد معرفة رقم اليوم في الشهر.',
-      tone: 'success',
-    },
-    {
-      badge: 'تنبيه الوقت',
-      title: 'تاريخك المحلي قد يسبق التاريخ العام',
-      body: 'إذا كنت قرب منتصف الليل أو في بلد بعيد زمنياً، قد يختلف تاريخ جهازك عن التاريخ المعروض من الخادم. التنبيه المحلي يمنع الاعتماد على يوم غير يومك.',
-      tone: 'info',
-    },
-  ];
+  const upcomingOccasions = getUpcomingIslamicOccasions(isoDate, 4);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -256,9 +243,9 @@ async function TodayDynamicContent() {
                   كم تاريخ اليوم بالهجري والميلادي؟
                 </h1>
                 <p className={styles.heroLead}>
-                  تاريخ اليوم هو {gregorianFormatted} ميلادي. في البطاقة ستجد المقابل الهجري
-                  وفق أم القرى، ثم رقم الأسبوع واليوم من السنة، مع توضيح ماذا تفعل إذا اختلف
-                  التاريخ الهجري أو كان توقيتك المحلي في يوم آخر.
+                  اليوم {dayOfWeek} {gregorianFormatted}م{hijri ? `، ويوافق ${hijri.formatted.ar} حسب أم القرى` : ''} ({DATE_REFERENCE_LABEL_AR}).
+                  {hijriNumeric ? <> بالأرقام: <bdi dir="ltr">{hijriNumeric}</bdi> هـ و<bdi dir="ltr">{gregorianNumeric}</bdi> م.</> : null}
+                  تحت البطاقة: التاريخ الهجري في كل دولة عربية، وكم باقي على المناسبات القادمة، وتقويم الشهر.
                 </p>
                 <div className={styles.heroActions}>
                   <Link href="/date/converter" className={styles.primaryAction}>
@@ -337,6 +324,29 @@ async function TodayDynamicContent() {
             </div>
           </section>
 
+          <div className={`container mx-auto px-4 ${styles.sectionBand}`}>
+            <CountryHijriToday rows={hijriByCountry} />
+          </div>
+
+          <div className={`container mx-auto px-4 ${styles.sectionBand}`}>
+            <UpcomingOccasions
+              rows={upcomingOccasions}
+              title="كم باقي على المناسبات القادمة؟"
+              lead="أقرب المناسبات الإسلامية من اليوم، مع عدد الأيام المتبقية. اضغط أي مناسبة لعدّادها التنازلي ومواعيدها في كل دولة."
+            />
+            {/* Imsakiya shortcut from ~60 days before Ramadan through the month itself. */}
+            {(hijri?.month === 9 || upcomingOccasions.some((o) => o.slug === 'ramadan' && o.daysLeft <= 60)) ? (
+              <MyCityImsakiyaLink />
+            ) : null}
+          </div>
+
+          <div className="container mx-auto px-4">
+            <DayMonthCalendar year={y} month={m} selectedDay={d} now={now} headingId="today-month-calendar-heading" />
+          </div>
+
+          {/* In-article ad after the month grid, before the reference sections. */}
+          <AdInArticle slotId="mid-date-today" />
+
           <section className={`container mx-auto px-4 ${styles.sectionBand}`} aria-label="مؤشرات تاريخ اليوم">
             <div className={styles.metricGrid}>
             {[
@@ -360,9 +370,6 @@ async function TodayDynamicContent() {
             </div>
           </section>
 
-          <div className={`container mx-auto px-4 ${styles.sectionBand}`}>
-            <CountryHijriToday rows={hijriByCountry} />
-          </div>
 
           {umalqura && astronomical && civil && (
             <section className={`container mx-auto px-4 ${styles.sectionBand} max-w-3xl`} aria-labelledby="date-methods-heading">
@@ -386,68 +393,9 @@ async function TodayDynamicContent() {
             </section>
           )}
 
-          <AdInArticle slotId="mid-date-today" />
-
-          <DateEditorialSections
-            badge="مرجع اليوم"
-            title="تاريخ اليوم مع سياق يكفي للاستخدام الفعلي"
-            intro="ابدأ من الإجابة الفورية، ثم راجع مصدر التاريخ وسبب اختلافه أحياناً وكيف تستخدمه في التقويم أو التحويل أو المشاركة."
-            insights={insights}
-            faqTitle="أسئلة قبل مشاركة تاريخ اليوم أو اعتماده"
-            faqItems={faqItems}
-          />
-
-          {/* Plain text — a heading and two short paragraphs don't earn a card
-              (DESIGN.md Law 4). */}
-          <section className={`container mx-auto px-4 ${styles.sectionBand} max-w-3xl`}>
-            <h2 className={styles.sectionTitle}>متى تكفي صفحة تاريخ اليوم؟</h2>
-            <div className={styles.proseBody}>
-              <p>
-                استخدم هذه الصفحة عندما تحتاج جواباً سريعاً للتاريخ الحالي مع سياق كافٍ لفهمه: اليوم من الأسبوع، التاريخ الهجري والميلادي، رقم الأسبوع، واليوم من السنة. إذا كان السؤال عن تاريخ سابق أو قادم، فمحوّل التاريخ هو المسار الأنسب لأنه يسمح بإدخال اليوم والشهر والسنة ومقارنة طرق الحساب.
-              </p>
-              <p>
-                إذا كنت ترسل موعداً مهماً اليوم، فاكتب التاريخين معاً ولا تكتفِ بعبارة "اليوم". مثال واضح: {gregorianFormatted} ميلادي
-                {hijri ? `، الموافق ${hijri.formatted.ar} وفق أم القرى` : ''}. هذه الصيغة تساعد الطرف الآخر على فهم الموعد حتى لو كان في بلد أو منطقة زمنية مختلفة.
-              </p>
-            </div>
-          </section>
-
-          <section className={`container mx-auto px-4 ${styles.sectionBand}`} aria-labelledby="today-decision-heading">
-            <div className={styles.sectionHead}>
-              <h2 id="today-decision-heading" className={styles.sectionTitle}>قاعدة الاعتماد على تاريخ اليوم</h2>
-              <p className={styles.sectionCopy}>
-                تاريخ اليوم يبدو بسيطاً، لكن طريقة استخدامه تختلف بين مشاركة يوم عادي وموعد رسمي
-                ومناسبة هجرية. هذه القاعدة تمنع الالتباس.
-              </p>
-            </div>
-            <div className={styles.infoGrid}>
-              {[
-                {
-                  title: 'للمحادثة والمشاركة',
-                  body: 'استخدم التاريخ المعروض مباشرة. اكتب اليوم والشهر والسنة، ويفضل أن تضيف التقويمين إذا كان الطرف الآخر في بلد مختلف.',
-                },
-                {
-                  title: 'للمناسبات الهجرية',
-                  body: 'راجع مقارنة الطرق وصفحة الدولة، لأن بداية الشهر قد تختلف بين الحساب العام والإعلان المحلي.',
-                },
-                {
-                  title: 'للنماذج والتقارير',
-                  body: 'استخدم التاريخ الميلادي ورقم الأسبوع عند الحاجة. كثير من الأنظمة الإدارية تعتمد الميلادي أو رقم الأسبوع في التقارير.',
-                },
-                {
-                  title: 'لتاريخ غير اليوم',
-                  body: 'انتقل إلى محول التاريخ. صفحة اليوم لا تكفي إذا كان لديك تاريخ ميلاد، عقد، رحلة، أو مناسبة في يوم آخر.',
-                },
-              ].map((card, index) => (
-                <article
-                  key={card.title}
-                  className={`${styles.infoCard} ${index === 0 ? styles.infoCardLead : ''}`}
-                >
-                  <h3 className={styles.cardTitle}>{card.title}</h3>
-                  <p className={styles.cardBody}>{card.body}</p>
-                </article>
-              ))}
-            </div>
+          <section className={`container mx-auto px-4 ${styles.sectionBand} max-w-3xl`} aria-labelledby="today-faq-heading">
+            <h2 id="today-faq-heading" className={styles.sectionTitle}>أسئلة عن تاريخ اليوم</h2>
+            <SiteFaqAccordion items={faqItems} />
           </section>
 
           {/* Related pages — small, clean, unique CARDS (owner, 2026-08-13), not a list. */}

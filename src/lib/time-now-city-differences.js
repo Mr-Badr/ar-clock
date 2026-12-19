@@ -12,6 +12,7 @@
 import { effectiveTimeZone } from '@/lib/tz-overrides';
 import { getOffsetStatus } from '@/lib/time-now-offset';
 import { buildTimeDifferenceHref } from '@/lib/time-difference-links';
+import { getPreferredTimeDifferenceDirection } from '@/lib/seo/time-difference-indexing';
 
 /**
  * Reference cities: Arab capitals where most of our readers live, then the
@@ -192,6 +193,8 @@ export function buildCityDifferenceRows({ timezone, nowIso, selfSegment }) {
   return rows;
 }
 
+// Links the indexed direction when the reverse pair is the one Google indexes (P4).
 export function buildPairHref(selfSegment, refSegment) {
-  return buildTimeDifferenceHref(selfSegment, refSegment);
+  const { from, to } = getPreferredTimeDifferenceDirection(selfSegment, refSegment);
+  return buildTimeDifferenceHref(from, to);
 }

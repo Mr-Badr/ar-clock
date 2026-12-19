@@ -26,17 +26,12 @@ export default function manifest() {
       { src: '/icons/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     categories: ['lifestyle', 'utilities', 'education'],
+    // Home-screen long-press shortcuts: the pages people open daily / seasonally (GSC top pages).
     shortcuts: [
-      {
-        name: 'الأدوات',
-        url: '/tools',
-        description: 'ابدأ من أشهر الحاسبات العربية اليومية',
-      },
-      {
-        name: 'فرق التوقيت',
-        url: '/time-difference',
-        description: 'قارن الوقت بين المدن العالمية',
-      },
+      { name: 'كم باقي على رمضان', url: '/holidays/ramadan', description: 'العد التنازلي لرمضان وموعده المتوقع' },
+      { name: 'إمساكية رمضان', url: '/imsakiya', description: 'مواعيد السحور والإفطار لمدينتك' },
+      { name: 'تاريخ اليوم', url: '/date/today', description: 'التاريخ الهجري والميلادي اليوم' },
+      { name: 'فرق التوقيت', url: '/time-difference', description: 'قارن الوقت بين المدن' },
     ],
   };
 }

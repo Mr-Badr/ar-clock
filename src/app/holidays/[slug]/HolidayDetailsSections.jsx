@@ -437,9 +437,16 @@ export default function HolidayDetailsSections({
       ) : null}
 
       {countryDatesSlot}
-      <HistoricalTable event={event} hijriYear={hijriYearNum} currentYear={currentYear} />
+      {/* Hijri events: the recurring-years copy is the table's intro (one heading, not two). */}
+      <HistoricalTable
+        event={event}
+        hijriYear={hijriYearNum}
+        currentYear={currentYear}
+        lead={recurringYears?.contextParagraph || ''}
+        sourceNote={recurringYears?.sourceNote || ''}
+      />
 
-      {recurringYears && (
+      {recurringYears && event.type !== 'hijri' && (
         <section style={{ marginTop: 'var(--space-8)' }} aria-labelledby="recurring-h">
           <h2 id="recurring-h" style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--font-bold)', color: 'var(--text-primary)', marginBottom: 'var(--space-4)' }}>
             مواعيد السنوات: {displayTitle}
@@ -454,6 +461,10 @@ export default function HolidayDetailsSections({
           )}
         </section>
       )}
+
+      {/* Second in-article ad right after the date tables (the most-read block on phones),
+          not after the FAQ: the old spot left ~8,000px of the Ramadan page without an ad. */}
+      <AdInArticle slotId={`mid-holiday-${slug}-2`} />
 
       {engagement.length > 0 && (
         <section style={{ marginTop: 'var(--space-10)' }} aria-labelledby="engagement-h">
@@ -513,8 +524,6 @@ export default function HolidayDetailsSections({
           </div>
         </section>
       )}
-
-      <AdInArticle slotId={`mid-holiday-${slug}-2`} />
 
       <HolidayInternalLinks
         event={event}

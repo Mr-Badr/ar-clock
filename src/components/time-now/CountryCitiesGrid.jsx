@@ -189,7 +189,7 @@ function CityCard({ city, time, weather, countrySlug, isActive }) {
               <span style={{ fontSize: '0.5em', marginTop: '0.1rem', marginRight: '0.1rem' }}>°</span>
             </span>
             <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '500' }}>
-              {wInfo.label}
+              {weather ? wInfo.label : ' '}
             </span>
           </div>
 

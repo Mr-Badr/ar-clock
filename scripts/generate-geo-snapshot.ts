@@ -5,6 +5,11 @@ import { prisma } from '../src/lib/db/prisma';
 
 import fallbackCountries from '../src/lib/db/fallback/countries.json';
 import fallbackCities from '../src/lib/db/fallback/cities-index.json';
+// Curated additions from the full VPS cities import (scripts/geo/select-city-additions.mjs).
+// Kept here so a regenerated snapshot never drops them, even when the DB lacks the rows.
+import cityAdditions from '../src/lib/geo/data/city-additions.json';
+import cityPromotions from '../src/lib/geo/data/city-promotions.json';
+import { buildSearchIndex } from './geo/build-search-index.mjs';
 
 type CountryRow = {
   id?: number;
@@ -209,8 +214,13 @@ async function main() {
     countries.map((country) => [country.country_code.toUpperCase(), country]),
   );
 
+  const additionRows: CityRow[] = ([...cityAdditions, ...cityPromotions] as Array<Omit<CityRow, 'name_ar' | 'name_en'> & {
+    city_name_ar: string;
+    city_name_en?: string | null;
+  }>).map(({ city_name_ar, city_name_en, ...rest }) => ({ ...rest, name_ar: city_name_ar, name_en: city_name_en ?? null }));
+
   const fallbackCityRows = uniqueBy(
-    (fallbackCities as CityRow[]).map((city) => normalizeCityRow(city, countriesByCode)),
+    [...(fallbackCities as CityRow[]), ...additionRows].map((city) => normalizeCityRow(city, countriesByCode)),
     (city) => `${city.country_slug}::${city.city_slug}`,
   ).sort(sortCities);
 
@@ -288,6 +298,8 @@ async function main() {
   });
 
   console.log(`[geo:snapshot] countries=${countries.length} cities=${cities.length}`);
+  const compactIndex = buildSearchIndex(ROOT);
+  console.log(`[geo:snapshot] search-index.v2.json cities=${compactIndex.cities}`);
 
   // Quick sanity check after generation — fail fast before the snapshot is committed.
   // Full deep audit runs separately via "npm run validate:geo".

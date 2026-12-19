@@ -34,13 +34,15 @@ import FlightArrivalCalculator from '@/components/TimeDifference/FlightArrivalCa
 import AdLayoutWrapper from '@/components/ads/AdLayoutWrapper';
 import AdTopBanner from '@/components/ads/AdTopBanner';
 import AdInArticle from '@/components/ads/AdInArticle';
+import HourConversionTable from '@/components/time-diff/HourConversionTable';
+import PairNeighborLinks from './PairNeighborLinks';
+import { logGeoDemand } from '@/lib/geo/demand-log.server';
 import AdMultiplex from '@/components/ads/AdMultiplex';
 import RouteUnavailableState from '@/components/shared/RouteUnavailableState';
 import CountryFlag from '@/components/shared/CountryFlag';
 import { POPULAR_PAIRS } from '@/components/time-diff/data/popularPairs';
 import { getCachedNowIso } from '@/lib/date-utils';
-import { isSeoIndexableTimeDifferencePair } from '@/lib/seo/time-difference-indexing';
-import { getPriorityHubTimeDifferencePairs } from '@/lib/seo/time-difference-priority-pairs';
+import { getTimeDifferencePairIndexing, getStrongTimeDifferencePairs } from '@/lib/seo/time-difference-indexing';
 import { SITE_BRAND, getSiteUrl } from '@/lib/site-config';
 import { getTimeDifference } from '@/lib/time-diff';
 import { resolveTimeDifferenceCityFromSegment } from '@/lib/time-difference-route';
@@ -54,10 +56,7 @@ import {
 } from '@/lib/seo/section-search-intent';
 import { buildNoindexRouteMetadata, isRouteSlug, isRenderableCityData } from '@/lib/route-param-validation';
 import { logger, serializeError } from '@/lib/logger';
-
-// How many of the (now much larger) priority-hub pairs get built as static HTML at build time.
-// See the usage site in generateStaticParams for why this is bounded separately from the sitemap.
-const PRERENDER_HUB_PAIR_LIMIT = 1500;
+import { formatArabicCount } from '@/lib/arabic-count';
 
 /** Western-numeral 12-hour Arabic time string */
 function fmtTime(h24) {
@@ -76,26 +75,15 @@ export async function generateStaticParams() {
         .map((pair) => ({ from: pair.from.slug, to: pair.to.slug }))
     : [];
 
-  let priorityHubParams = [];
-  try {
-    // Bounded on purpose: `getPriorityHubTimeDifferencePairs` can now return up to ~20,000 pairs
-    // (real per-country cities from the geo DB/snapshot, not just one hub each — see that file's
-    // JSDoc). Build-time prerendering every one of those would slow the build for little benefit,
-    // since a pair outside this set still renders on demand and gets indexed the moment a crawler
-    // reaches it (`isSeoIndexableTimeDifferencePair` was never limited to the prerendered set).
-    // `sitemap.js` calls the same function with no limit, so the FULL breadth is still submitted
-    // to Google for discovery — this cap only controls what gets built as static HTML up front.
-    const priorityHubPairs = await getPriorityHubTimeDifferencePairs({ limit: PRERENDER_HUB_PAIR_LIMIT });
-    priorityHubParams = priorityHubPairs
-      .filter((pair) => isRouteSlug(pair.from) && isRouteSlug(pair.to))
-      .map((pair) => ({ from: pair.from, to: pair.to }));
-  } catch (error) {
-    logger.warn('time-difference-priority-hub-static-params-failed', { error: serializeError(error) });
-  }
+  // Prerender the strong set (searched pairs + country hub pairs, ~1,000 pages); every other pair
+  // renders on demand and is just as indexable.
+  const indexedParams = getStrongTimeDifferencePairs()
+    .filter((pair) => isRouteSlug(pair.from) && isRouteSlug(pair.to))
+    .map((pair) => ({ from: pair.from, to: pair.to }));
 
   const seen = new Set();
   const params = [];
-  for (const param of [...curatedParams, ...priorityHubParams]) {
+  for (const param of [...curatedParams, ...indexedParams]) {
     const key = `${param.from}::${param.to}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -144,14 +132,21 @@ export async function generateMetadata({ params }) {
 
     const canonicalFrom = fromCity.canonicalSegment || from;
     const canonicalTo = toCity.canonicalSegment || to;
-    const canonicalHref = buildTimeDifferenceHref(canonicalFrom, canonicalTo);
+    // One preferred direction per pair; the reverse canonicalises to it (no noindex).
+    // See src/lib/seo/time-difference-indexing.js.
+    const indexing = getTimeDifferencePairIndexing(canonicalFrom, canonicalTo);
+    const canonicalHref = buildTimeDifferenceHref(indexing.canonicalFrom, indexing.canonicalTo);
     const [fromCountryPrimary] = getCountrySeoNames(fromCity.country_slug, fromCity.country_name_ar);
     const [toCountryPrimary] = getCountrySeoNames(toCity.country_slug, toCity.country_name_ar);
     const sameCountry = fromCountryPrimary === toCountryPrimary;
-    const isIndexablePair = isSeoIndexableTimeDifferencePair(canonicalFrom, canonicalTo);
+    // A pair with a catalog city (not published yet) renders for the searcher but stays noindex.
+    const isIndexablePair = indexing.indexable && fromCity.is_published !== false && toCity.is_published !== false;
+    const countryTitle = !sameCountry && fromCity.is_main_city && toCity.is_main_city;
     const title = sameCountry
       ? `كم فرق التوقيت بين ${fromCity.city_name_ar} و${toCity.city_name_ar} اليوم؟ | من يسبق الآن؟`
-      : `كم فرق التوقيت بين ${fromCountryPrimary} و${toCountryPrimary} اليوم؟ | من يسبق الآن؟`;
+      : countryTitle
+        ? `كم فرق التوقيت بين ${fromCountryPrimary} و${toCountryPrimary} اليوم؟ | من يسبق الآن؟`
+        : `كم فرق التوقيت بين ${fromCity.city_name_ar} و${toCity.city_name_ar}؟ | ${fromCountryPrimary} و${toCountryPrimary}`;
     const description = sameCountry
       ? `اعرف فوراً من يسبق الآن بين ${fromCity.city_name_ar} و${toCity.city_name_ar} وكم ساعة الفرق بينهما، مع تحويل الوقت المباشر وأفضل وقت للاتصال أو الاجتماع.`
       : `اعرف فوراً من يسبق الآن بين ${fromCountryPrimary} و${toCountryPrimary} وكم ساعة الفرق بين ${fromCity.city_name_ar} و${toCity.city_name_ar}، مع تحويل الوقت المباشر وأفضل وقت للاتصال أو الاجتماع.`;
@@ -246,6 +241,11 @@ export default async function ComparisonPage({ params }) {
   }
   if (!fromCity || !toCity) notFound();
   if (!isRenderableCityData(fromCity) || !isRenderableCityData(toCity)) notFound();
+  for (const city of [fromCity, toCity]) {
+    if (city.is_published === false) {
+      logGeoDemand({ type: 'page', route: 'time-difference', key: `${city.country_code}:${city.city_slug}` });
+    }
+  }
   const canonicalFrom = fromCity.canonicalSegment || from;
   const canonicalTo = toCity.canonicalSegment || to;
   if (canonicalFrom !== from || canonicalTo !== to) {
@@ -275,8 +275,8 @@ export default async function ComparisonPage({ params }) {
   const absDiffH = Math.floor(Math.abs(diffHours));
   const absDiffM = Math.abs(diffMinutes) % 60;
   const diffLabel = absDiffH > 0
-    ? `${absDiffH} ساعة${absDiffM > 0 ? ` و${absDiffM} دقيقة` : ''}`
-    : `${absDiffM} دقيقة`;
+    ? `${formatArabicCount(absDiffH, 'hour')}${absDiffM > 0 ? ` و${formatArabicCount(absDiffM, 'minute')}` : ''}`
+    : formatArabicCount(absDiffM, 'minute');
   const ahead = diffMinutes > 0 ? toCity.city_name_ar : fromCity.city_name_ar;
   const behind = diffMinutes > 0 ? fromCity.city_name_ar : toCity.city_name_ar;
   const bothFixed = !fromHasDST && !toHasDST;
@@ -454,17 +454,15 @@ export default async function ComparisonPage({ params }) {
             </span>
           </div>
           <h1 className="text-3xl font-black leading-tight mb-3">
-            {sameCountry ? (
+            {(sameCountry || !(fromCity.is_main_city && toCity.is_main_city)) ? (
               <>
                 كم فرق التوقيت بين <span className="text-accent">{fromCity.city_name_ar}</span>
-                {' '}و{' '}
-                <span className="text-accent">{toCity.city_name_ar}</span>؟
+                {' '}و<span className="text-accent">{toCity.city_name_ar}</span>؟
               </>
             ) : (
               <>
                 كم فرق التوقيت بين <span className="text-accent">{fromCountryPrimary}</span>
-                {' '}و{' '}
-                <span className="text-accent">{toCountryPrimary}</span>؟
+                {' '}و<span className="text-accent">{toCountryPrimary}</span>؟
               </>
             )}
           </h1>
@@ -517,7 +515,17 @@ export default async function ComparisonPage({ params }) {
           </ErrorBoundary>
         </section>
 
+        <HourConversionTable
+          fromAr={fromCity.city_name_ar}
+          toAr={toCity.city_name_ar}
+          diffMinutes={diffMinutes}
+        />
+
         {/* ── Flight arrival: distinct tool + distinct keyword cluster ──── */}
+        {/* Second in-article ad right after the interactive tools (the only slot sat below the
+            DST block, ~4,100px down on phones). */}
+        <AdInArticle slotId="mid-time-diff-0" />
+
         <section className="td-section" aria-labelledby="flight-arrival-heading">
           <h2 id="flight-arrival-heading" className="td-h2">
             وقت الوصول عند السفر بين {fromCity.city_name_ar} و{toCity.city_name_ar}
@@ -553,11 +561,11 @@ export default async function ComparisonPage({ params }) {
                 تسبق فيه <strong className="text-primary">{ahead}</strong> مدينة{' '}
                 <strong className="text-primary">{behind}</strong>.{' '}
                 مثال: الساعة{' '}
-                <span dir="ltr" className="tabular-nums font-bold">9:00 ص</span> في{' '}
+                <bdi className="tabular-nums font-bold">9:00 ص</bdi> في{' '}
                 {fromCity.city_name_ar} تعادل{' '}
-                <span dir="ltr" className="tabular-nums font-bold text-accent-alt">
+                <bdi className="tabular-nums font-bold text-accent-alt">
                   {fmtTime(9 + diffHours)}
-                </span>{' '}
+                </bdi>{' '}
                 في {toCity.city_name_ar}.
               </>
             }
@@ -663,6 +671,8 @@ export default async function ComparisonPage({ params }) {
             ))}
           </div>
         </section>
+
+        <PairNeighborLinks fromCity={fromCity} toCity={toCity} now={CURRENT_DATE} />
 
         {/* Related pages — small clean cards, not a dot-list (owner, 2026-08-13: "related
             pages and tools should be small clean cards"). */}

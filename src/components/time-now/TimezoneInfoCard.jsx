@@ -146,7 +146,7 @@ function InfoTable({ caption, rows }) {
               <TableCell className="td-col-center">
                 {row.value}
                 {row.sub && (
-                  <span className="block text-xs text-muted leading-snug mt-0.5" dir="ltr">
+                  <span className="block text-xs text-muted leading-snug mt-0.5" dir="auto">
                     {row.sub}
                   </span>
                 )}
@@ -269,7 +269,7 @@ export default function TimezoneInfoCard({
     {
       label: 'الوقت الحالي',
       value: (
-        <span className="font-bold tabular-nums text-accent-alt" dir="ltr">
+        <span className="font-bold tabular-nums text-accent-alt" dir="auto">
           {m.timeStr}
         </span>
       ),
@@ -421,7 +421,7 @@ export default function TimezoneInfoCard({
                     <strong className="text-secondary font-semibold">
                       التوقيت الصيفي (Daylight Saving Time)
                     </strong>:{' '}
-                    <span className="tabular-nums" dir="ltr">{m.dstDetailAr}</span>.
+                    <span className="tabular-nums" dir="auto">{m.dstDetailAr}</span>.
                   </>
                 : m.hasDST === false ? <>
                     التوقيت ثابت على مدار السنة{' '}

@@ -32,7 +32,7 @@ const COUNTRY_TZ_REGION: Record<string, string[]> = {
   NL: ['Europe/'], ES: ['Europe/', 'Atlantic/'], IT: ['Europe/'], PT: ['Europe/', 'Atlantic/'],
   SE: ['Europe/'], NO: ['Europe/'], DK: ['Europe/'], FI: ['Europe/'],
   AT: ['Europe/'], CH: ['Europe/'], PL: ['Europe/'], GR: ['Europe/'],
-  US: ['America/'], CA: ['America/'], MX: ['America/'],
+  US: ['America/', 'Pacific/Honolulu'], CA: ['America/'], MX: ['America/'],
   BR: ['America/'], AR: ['America/'], CL: ['America/'], CO: ['America/'],
   NG: ['Africa/'], KE: ['Africa/'], TZ: ['Africa/'], ET: ['Africa/'], ZA: ['Africa/'],
   AU: ['Australia/', 'Pacific/'], NZ: ['Pacific/'],

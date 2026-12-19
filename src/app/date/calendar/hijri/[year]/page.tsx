@@ -9,6 +9,7 @@ import { SiteDotLinkList } from '@/components/shared/SiteDotLinkList';
 import { SiteRelatedCardGrid } from '@/components/shared/SiteRelatedCardGrid';
 import AdLayoutWrapper from '@/components/ads/AdLayoutWrapper';
 import AdTopBanner from '@/components/ads/AdTopBanner';
+import AdInArticle from '@/components/ads/AdInArticle';
 import { Calendar, CalendarDays, ArrowLeftRight } from 'lucide-react';
 import { convertDate, getHijriMonthDays } from '@/lib/date-adapter';
 import { GREGORIAN_MONTHS_AR, HIJRI_MONTHS_AR } from '@/lib/constants';
@@ -34,11 +35,6 @@ type MonthLink = {
   label: string;
   href: string;
   days: number;
-};
-
-type DecisionRow = {
-  label: string;
-  value: string;
 };
 
 type SourceLink = {
@@ -121,32 +117,6 @@ async function getCurrentHijriYear(): Promise<number> {
   } catch {
     return 1447;
   }
-}
-
-function buildDecisionRows(
-  year: number,
-  totalDays: number,
-  firstGregorianLabel: string,
-  lastGregorianLabel: string
-): DecisionRow[] {
-  return [
-    {
-      label: 'إذا كنت تخطط لرمضان أو العيد',
-      value: `ابدأ من تقويم ${year} هـ لرؤية الشهر كاملاً، ثم افتح اليوم المطلوب قبل اعتماد الموعد.`,
-    },
-    {
-      label: 'إذا كنت تحتاج المقابل الميلادي',
-      value: `السنة تمتد تقريباً من ${firstGregorianLabel} إلى ${lastGregorianLabel}، لكن صفحة اليوم تعطيك المقابل الأكثر وضوحاً للمشاركة.`,
-    },
-    {
-      label: 'إذا كان القرار رسمياً أو شرعياً',
-      value: 'استخدم هذه الصفحة كمرجع منظم وفق أم القرى، ثم طابق التاريخ مع الجهة الرسمية في بلدك عند الإعلان عن بداية الشهر.',
-    },
-    {
-      label: 'إذا كنت تراجع طول السنة',
-      value: `عام ${year} هـ يحتوي على ${totalDays} يوماً في هذا الحساب، وتختلف أطوال الشهور بين 29 و30 يوماً.`,
-    },
-  ];
 }
 
 function buildHijriYearEvents(year: number): HijriYearEvent[] {
@@ -298,7 +268,6 @@ export default async function HijriCalendarPage({
     href: `/date/hijri/${y}/${padDatePart(index + 1)}/01`,
     days: monthLengths[index],
   }));
-  const decisionRows = buildDecisionRows(y, totalDays, firstGregorianLabel, lastGregorianLabel);
   const keyEvents = buildHijriYearEvents(y);
 
   const faqItems = [
@@ -438,7 +407,7 @@ export default async function HijriCalendarPage({
             </div>
           </section>
 
-          <section className="date-stat-grid mb-8">
+          <section className="date-stat-grid date-stat-grid--facts mb-8">
             {[
               { label: 'عدد أيام السنة', value: `${totalDays} يوماً` },
               { label: 'بداية العام', value: `1 محرم ${y} هـ` },
@@ -456,36 +425,8 @@ export default async function HijriCalendarPage({
             <HijriYearlyCalendar year={y} now={now} />
           </section>
 
-          <section className="date-editorial-grid date-section">
-            <article className="date-editorial-block">
-              <h2 className="date-editorial-title">كيف يعمل هذا التقويم الهجري؟</h2>
-              <p className="date-editorial-copy m-0">
-                يعتمد هذا العرض على تقويم أم القرى، لذلك يظهر لك اليوم الهجري مع مقابله الميلادي في كل خانة من خانات السنة. هذا يجعل الصفحة مناسبة للبحث عن بداية شهر، أو معرفة توافق مناسبة هجريّة مع التاريخ الميلادي بسرعة.
-              </p>
-            </article>
-
-            <article className="date-editorial-block">
-              <h2 className="date-editorial-title">لماذا قد يختلف التاريخ الهجري بين الدول؟</h2>
-              <p className="date-editorial-copy m-0">
-                يختلف التاريخ الهجري أحياناً لأن بعض الجهات تعتمد حساباً فلكياً ثابتاً، بينما تعتمد جهات أخرى الإعلان المحلي لرؤية الهلال. لهذا السبب قد تلاحظ فرقاً بيوم واحد بين تقويم أم القرى وبعض التقاويم الرسمية خارج الخليج.
-              </p>
-            </article>
-          </section>
-
-          {/* Plain text + chip list — no bordered panel (DESIGN.md Law 4). */}
-          <section className="date-section max-w-3xl">
-            <h2 className="date-section-title">شهور عام {year} الهجري</h2>
-            <p className="date-editorial-copy mb-4">
-              انتقل مباشرة إلى بداية أي شهر هجري من شهور سنة {year} هـ، ثم اختر اليوم المطلوب لمعرفة مقابله بالتقويم الميلادي أو للوصول إلى صفحة التاريخ التفصيلية.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {monthLinks.map((month) => (
-                <Link key={month.href} href={month.href} className="chip">
-                  {month.label} · {month.days} يوم
-                </Link>
-              ))}
-            </div>
-          </section>
+          {/* One in-article ad right after the 12-month grid (the page had none). */}
+          <AdInArticle slotId={`mid-date-calendar-hijri-${year}`} />
 
           {keyEvents.length > 0 && (
             <section className="date-section max-w-3xl" aria-labelledby="hijri-calendar-events-heading">
@@ -508,36 +449,26 @@ export default async function HijriCalendarPage({
             </section>
           )}
 
-          <section className="date-section max-w-3xl" aria-labelledby="hijri-calendar-decision-heading">
-            <h2 id="hijri-calendar-decision-heading" className="date-section-title">
-              قاعدة القرار قبل الاعتماد على تقويم {year} هـ
-            </h2>
-            <div className="date-detail-list">
-              {decisionRows.map((row) => (
-                <div key={row.label} className="date-detail-row">
-                  <span className="date-detail-label">{row.label}</span>
-                  <span className="date-detail-value">{row.value}</span>
-                </div>
+          {/* Plain text + chip list — no bordered panel (DESIGN.md Law 4). */}
+          <section className="date-section max-w-3xl">
+            <h2 className="date-section-title">شهور عام {year} الهجري</h2>
+            <p className="date-editorial-copy mb-4">
+              انتقل مباشرة إلى بداية أي شهر هجري من شهور سنة {year} هـ، ثم اختر اليوم المطلوب لمعرفة مقابله بالتقويم الميلادي أو للوصول إلى صفحة التاريخ التفصيلية.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {monthLinks.map((month) => (
+                <Link key={month.href} href={month.href} className="chip">
+                  {month.label} · {month.days} يوم
+                </Link>
               ))}
             </div>
           </section>
 
-          <section className="date-section">
-            <div className="max-w-3xl space-y-4">
-              <h2 className="date-editorial-title">كيف تستخدم تقويم {year} هـ في التخطيط؟</h2>
-              <p className="date-editorial-copy">
-                التقويم الهجري لا يتحرك مثل الميلادي؛ فهو أقصر بنحو عشرة إلى أحد عشر يوماً كل سنة. لذلك قد تأتي المناسبة الهجرية في فصل مختلف بعد عدة سنوات، وقد يبدأ العام الهجري وينتهي داخل سنتين ميلاديتين. قراءة النطاق الميلادي في أعلى الصفحة تساعدك على فهم هذا الانتقال بسرعة.
-              </p>
-              <p className="date-editorial-copy">
-                إذا كنت تبحث عن رمضان أو ذي الحجة أو موعد عائلي، فافتح الشهر أولاً ثم اليوم المحدد. صفحة اليوم تمنحك المقابل الميلادي والتنقل بين الأيام، بينما تقويم السنة يمنحك الصورة الواسعة: طول كل شهر، ترتيب الشهور، وأين يقع العام الهجري داخل السنة الميلادية.
-              </p>
-              <p className="date-editorial-copy">
-                ولأن بعض الدول تعلن بداية الشهر بناءً على رؤية محلية للهلال، استخدم هذا التقويم كمرجع منظم، ثم راجع الإعلان الرسمي عندما يكون الموعد دينياً أو حكومياً. هذا يوازن بين سرعة البحث ودقة الاعتماد في الحالات الحساسة.
-              </p>
-              <p className="date-editorial-copy">
-                إذا كنت تخطط لموسم كامل مثل رمضان أو الحج أو إجازة عائلية، فاحتفظ برابط السنة الهجرية ثم افتح الشهر المرتبط بها عند الحاجة. هذا يجعل المقارنة بين الهجري والميلادي أكثر هدوءاً من البحث عن كل يوم منفرداً في كل مرة.
-              </p>
-            </div>
+          <section className="date-section max-w-3xl">
+            <h2 className="date-section-title">لماذا قد يختلف التاريخ الهجري بين الدول؟</h2>
+            <p className="date-editorial-copy m-0">
+              هذا التقويم مبني على أم القرى، المعتمد في السعودية ودول الخليج. الدول التي تبدأ الشهر برؤية الهلال، مثل المغرب ومصر، قد تتقدم أو تتأخر يوماً، لذلك راجع إعلان بلدك قبل اعتماد مناسبة أو إجازة.
+            </p>
           </section>
 
           {/* FAQ — the one pattern used everywhere (owner, 2026-08-13: "FAQ should always

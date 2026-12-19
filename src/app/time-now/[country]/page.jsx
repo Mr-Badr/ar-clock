@@ -28,8 +28,11 @@ import AdTopBanner from '@/components/ads/AdTopBanner';
 import DeferredSectionNotice from '@/components/shared/DeferredSectionNotice';
 import RouteUnavailableState from '@/components/shared/RouteUnavailableState';
 import TimeNowHero from '@/components/time-now/TimeNowHero';
+import TimeNowHeroPrepaint from '@/components/time-now/TimeNowHeroPrepaint';
 import SearchCity from '@/components/SearchCityWrapper.client';
 import CountryCitiesGrid from '@/components/time-now/CountryCitiesGrid';
+import CountryZones from '@/components/time-now/CountryZones';
+import { buildCountryZoneGroups } from '@/lib/time-now-country-zones';
 import TimezoneInfoCard from '@/components/time-now/TimezoneInfoCard';
 import SameTimezoneCountries from '@/components/time-now/SameTimezoneCountries';
 import TimeNowFAQ from '@/components/time-now/TimeNowFAQ';
@@ -37,6 +40,8 @@ import RelatedSearches from '@/components/time-now/RelatedSearches';
 import GeoInternalLinks from '@/components/seo/GeoInternalLinks';
 import GeoCityDirectory from '@/components/seo/GeoCityDirectory';
 import QuickFactsGrid from '@/components/time-now/QuickFactsGrid';
+import SunWeekSection from '@/components/time-now/SunWeekSection';
+import CityDifferenceTable from '@/components/time-now/CityDifferenceTable';
 import { SiteDotLinkList } from '@/components/shared/SiteDotLinkList';
 import { Skeleton } from '@/components/ui/skeleton';
 import routeStyles from '@/app/time-now/TimeNowRoutePage.module.css';
@@ -63,7 +68,7 @@ import {
   getCountriesSharingCurrentOffset,
   getTimeNowSeoFacts,
 } from '@/lib/time-now-content';
-import { getSolarPrayerFacts } from '@/lib/solar-prayer-facts';
+import { getSunOutlook } from '@/lib/sun-times';
 import {
   describeNextChangeAr,
   formatOffsetLabel,
@@ -156,6 +161,15 @@ function isValidCountryOffsetEntry(entry) {
   );
 }
 
+// Names people actually type (GSC 3 months: time queries with "امريكا" 234k
+// impressions, with "الولايات المتحدة" 0). Used in the title/description only.
+const SEARCH_NAME_AR = {
+  'united-states': 'أمريكا',
+  'united-kingdom': 'بريطانيا',
+  'the-netherlands': 'هولندا',
+  'palestinian-territory': 'فلسطين',
+};
+
 /* ── DYNAMIC METADATA ────────────────────────────────────────────── */
 export async function generateMetadata({ params }) {
   const { country: countrySlug } = await params;
@@ -182,9 +196,42 @@ export async function generateMetadata({ params }) {
       scope: policy.countryScope,
     });
 
+    const searchName = SEARCH_NAME_AR[countrySlug] || countryAr;
+    const [metaCities, metaNowIso] = await Promise.all([
+      getCitiesByCountry(country.country_code).catch(() => []),
+      getCachedNowIso(),
+    ]);
+    const zoneGroups = buildCountryZoneGroups({
+      cities: Array.isArray(metaCities) ? metaCities : [],
+      nowIso: metaNowIso,
+      countryCode: country.country_code,
+    });
+    const hasChangeNote = getStaticOffsetSummary(timezone)?.hasChange ? '، وموعد تغيير الساعة القادم' : '';
+    let pageTitle;
+    let pageDescription;
+    if (zoneGroups.length >= 2) {
+      // Multi-zone: the answer is a list of zones, so the title promises the big cities.
+      // Biggest city of each zone, biggest zones first (New York, Los Angeles, Chicago).
+      const popBySlug = new Map((metaCities || []).map((item) => [item.city_slug, Number(item.population || 0)]));
+      const leads = zoneGroups
+        .map((group) => group.cities.find((item) => item.slug))
+        .filter(Boolean)
+        .sort((a, b) => (popBySlug.get(b.slug) || 0) - (popBySlug.get(a.slug) || 0))
+        .map((item) => item.nameAr)
+        .slice(0, 3);
+      pageTitle = `كم الساعة الآن في ${searchName}؟ الوقت في ${leads.join(' و')}`;
+      if (pageTitle.length > 66) pageTitle = `كم الساعة الآن في ${searchName}؟ الوقت في ${leads.slice(0, 2).join(' و')}`;
+      pageDescription = `الساعة الآن في ${searchName} حسب كل منطقة زمنية: ${zoneGroups.map((g) => `${g.zoneNameAr} ${g.offsetLabel}`).slice(0, 4).join('، ')}. ساعة حية لكل مدينة${hasChangeNote}.`;
+    } else {
+      const nowOffset = getOffsetStatus(timezone, metaNowIso)?.currentLabel || offset;
+      pageTitle = `الساعة الآن في ${searchName} بالثانية | توقيت ${searchName} ${nowOffset}`;
+      if (pageTitle.length > 66) pageTitle = `الساعة الآن في ${searchName} بالثانية | توقيت ${searchName}`;
+      pageDescription = `كم الساعة الآن في ${searchName}؟ الوقت بالثانية حسب توقيت ${cityAr} (${offset}). ساعة حية، تاريخ اليوم هجري وميلادي${hasChangeNote}، ومدن ${searchName}.`;
+    }
+
     return {
-      title: `الوقت الآن في ${countryAr} | الساعة والتاريخ والمدن`,
-      description: `الوقت الآن في ${countryAr} بالثانية حسب توقيت ${cityAr} (${offset}). ساعة حية، تاريخ اليوم هجري وميلادي${getStaticOffsetSummary(timezone)?.hasChange ? '، وموعد تغيير الساعة القادم' : ''}، ومدن ${countryAr}.`,
+      title: pageTitle,
+      description: pageDescription,
       keywords: buildTimeNowKeywords({
         countryAr,
         countryEn: country.name_en,
@@ -202,7 +249,7 @@ export async function generateMetadata({ params }) {
         locale: 'ar_SA',
         url: `${BASE}/time-now/${countrySlug}`,
         siteName: SITE_BRAND,
-        title: `الوقت الآن في ${countryAr} | الساعة والتاريخ والمدن`,
+        title: pageTitle,
         description: `ساعة ${countryAr} الآن مع توقيت ${cityAr}، التاريخ المحلي، بتوقيت ${offset}، وروابط المدن وفرق التوقيت.`,
         images: [{
           url: `${BASE}/time-now/${countrySlug}/opengraph-image`,
@@ -434,6 +481,7 @@ export default async function CountryTimePage({ params }) {
                   countryNameAr={countryAr}
                   countryCode={country.country_code}
                 />
+                <TimeNowHeroPrepaint timezone={timezone} />
               </Suspense>
             </div>
           </div>
@@ -474,7 +522,10 @@ async function CountryTimePageSections({
       getAllCountries(),
     ]);
     const safeCities = Array.isArray(cities) ? cities.filter(isValidCityRecord) : [];
-    const featuredCities = safeCities.slice(0, 30);
+    // Live clock cards only earn their height when the clocks differ. In a one-timezone country
+    // (most of MENA) 30 cards showed the same time; the directory below links every city anyway.
+    const countryTimezoneCount = new Set(safeCities.map((city) => city.timezone).filter(Boolean)).size;
+    const featuredCities = safeCities.slice(0, countryTimezoneCount > 1 ? 24 : 12);
     const safeAllCountries = Array.isArray(allCountries) ? allCountries : [];
     const offsetStatus = getOffsetStatus(timezone, nowIso);
     const utcOffset = offsetStatus?.currentLabel || staticOffset;
@@ -485,16 +536,11 @@ async function CountryTimePageSections({
       referenceDateOrIso: nowIso,
       placeAr: countryAr,
     });
-    const solarFacts = capital
-      ? getSolarPrayerFacts({
-        lat: capital.lat,
-        lon: capital.lon,
-        timezone,
-        date: new Date(nowIso),
-        countryCode: country.country_code,
-        cacheKey: `time-now::${countrySlug}::capital::solar`,
-      })
+    // True sunrise/sunset in the capital (not Maghrib, which carries precaution minutes).
+    const sunOutlook = capital
+      ? getSunOutlook({ lat: capital.lat, lon: capital.lon, timezone, nowIso })
       : null;
+    const solarFacts = sunOutlook?.today && !sunOutlook.today.polar ? sunOutlook.today : null;
     const countryFacts = getCountryFacts(country.country_code);
     const quickFactItems = [
       capital ? { key: 'capital', label: `عاصمة ${countryAr}`, value: cityAr } : null,
@@ -588,11 +634,6 @@ async function CountryTimePageSections({
       cityCount: safeCities.length,
     });
     const faqItems = Array.isArray(builtFaqItems) ? builtFaqItems.filter(isValidFaqItem) : [];
-    const relatedOffsetCountriesText = safeSameOffsetCountries
-      .slice(0, 3)
-      .map((entry) => entry.country_name_ar || entry.country_name_en)
-      .filter(Boolean)
-      .join('، ');
     const cityItemListSchema = {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
@@ -609,11 +650,20 @@ async function CountryTimePageSections({
       <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(cityItemListSchema) }} />
 
+        {/* Multi-zone countries (US, Canada, Australia…): the zone list IS the answer. */}
+        <CountryZones
+          className={`container mx-auto px-4 ${routeStyles.sectionBand}`}
+          cities={safeCities}
+          nowIso={nowIso}
+          countryCode={country.country_code}
+          countryAr={countryAr}
+          countrySlug={countrySlug}
+        />
+
         <section aria-labelledby="country-time-answer-heading" className={`container mx-auto px-4 ${routeStyles.sectionBand}`}>
           <QuickFactsGrid
             headingId="country-time-answer-heading"
             title={`حقائق سريعة عن ${countryAr}`}
-            description={`ما تحتاج معرفته عن ${countryAr} قبل مقارنة موعد أو حجز رحلة — الموقع والسياق العملي في مكان واحد.`}
             items={quickFactItems}
           />
         </section>
@@ -625,9 +675,6 @@ async function CountryTimePageSections({
                 <h2 id="cities-grid-heading" className={routeStyles.sectionTitle}>
                   الوقت الان في مدن {countryAr}
                 </h2>
-                <p className={routeStyles.sectionCopy}>
-                  ابدأ بالعاصمة أو انتقل مباشرة إلى المدينة الأقرب لك. هذا القسم يظهر بعد الجواب الأساسي حتى تبقى الصفحة عملية قبل عرض بقية المدن.
-                </p>
               </div>
               <Suspense fallback={<div className={`${routeStyles.boxSkeleton} ${routeStyles.cityCardSkeleton}`} aria-hidden />}>
                 <CountryCitiesGrid cities={featuredCities} countrySlug={countrySlug} />
@@ -674,42 +721,30 @@ async function CountryTimePageSections({
           </Suspense>
         </section>
 
-        <section aria-labelledby="country-time-use-heading" className={`container mx-auto px-4 ${routeStyles.sectionBand}`}>
-          <div className={routeStyles.sectionPanel}>
-            <div className={routeStyles.sectionHead}>
-              <h2 id="country-time-use-heading" className={routeStyles.sectionTitle}>
-                كيف تستخدم توقيت {countryAr} عملياً؟
-              </h2>
-              <p className={routeStyles.sectionCopy}>
-                أغلب صفحات الوقت تكتفي بعرض الساعة. هنا نساعدك على القرار التالي: هل تريد مكالمة الآن، موعداً بعد أسبوع، رحلة، صلاة، أم مقارنة مع بلد آخر؟
-              </p>
-            </div>
+        {capital?.city_slug ? (
+          <section className={`container mx-auto px-4 ${routeStyles.sectionBand}`}>
+            <CityDifferenceTable
+              cityAr={cityAr}
+              countrySlug={countrySlug}
+              citySlug={capital.city_slug}
+              timezone={timezone}
+              nowIso={nowIso}
+            />
+          </section>
+        ) : null}
 
-            <div className={routeStyles.insightGrid}>
-              <article className={routeStyles.insightCard}>
-                <span className={routeStyles.insightKicker}>موعد اليوم</span>
-                <h3>إذا كان الموعد خلال ساعات</h3>
-                <p>
-                  يمكنك الاعتماد على الساعة الحالية في {countryAr} ثم مقارنة وقتك المحلي بها. هذا مناسب لمكالمة عائلية، متابعة مباراة، أو اجتماع يبدأ اليوم.
-                </p>
-              </article>
-              <article className={routeStyles.insightCard}>
-                <span className={routeStyles.insightKicker}>موعد مستقبلي</span>
-                <h3>إذا كان الموعد بعد أيام أو أسابيع</h3>
-                <p>
-                  لا تعتمد على فرق محفوظ مثل “ثلاث ساعات”. راجع منطقة {timezone} وحالة DST، ثم استخدم حاسبة فرق التوقيت لأن بعض الدول تتغير إزاحتها موسمياً.
-                </p>
-              </article>
-              <article className={routeStyles.insightCard}>
-                <span className={routeStyles.insightKicker}>مدينة محددة</span>
-                <h3>إذا كان السؤال عن مدينة بعينها</h3>
-                <p>
-                  افتح صفحة المدينة من القائمة، خصوصاً في الدول الكبيرة أو عند السفر. صفحة الدولة تعطيك مرجعاً سريعاً، أما صفحة المدينة فتقلل خطأ الموقع المحلي.
-                </p>
-              </article>
-            </div>
-          </div>
-        </section>
+        {sunOutlook ? (
+          <section aria-labelledby="country-sun-week-heading" className={`container mx-auto px-4 ${routeStyles.sectionBand}`}>
+            <SunWeekSection
+              placeAr={cityAr}
+              outlook={sunOutlook}
+              headingId="country-sun-week-heading"
+              headClassName={routeStyles.sectionHead}
+              titleClassName={routeStyles.sectionTitle}
+              copyClassName={routeStyles.sectionCopy}
+            />
+          </section>
+        ) : null}
 
         {safeSameOffsetCountries.length > 0 && (
           <section className={`container mx-auto px-4 ${routeStyles.sectionBand}`}>
@@ -723,32 +758,11 @@ async function CountryTimePageSections({
           </section>
         )}
 
-        <section aria-labelledby="country-time-rules-heading" className={`container mx-auto px-4 ${routeStyles.sectionBand}`}>
-          <div className={routeStyles.sectionPanel}>
-            <div className={routeStyles.proseBlock}>
-              <h2 id="country-time-rules-heading">
-                قاعدة سريعة قبل أن تثبت موعداً في {countryAr}
-              </h2>
-              <p>
-                إذا كان سؤالك هو <strong>كم الساعة الان في {countryAr}</strong> فالإجابة موجودة أعلى الصفحة. لكن إذا كان سؤالك الحقيقي هو “متى أتصل؟” أو “متى يبدأ الاجتماع؟” ففكّر بثلاث طبقات: الوقت الحالي، تاريخ الموعد، والمدينة.
-              </p>
-              <p>
-                السبب بسيط: UTC هو خط المقارنة العالمي، أما التوقيت المحلي فهو نتيجة قواعد الدولة في ذلك التاريخ. قاعدة IANA تسجل أسماء المناطق الزمنية وتغييرات الإزاحة، وUTC هو المرجع الذي تُقاس عليه الفروق. لذلك نعرض {timezone} و{utcOffset || timeFacts.offsetLabel} معاً بدل الاكتفاء برقم ساعة معزول.
-              </p>
-              <ul className={routeStyles.ruleList}>
-                <li>للمكالمة الآن: راجع الساعة الحالية ثم اتصل إذا كان الوقت مناسباً محلياً.</li>
-                <li>للموعد المستقبلي: استخدم حاسبة فرق التوقيت، ولا تعتمد على فرق محفوظ من شهر سابق.</li>
-                <li>للصلاة أو السفر: افتح صفحة المدينة لأن المدينة هي التي تحدد السياق العملي.</li>
-              </ul>
-            </div>
-          </div>
-        </section>
 
         <section className={`container mx-auto px-4 ${routeStyles.sectionBand}`}>
           <div className={routeStyles.sectionPanel}>
             <TimeNowFAQ
               placeLabelAr={countryAr}
-              introText={`إجابات عملية حول الوقت الرسمي في ${countryAr}، التاريخ اليوم، المدن، UTC، وحالة التوقيت الصيفي عند التخطيط لموعد حقيقي.`}
               items={faqItems}
             />
           </div>
@@ -781,48 +795,12 @@ async function CountryTimePageSections({
             <GeoInternalLinks
               variant="cards"
               title={`خطوات تكمل وقت ${countryAr}`}
-              description={`بعد معرفة الساعة في ${countryAr}، اختر خطوة واحدة حسب حاجتك: التاريخ إذا كان السؤال عن اليوم المحلي، أو فرق التوقيت إذا كان الموعد مع بلد آخر.`}
               links={countryUtilityLinks}
               ariaLabel={`خطوات تكمل وقت ${countryAr}`}
             />
           </div>
         </section>
 
-        <section className={`container mx-auto px-4 ${routeStyles.sectionBand}`}>
-          <div className={routeStyles.sectionPanel}>
-            <div className={routeStyles.proseBlock}>
-              <h2>
-              كيف تقرأ توقيت {countryAr} بدون خلط؟
-              </h2>
-              <p>
-                عندما ترى أن <strong>{countryAr}</strong> تتبع المنطقة الزمنية{' '}
-                <strong>{timezone}</strong> وأن إزاحتها هي <strong>{utcOffset}</strong> من UTC،
-                فالمعنى العملي هو: قارن كل موعد عالمي بهذه الإزاحة قبل أن تعتمد عليه.
-                {` ${timeFacts.utcRelationSentence}`}{' '}لهذا نعرض الساعة الحالية أولاً ثم نضيف التاريخ والمدينة المرجعية.
-              </p>
-              <p>
-                {timeFacts.gregorianDateAr ? (
-                  <>
-                    التاريخ المحلي اليوم في {countryAr} هو <strong>{timeFacts.gregorianDateAr}</strong>
-                    {timeFacts.hijriDateAr ? <> وبالهجري <strong>{timeFacts.hijriDateAr}</strong></> : null}.
-                  </>
-                ) : (
-                  <>
-                    بالإضافة إلى الوقت، تجد هنا <strong>التاريخ اليوم</strong> بالتقويم الميلادي
-                    والهجري (تقويم أم القرى).
-                  </>
-                )}{' '}
-                كما يوضح قسم المنطقة الزمنية ما إذا كانت الإزاحة تتغير خلال السنة أم تبقى ثابتة.
-              </p>
-              <p>
-                صفحة الدولة تكفي عندما تريد لمحة عامة أو تبحث عن العاصمة. أما إذا كان موعدك مرتبطاً بمدينة معينة،
-                فافتح صفحة المدينة نفسها لأن بعض الدول الكبيرة تضم أكثر من منطقة زمنية أو تختلف فيها طريقة استخدام التوقيت الصيفي.
-                ستجد هنا مسارات إلى العاصمة والمدن الكبرى
-                {relatedOffsetCountriesText ? `، إضافة إلى دول تشترك اليوم مع ${countryAr} في نفس الإزاحة مثل ${relatedOffsetCountriesText}` : ''}.
-              </p>
-            </div>
-          </div>
-        </section>
 
         <section className={`container mx-auto px-4 ${routeStyles.sectionBand}`}>
           <AdMultiplex slotId={`end-time-country-${countrySlug}`} />
@@ -841,16 +819,14 @@ async function CountryTimePageSections({
 
     return (
       <section className={`container mx-auto px-4 ${routeStyles.sectionBand}`}>
-        <DeferredSectionNotice
-          title={`تعذر تحميل الأقسام الإضافية الخاصة بـ ${countryAr}`}
-          description={`ما زال وقت ${countryAr} الأساسي ومسارات المتابعة متاحة، لكن تفاصيل المدن والشرح الإضافي لم تكتمل بعد. تمت كتابة الخطأ في السجل حتى نراجعه قبل أي نشر جديد.`}
-        />
+        <p className={routeStyles.sectionCopy} role="status">
+          تعذر تحميل بقية تفاصيل {countryAr} الآن. الساعة في أعلى الصفحة تعمل، ويمكنك المتابعة من الروابط التالية.
+        </p>
         <div className="mt-6">
           <div className={routeStyles.sectionPanel}>
             <GeoInternalLinks
               variant="cards"
               title={`خطوات تكمل وقت ${countryAr}`}
-              description={`بعد معرفة الساعة في ${countryAr}، اختر خطوة واحدة حسب حاجتك: التاريخ المحلي، صفحة العاصمة، أو فرق التوقيت.`}
               links={countryUtilityLinks}
               ariaLabel={`خطوات تكمل وقت ${countryAr}`}
             />

@@ -165,7 +165,7 @@ function assertPageRouteIndexabilityDecisions(errors: string[]) {
     const expectedNonIndexableFile = INTENTIONALLY_NON_INDEXABLE_PAGE_ROUTES.get(route);
 
     if (expectedNonIndexableFile) {
-      const relativeFilePath = path.relative(process.cwd(), filePath);
+      const relativeFilePath = path.relative(process.cwd(), filePath).split(path.sep).join('/');
       if (relativeFilePath !== expectedNonIndexableFile) {
         errors.push(
           `Non-indexable route ${route} moved from ${expectedNonIndexableFile} to ${relativeFilePath}; update its explicit policy.`,

@@ -49,7 +49,10 @@ const MANUAL_AD_SLOT_REGISTRY = {
   // disables the manual anchor so the Auto anchor owns the bottom position.
   // If a manual anchor is ever wanted again, create a DEDICATED anchor unit in
   // AdSense first — never reuse a display slot ID here.
-  stickyAnchor: '',
+  // Re-enabled 2026-12-18 with the dedicated unit "miqatona-sticky-bottom" (Display,
+  // horizontal, responsive): Auto Ads is off sitewide since 2026-08-13, so nothing held the
+  // bottom position any more.
+  stickyAnchor: '8442730550',
   sidebar: '',
   sidebarRight: '4134471107',
   sidebarLeft: '5183828891',

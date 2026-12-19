@@ -89,6 +89,30 @@ function normalizeCityRecord(city = {}) {
   };
 }
 
+function decodeSearchIndexV2(index) {
+  const countries = Array.isArray(index?.countries) ? index.countries : [];
+  const tz = Array.isArray(index?.tz) ? index.tz : [];
+  const rows = Array.isArray(index?.cities) ? index.cities : [];
+  return rows.map(([citySlug, countryIdx, nameAr, nameEn, tzIdx, population, isCapital, aliases]) => {
+    const [countrySlug, countryCode, countryNameAr, countryNameEn] = countries[countryIdx] || [];
+    return {
+      city_slug: citySlug,
+      city_name_ar: nameAr,
+      city_name_en: nameEn || null,
+      country_slug: countrySlug || '',
+      country_code: countryCode || '',
+      country_name_ar: countryNameAr || '',
+      country_name_en: countryNameEn || '',
+      timezone: tz[tzIdx] || '',
+      population: Number(population) || 0,
+      priority: Number(population) || 0,
+      is_capital: Boolean(isCapital),
+      aliases: Array.isArray(aliases) ? aliases : [],
+      is_published: true,
+    };
+  });
+}
+
 function sortCities(a, b) {
   return Number(Boolean(b.is_capital)) - Number(Boolean(a.is_capital))
     || (b.priority || 0) - (a.priority || 0)
@@ -218,7 +242,9 @@ export async function loadCitySearchIndex() {
   }
 
   if (!citySearchIndexPromise) {
-    citySearchIndexPromise = fetch('/geo/city-search-index.json', {
+    // Compact index (scripts/geo/build-search-index.mjs): ~160 KB instead of the ~1 MB full
+    // snapshot, names already corrected, search aliases included.
+    citySearchIndexPromise = fetch('/geo/search-index.v2.json', {
       headers: { Accept: 'application/json' },
       cache: 'force-cache',
     })
@@ -228,7 +254,7 @@ export async function loadCitySearchIndex() {
         }
 
         const index = await response.json();
-        citySearchIndexCache = mergeCities(index);
+        citySearchIndexCache = mergeCities(decodeSearchIndexV2(index));
         citySearchIndexLoaded = true;
         return citySearchIndexCache;
       })
