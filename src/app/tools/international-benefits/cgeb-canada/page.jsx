@@ -188,7 +188,7 @@ export default async function CgebCanadaPage() {
               {CONTENT.sources?.length > 0 && (
                 <section id="sources">
                   <h2>مصادر</h2>
-                  <ul>{CONTENT.sources.map((s) => (<li key={s.href}><a href={s.href} target="_blank" rel="noreferrer">{s.title}</a></li>))}</ul>
+                  <ul>{CONTENT.sources.map((s) => (<li key={s.href}><a href={s.href} target="_blank" rel="noreferrer">{s.label || s.title}</a>{s.description ? ` — ${s.description}` : null}</li>))}</ul>
                 </section>
               )}
             </article>

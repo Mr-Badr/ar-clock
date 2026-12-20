@@ -202,7 +202,7 @@ export default function GpaToPercentPage() {
           {CONTENT.sources?.length > 0 && (
             <section id="gpa-pct-sources">
               <h2>مصادر</h2>
-              <ul>{CONTENT.sources.map((s) => (<li key={s.href}><a href={s.href} target="_blank" rel="noreferrer">{s.title}</a></li>))}</ul>
+              <ul>{CONTENT.sources.map((s) => (<li key={s.href}><a href={s.href} target="_blank" rel="noreferrer">{s.label || s.title}</a>{s.description ? ` — ${s.description}` : null}</li>))}</ul>
             </section>
           )}
         </article>

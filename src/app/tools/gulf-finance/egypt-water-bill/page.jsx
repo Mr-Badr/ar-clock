@@ -130,7 +130,7 @@ export default function EgyptWaterBillPage() {
           {CONTENT.sources?.length > 0 && (
             <section id="eg-water-sources">
               <h2>المراجع الرسمية</h2>
-              <ul>{CONTENT.sources.map((s) => (<li key={s.href}><a href={s.href} target="_blank" rel="noreferrer">{s.title}</a></li>))}</ul>
+              <ul>{CONTENT.sources.map((s) => (<li key={s.href}><a href={s.href} target="_blank" rel="noreferrer">{s.label || s.title}</a>{s.description ? ` — ${s.description}` : null}</li>))}</ul>
             </section>
           )}
         </article>
