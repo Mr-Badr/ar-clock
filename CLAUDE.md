@@ -59,6 +59,14 @@ Docker Compose + Nginx on Hetzner VPS · GitHub Actions CI/CD
 - Always `await params` and `await searchParams` before accessing them
 - Never remove existing SEO metadata — only extend or improve
 
+## Git — hard rule (owner)
+
+- **Never commit or push to a branch.** No feature, release or PR branches, not even when the work is done.
+- Finish the work, verify it (lint, typecheck, tests, build as relevant), then commit and push **only to `main`**.
+- Commit only the files of that task; never stage the owner's own uncommitted work.
+- A push to `main` runs CI only. Production deploys follow `docs/ci-cd/production-blue-green-runbook.md`
+  after CI is green.
+
 ## Editing Workflow
 
 1. **Shared copy changes** → edit `src/lib/...` domain helpers
