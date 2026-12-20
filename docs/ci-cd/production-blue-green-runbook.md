@@ -79,6 +79,22 @@ data), `production_pgdata-prod` (unused older DB volume), `docker_pgdata-staging
 The staging site is disabled (its certificate expired); re-enable with
 `ln -s /etc/nginx/sites-available/staging.miqatona.com /etc/nginx/sites-enabled/ && nginx -t && systemctl reload nginx`.
 
+**Scraper blocklist:** `/etc/nginx/conf.d/miqatona-blocklist.conf` (`deny <ip>;` lines, applied to
+every site). Added 2026-12-20 for `35.208.110.3` and `35.209.123.236`. They are Google Cloud servers
+(not Googlebot) using a fake "Chrome/131" user agent: 128k requests a day in 2-hour waves, never
+loading JS, which caused CPU 105% and 24k slow (499) responses. After the block, CPU dropped to ~9%.
+Find the next heavy hitter, then add a line and reload:
+
+```bash
+awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head -10   # requests per IP today
+grep '^<ip> ' /var/log/nginx/access.log | awk -F'"' '{print $6}' | sort | uniq -c | sort -rn | head -3   # its user agent
+nginx -t && systemctl reload nginx
+```
+
+Only block an IP that is not a search engine (check the user agent, and for "Googlebot" claims run
+`host <ip>`: it must end in `googlebot.com`). Spread-out traffic (thousands of IPs) is not blocked
+here. Undo: delete the line or the file, then `nginx -t && systemctl reload nginx`.
+
 **TLS:** Let's Encrypt via certbot; the `certbot.timer` renews automatically. Certificate for
 miqatona.com valid until 2027-01-31 (it renews ~30 days before). Check: `certbot certificates`.
 
