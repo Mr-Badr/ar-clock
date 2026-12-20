@@ -247,14 +247,15 @@ rm -r ~/miq-main-<old-commit>
 | | Container | Port | Image | Since |
 |---|---|---|---|---|
 | **Live** | `miqatona_main_081c314` | 3040 | `miqatona-main:081c314` (`99bf5a25…`): memory fix | 2026-12-19 16:37Z |
-| Rollback | `miqatona_main_920d09b` | 3030 | `miqatona-main:920d09b` | until 2026-12-20, then remove |
-| Fallback | `miqatona-prod-blue` | 3010 | old build, no ads build-args | stop after a week of 0 restarts |
+| Rollback | none: 920d09b was removed 2026-12-20 after 23 h with 0 restarts | | | |
+| Fallback | `miqatona-prod-blue` | 3010 | old build, no ads build-args | **stopped** 2026-12-20 to free RAM; `docker start miqatona-prod-blue` |
 
 The staging app (`docker-app-1`, port 3000) and `miqatona_rc_memory` (3020) were removed on
 2026-12-19. The `miqatona_blue` / `miqatona_green` upstreams in `miqatona.conf` are unused leftovers;
 Nginx never connects to them.
 
-Next release goes to **3030**: step 01 asks to remove `miqatona_main_920d09b` first.
+Next release goes to **3030** (free now). Step 02 copies settings from the live container, so it
+does not need Blue.
 
 Verified after the switch: step 03 PASS (start heap 125 MB vs 414 MB on the old live build),
 parity 21/21, `check-pages.sh` 374/374 pages 200, ads on all eligible pages, analytics 374/374.
