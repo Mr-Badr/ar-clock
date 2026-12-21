@@ -2,62 +2,75 @@
 
 ## What This App Is
 
-Arabic-first MENA time utilities SaaS at **miqatona.com**. Features:
-- **Current time** (`/time-now`) — real-time clock for any country/city
-- **Time difference** (`/time-difference`) — city pair comparison
-- **Date tools** (`/date`) — Hijri/Gregorian calendar, converter, daily date pages
-- **Ramadan imsakiya** (`/imsakiya`) — per-city fasting/iftar schedule, Adhan-calculated
-- **Holidays/events** (`/holidays`) — 76 published Arabic-first event pages, 345 aliases, countdowns + FAQs
-- **Tools** (`/tools`) — calculators and guides across finance, health, construction, sleep, education
-- **Search** (`/search`) — smart internal search
+Arabic-first (RTL) time, date, holiday and utilities site at **https://miqatona.com**, earning from
+AdSense. Audiences by revenue: Arabs in Europe/N. America (highest RPM), Gulf, then the wider Arab world.
+- **Current time** (`/time-now`) · **Time difference** (`/time-difference`) · **Dates/Hijri** (`/date`)
+- **Holidays/events** (`/holidays`, `/holidays/country/[country]`): ~444 published events + country hubs
+- **Tools** (`/tools/<category>/<tool>`): calculators, pay dates, benefits, guides
+- **Ramadan imsakiya** (`/imsakiya`, parked for new work) · **Search** (`/search`)
 
-Note (2026-08-09): `/mwaqit-al-salat` (prayer times), `/calculators` (old URL prefix), `/blog`, and
-`/fahras` were all retired — owner directive, zero/near-zero real traffic on each. Old paths 404
-(no redirects) except a handful of prominent internal links repointed to `/search` or `/tools`.
+Retired (hard 404, don't resurrect or link): `/mwaqit-al-salat`, `/blog`, `/fahras`, `/guides`;
+`/calculators` → 301s to `/tools/*`.
+
+## How we work (owner directive 2026-12-21)
+
+Claude is a strategic partner, not a task executor: challenge weak ideas, research before deciding,
+prefer value over activity, label facts vs hypotheses, never invent numbers.
+Full model and approval boundaries: `.claude/strategy/operating-model.md`.
+Before building any page/tool/event: skill `opportunity-evaluation`.
+
+## Session Start Routine (load only what the task needs)
+
+1. This file (auto-loaded).
+2. `.claude/strategy/README.md`: knowledge index. `.claude/session-notes.md`: current state + handoff.
+3. Strategic task → `strategy/roadmap.md` (what's next). Engineering task → `.claude/PROJECT_CONTEXT.md`
+   (routes → files, gotchas, commands) and the matching `.claude/rules/*.md`.
+4. Open source files only after that. End of a meaningful session: replace `session-notes.md` (template inside).
 
 ## Tech Stack
 
-Next.js 16 · React 19 · TypeScript 5.9 · Tailwind v4 · shadcn/ui (new-york) · Radix UI · Phosphor icons  
-Prisma 7 + PostgreSQL (geo) · Adhan (imsakiya prayer-time calc) · Puppeteer + Cheerio (research scraping)  
-Docker Compose + Nginx on Hetzner VPS · GitHub Actions CI/CD
+Next.js 16 · React 19 · TypeScript 5.9 · Tailwind v4 · shadcn/ui (new-york) · Radix UI · Phosphor icons
+Prisma 7 + PostgreSQL (geo) · Adhan · Puppeteer + Cheerio (research scraping)
+Hetzner VPS + Nginx, blue/green containers · GitHub Actions CI
 
 ## Critical npm Scripts
 
 | Script | Purpose |
 |---|---|
-| `npm run dev` | Dev server (auto-runs `events:build` first) |
-| `npm run build` | Full prod build: events:build + prisma:generate + seo:validate + next build + seo:audit:rendered |
-| `npm run ci:check` | Full CI gate: lint + typecheck + test:unit + seo:validate + validate:holidays |
+| `npm run dev` | Dev server (auto-runs `events:build`). Windows: `npx next dev --webpack -p 3000` if it crashes |
+| `npm run build` | events:build + prisma:generate + seo:validate + next build + seo:audit:rendered |
+| `npm run ci:check` | lint + typecheck + test:unit + seo:validate + validate:holidays (Windows: run steps individually, see PROJECT_CONTEXT §5) |
 | `npm run events:build` | Compile holiday JSON → `src/data/holidays/generated/` (MUST run after editing any event JSON) |
 | `npm run events:sync -- --slug <slug>` | Build + validate + publish one holiday event |
 | `npm run events:new -- --slug <s> --name "<n>" --type fixed --category <c>` | Scaffold new event |
-| `npm run validate:holidays` | Validate holiday content quality (run after any event edit) |
-| `npm run validate:holidays:strict` | Strict mode validation |
+| `npm run validate:holidays[:strict]` | Validate holiday content quality |
 | `npm run seo:validate` | Validate SEO architecture (gates the build) |
-| `npm run seo:audit:rendered` | Audit rendered HTML for SEO quality (post-build) |
+| `npm run content:inventory -- --check "<Arabic name>"` | Duplicate check before building anything |
+| `npm run gsc:report` | Live Search Console report (read-only API) |
+| `npm run growth:ctr -- --input=<gsc.csv>` | Search Console CTR triage |
 | `npm run ads:readiness` | Google Ads landing page simulation |
 | `npm run health:routes` | Route health check (add `--base=https://miqatona.com` for live) |
-| `npm run growth:ctr -- --input=/path/to/gsc.csv` | Search Console CTR triage |
 
 ## Architecture — Data Flow
 
-**Geo**: PostgreSQL (cities/countries) → static snapshot at `public/geo/` → public routes read snapshot by default; live DB only when `ENABLE_LIVE_GEO_DB=true`
-
-**Holidays**: author JSON in `src/data/holidays/events/<slug>/package.json` → `npm run events:build` compiles to `src/data/holidays/generated/` → runtime reads only through `src/lib/holidays/repository.js`
-
-**Content authoring surface**: `src/data/holidays/events/<slug>/` (3 files: `package.json`, `research.json`, `qa.json`). Never edit `src/data/holidays/generated/` directly.
-
-**SEO content must be server-rendered**: use Server Components for all copy, FAQs, schemas, and metadata. Client Components only for live state, forms, calculators, interactive UI.
+**Geo**: PostgreSQL → static snapshot `public/geo/` (default) → live DB only when `ENABLE_LIVE_GEO_DB=true`.
+**Holidays**: author `src/data/holidays/events/<slug>/{package,research,qa}.json` → `npm run events:build`
+→ `src/data/holidays/generated/` → runtime reads only through `src/lib/holidays/repository.js`.
+Never edit `generated/` directly.
+**SEO content is server-rendered**: Server Components for copy, FAQs, schema, metadata. Client
+Components only for live state, forms, calculators, interactive UI.
 
 ## Key Architectural Rules
 
-- Ads are LIVE in production: `ADSENSE_CLIENT_ID=ca-pub-5421885011942418`, `GOOGLE_CERTIFIED_CMP_ENABLED=true`. Manual slot IDs in `src/lib/ads/manual-config.js`.
-- Canonical host: `https://miqatona.com` (no www, no localhost in production output)
-- No `force-dynamic` or `new Date()` in sitemaps — deterministic only
-- Never call `headers()` or IP lookup in hot SSR paths (time-now, homepage)
-- Avoid adding `"use client"` to layouts or page wrappers without concrete reason
-- Always `await params` and `await searchParams` before accessing them
-- Never remove existing SEO metadata — only extend or improve
+- Ads are LIVE: `ADSENSE_CLIENT_ID=ca-pub-5421885011942418`, `GOOGLE_CERTIFIED_CMP_ENABLED=true`.
+  Manual slot IDs in `src/lib/ads/manual-config.js`. Don't move/remove slots without an ads task.
+- Canonical host `https://miqatona.com` (no www, no localhost in production output).
+- No `force-dynamic` or `new Date()` in sitemaps — deterministic only.
+- Never call `headers()` or IP lookup in hot SSR paths (time-now, homepage).
+- No `"use client"` on layouts or page wrappers without concrete reason.
+- Always `await params` and `await searchParams`.
+- Never remove existing SEO metadata — only extend or improve. Ask before changing shared
+  title/metadata templates, URLs, redirects, noindex or sitemaps.
 
 ## Git — hard rule (owner)
 
@@ -65,52 +78,24 @@ Docker Compose + Nginx on Hetzner VPS · GitHub Actions CI/CD
 - Finish the work, verify it (lint, typecheck, tests, build as relevant), then commit and push **only to `main`**.
 - Commit only the files of that task; never stage the owner's own uncommitted work.
 - A push to `main` runs CI only. Production deploys follow `docs/ci-cd/production-blue-green-runbook.md`
-  after CI is green.
+  after CI is green, and only with the owner.
 
 ## Editing Workflow
 
-1. **Shared copy changes** → edit `src/lib/...` domain helpers
-2. **Single route** → edit `src/app/.../page.*`
-3. **Visual/UI** → edit `src/components/...`
-4. **Holiday event** → edit only `src/data/holidays/events/<slug>/package.json`, then run `events:build`
-5. **Deployment/infra** → `infra/` and `scripts/`
-
-## Installed Skills
-
-- **`impeccable`** (pbakaus/impeccable): frontend design, UI redesign, layout, accessibility, RTL. Invoke when doing any visual or component work. Load `DESIGN.md` automatically.
-- Full skill/subagent/browser-tool inventory and when to use each: `.claude/PROJECT_CONTEXT.md` §7.
-
-## Session Start Routine
-
-1. Read `CLAUDE.md` (this file)
-2. Read `.claude/PROJECT_CONTEXT.md` — the maintained project index (routes → files, rules map,
-   gotchas, commands, agents). Update it in the same task whenever structure, pipelines, or tooling change.
-3. Then wait for the task — do not pre-read other files. `.claude/session-notes.md` is a short
-   snapshot of the current active work (replace it, don't append history).
+1. Shared copy → `src/lib/...` domain helpers · 2. Single route → `src/app/.../page.*`
+3. Visual/UI → `src/components/...` (skill `impeccable`, `DESIGN.md`)
+4. Holiday event → `src/data/holidays/events/<slug>/package.json`, then `events:build`
+5. Deployment/infra → `infra/`, `scripts/` (only when the task is about them)
 
 ## Never Read
 
-`.next/` · `node_modules/` · `src/generated/` · `src/data/holidays/generated/` · `package-lock.json` · `tsconfig.tsbuildinfo` · `public/geo/cities/` (large JSON blobs) · `infra/backup-*.tar.gz` · `out/`
+`.next/` · `node_modules/` · `src/generated/` · `src/data/holidays/generated/` · `package-lock.json` ·
+`tsconfig.tsbuildinfo` · `public/geo/cities/` · `infra/backup-*.tar.gz` · `out/` · `reports/`
 
 ## Path-Scoped Rules (load automatically when touching relevant files)
 
-- `.claude/rules/ads-system.md` — AdSense unit IDs, component inventory, ad coverage per section
-- `.claude/rules/page-structures.md` — calculator/time-now/holiday page component patterns
-- `.claude/rules/content-pipeline.md` — holiday authoring workflow and publish pipeline
-- `.claude/rules/seo-metadata.md` — metadata requirements, sitemap rules, validation commands
-- `.claude/rules/arabic-rtl.md` — RTL layout, design system, ad placement constraints
-- `.claude/rules/database-api.md` — geo snapshot flow, holiday repository, Prisma schema
-- `.claude/rules/nextjs-patterns.md` — Server/Client boundary, caching, prerendering
-- `.claude/rules/calculator-ui-standards.md` — mobile-first layout, no gradients, CSS variables, country badges, pre-ship UI checklist
-- `.claude/rules/dev-storage.md` — disk check before/after Docker builds, exports, project copies, heap snapshots; artifacts on `D:\MiqatonaDev`; cleanup rules (C: ran out 2026-12-17)
-- `.claude/rules/tools-hub-pattern.md` — dot-list layout standard for every `/tools/<category>` hub index page, group ordering (tools first, المقالات last)
-
-## Docs Quick Reference
-
-- Architecture: `docs/architecture/system-overview.md`
-- Codebase map: `docs/codebase-map.md`
-- Adding events: `docs/add-new-event.md`
-- Content research method: `scripts/research/` (`serp-research.ts`, `competitor-reader.ts`, `keyword-suggest.ts`, `topic-research.ts`)
-- Master roadmap: `docs/growth-roadmap.md`
-- Growth plan: `docs/next-level-growth-plan.md`
-- Event opportunities: `docs/holiday-event-opportunity-backlog.md`
+`.claude/rules/`: `ads-system` · `page-structures` · `content-pipeline` · `event-creation-lessons` ·
+`seo-metadata` · `arabic-rtl` · `database-api` · `nextjs-patterns` · `calculator-ui-standards` ·
+`geo-page-quality` · `dev-storage` (disk check before Docker builds; artifacts on `D:\MiqatonaDev`) ·
+`tools-hub-pattern` (dot-list hub layout, "المقالات" group last). Which rule for which task:
+`PROJECT_CONTEXT.md` §3.
