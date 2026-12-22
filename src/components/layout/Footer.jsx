@@ -5,8 +5,7 @@
 // floating on one continuous footer.jpg panel that stays legible by flipping between a light
 // airy scrim + dark text (light mode) and a dark moody scrim + white text (dark mode). See
 // footer.css's file header for the exact color pairs. The earlier big "سؤال واحد" CTA band is
-// gone — the shimmering <ToolsNavButton> in the header now carries that "blow-minded CTA to
-// /tools" job instead, so the footer doesn't need to repeat it.
+// gone; /tools is reached from the header menu, so the footer doesn't need to repeat it.
 import Image from "next/image";
 import Link from "next/link";
 
