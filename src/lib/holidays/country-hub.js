@@ -11,6 +11,9 @@
  */
 
 import { cacheLife, cacheTag } from 'next/cache';
+import { buildGermanyStatesView } from './germany-states';
+import { buildCanadaProvincesView } from './canada-provinces';
+import { buildSchoolCalendarView } from './school-calendars';
 
 import {
   convertGregorianDayForCalendar,
@@ -227,6 +230,32 @@ function buildRow(def, hub, nowMs, resolvedHijri, tableYear) {
   };
 }
 
+/**
+ * "هل غداً عطلة؟" — answers for the day after the server's today: an official
+ * holiday covering tomorrow (current-year rows, plus next year's rows during the
+ * December rollover so 1 January is found), or the country's weekend.
+ */
+function buildTomorrow(hub, today, rowsToCheck) {
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const t = atMidnight(tomorrow).getTime();
+  const holidayRow =
+    rowsToCheck.find((row) => {
+      if (!row.dateThisYear) return false;
+      const start = atMidnight(row.dateThisYear).getTime();
+      const end = start + (Math.max(1, row.durationDays) - 1) * DAY_MS;
+      return t >= start && t <= end;
+    }) || null;
+  return {
+    weekdayAr: DAY_NAMES_AR[tomorrow.getDay()],
+    gregorianLabel: formatGregorianAr(tomorrow),
+    isWeekend: (hub.weekendDays || []).includes(tomorrow.getDay()),
+    holiday: holidayRow
+      ? { key: holidayRow.key, nameAr: holidayRow.nameAr, eventSlug: holidayRow.eventSlug, isHijri: holidayRow.isHijri }
+      : null,
+  };
+}
+
 export async function buildCountryHubModel(slug) {
   'use cache';
   cacheTag('holidays-page');
@@ -301,6 +330,7 @@ export async function buildCountryHubModel(slug) {
     todayGregorianLabel: formatGregorianAr(today),
     todayWeekdayAr: DAY_NAMES_AR[today.getDay()],
     todayHijriLabel: todayHijri,
+    tomorrow: buildTomorrow(hub, today, [...currentRows, ...(rollover ? rows : [])]),
     rows,
     observanceRows,
     liveRow,
@@ -314,6 +344,13 @@ export async function buildCountryHubModel(slug) {
       weekendLabel: hub.weekendLabel,
     },
     longWeekends,
+    germanyStates: slug === 'germany' ? buildGermanyStatesView(nowMs, tableYear) : null,
+    // France's school calendar lives on /holidays/school-holidays-france (the page that already ranks for it).
+    schoolCalendar: slug === 'france' ? null : buildSchoolCalendarView(slug, nowMs, tableYear),
+    canadaProvinces:
+      slug === 'canada'
+        ? buildCanadaProvincesView(nowMs, tableYear, Object.fromEntries(rows.filter((row) => row.eventSlug).map((row) => [row.key, row.eventSlug])))
+        : null,
   };
 }
 

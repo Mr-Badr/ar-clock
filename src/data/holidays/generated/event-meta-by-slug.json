@@ -4041,6 +4041,18 @@
     "canonicalPath": "/holidays/aman-social-tunisia",
     "aliases": []
   },
+  "ams-payment-austria": {
+    "publishStatus": "published",
+    "retired": false,
+    "countryScope": "none",
+    "distribution": "country_specific",
+    "countryCodes": [
+      "at"
+    ],
+    "autoExpandCountries": false,
+    "canonicalPath": "/holidays/ams-payment-austria",
+    "aliases": []
+  },
   "annunciation-day-lebanon": {
     "publishStatus": "published",
     "retired": false,
@@ -5803,6 +5815,18 @@
       "fall-of-granada-in-uzbekistan"
     ]
   },
+  "familienbeihilfe-austria": {
+    "publishStatus": "published",
+    "retired": false,
+    "countryScope": "none",
+    "distribution": "country_specific",
+    "countryCodes": [
+      "at"
+    ],
+    "autoExpandCountries": false,
+    "canonicalPath": "/holidays/familienbeihilfe-austria",
+    "aliases": []
+  },
   "family-day": {
     "publishStatus": "published",
     "retired": false,
@@ -7449,6 +7473,102 @@
     ],
     "autoExpandCountries": false,
     "canonicalPath": "/holidays/moroccan-womens-day",
+    "aliases": []
+  },
+  "mothers-day-canada": {
+    "publishStatus": "published",
+    "retired": false,
+    "countryScope": "none",
+    "distribution": "country_specific",
+    "countryCodes": [
+      "ca"
+    ],
+    "autoExpandCountries": false,
+    "canonicalPath": "/holidays/mothers-day-canada",
+    "aliases": []
+  },
+  "mothers-day-france": {
+    "publishStatus": "published",
+    "retired": false,
+    "countryScope": "none",
+    "distribution": "country_specific",
+    "countryCodes": [
+      "fr"
+    ],
+    "autoExpandCountries": false,
+    "canonicalPath": "/holidays/mothers-day-france",
+    "aliases": []
+  },
+  "mothers-day-germany": {
+    "publishStatus": "published",
+    "retired": false,
+    "countryScope": "none",
+    "distribution": "country_specific",
+    "countryCodes": [
+      "de"
+    ],
+    "autoExpandCountries": false,
+    "canonicalPath": "/holidays/mothers-day-germany",
+    "aliases": []
+  },
+  "mothers-day-netherlands": {
+    "publishStatus": "published",
+    "retired": false,
+    "countryScope": "none",
+    "distribution": "country_specific",
+    "countryCodes": [
+      "nl"
+    ],
+    "autoExpandCountries": false,
+    "canonicalPath": "/holidays/mothers-day-netherlands",
+    "aliases": []
+  },
+  "mothers-day-norway": {
+    "publishStatus": "published",
+    "retired": false,
+    "countryScope": "none",
+    "distribution": "country_specific",
+    "countryCodes": [
+      "no"
+    ],
+    "autoExpandCountries": false,
+    "canonicalPath": "/holidays/mothers-day-norway",
+    "aliases": []
+  },
+  "mothers-day-sweden": {
+    "publishStatus": "published",
+    "retired": false,
+    "countryScope": "none",
+    "distribution": "country_specific",
+    "countryCodes": [
+      "se"
+    ],
+    "autoExpandCountries": false,
+    "canonicalPath": "/holidays/mothers-day-sweden",
+    "aliases": []
+  },
+  "mothers-day-uk": {
+    "publishStatus": "published",
+    "retired": false,
+    "countryScope": "none",
+    "distribution": "country_specific",
+    "countryCodes": [
+      "gb"
+    ],
+    "autoExpandCountries": false,
+    "canonicalPath": "/holidays/mothers-day-uk",
+    "aliases": []
+  },
+  "mothers-day-usa": {
+    "publishStatus": "published",
+    "retired": false,
+    "countryScope": "none",
+    "distribution": "country_specific",
+    "countryCodes": [
+      "us"
+    ],
+    "autoExpandCountries": false,
+    "canonicalPath": "/holidays/mothers-day-usa",
     "aliases": []
   },
   "mujahid-day-algeria": {

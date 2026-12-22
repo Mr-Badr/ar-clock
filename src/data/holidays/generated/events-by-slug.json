@@ -207,7 +207,10 @@
     "type": "monthly",
     "category": "business",
     "_countryCode": "sa",
-    "day": 27
+    "day": 27,
+    "weekendShift": {
+      "6": "next"
+    }
   },
   "citizen-account-saudi": {
     "id": "citizen-account-sa",
@@ -216,7 +219,10 @@
     "type": "monthly",
     "category": "support",
     "_countryCode": "sa",
-    "day": 10
+    "day": 10,
+    "weekendShift": {
+      "6": "next"
+    }
   },
   "sinai-liberation-day-egypt": {
     "id": "sinai-liberation-day-egypt",
@@ -264,7 +270,11 @@
     "type": "monthly",
     "category": "support",
     "_countryCode": "sa",
-    "day": 24
+    "day": 24,
+    "weekendShift": {
+      "5": "next",
+      "6": "next"
+    }
   },
   "school-start-egypt": {
     "id": "school-start-eg",
@@ -1468,6 +1478,30 @@
     "_countryCode": "tn",
     "day": 20
   },
+  "ams-payment-austria": {
+    "id": "ams-payment-austria",
+    "slug": "ams-payment-austria",
+    "name": "موعد نزول راتب AMS في النمسا",
+    "type": "monthly",
+    "category": "support",
+    "_countryCode": "at",
+    "day": 4,
+    "knownDates": {
+      "2027-01": "2027-01-05",
+      "2027-02": "2027-02-04",
+      "2027-03": "2027-03-04",
+      "2027-04": "2027-04-05",
+      "2027-05": "2027-05-04",
+      "2027-06": "2027-06-04",
+      "2027-07": "2027-07-05",
+      "2027-08": "2027-08-04",
+      "2027-09": "2027-09-06",
+      "2027-10": "2027-10-06",
+      "2027-11": "2027-11-05",
+      "2027-12": "2027-12-03",
+      "2028-01": "2028-01-04"
+    }
+  },
   "annunciation-day-lebanon": {
     "id": "annunciation-day-lebanon",
     "slug": "annunciation-day-lebanon",
@@ -2316,6 +2350,30 @@
     "hijriMonth": 3,
     "hijriDay": 2
   },
+  "familienbeihilfe-austria": {
+    "id": "familienbeihilfe-austria",
+    "slug": "familienbeihilfe-austria",
+    "name": "موعد صرف الفاميلين بايهيلفه في النمسا",
+    "type": "monthly",
+    "category": "support",
+    "_countryCode": "at",
+    "day": 8,
+    "closedDays": [
+      "01-01",
+      "01-06",
+      "05-01",
+      "08-15",
+      "10-26",
+      "11-01",
+      "12-08",
+      "12-25",
+      "12-26",
+      "easter+1",
+      "easter+39",
+      "easter+50",
+      "easter+60"
+    ]
+  },
   "family-day": {
     "id": "family-day",
     "slug": "family-day",
@@ -3015,6 +3073,92 @@
     "month": 10,
     "day": 10
   },
+  "mothers-day-canada": {
+    "id": "mothers-day-canada",
+    "slug": "mothers-day-canada",
+    "name": "عيد الأم في كندا",
+    "type": "floating",
+    "category": "social",
+    "_countryCode": "ca",
+    "month": 5,
+    "weekday": 0,
+    "nth": 2
+  },
+  "mothers-day-france": {
+    "id": "mothers-day-france",
+    "slug": "mothers-day-france",
+    "name": "عيد الأم في فرنسا",
+    "type": "floating",
+    "category": "social",
+    "_countryCode": "fr",
+    "month": 5,
+    "weekday": 0,
+    "nth": -1
+  },
+  "mothers-day-germany": {
+    "id": "mothers-day-germany",
+    "slug": "mothers-day-germany",
+    "name": "عيد الأم في ألمانيا",
+    "type": "floating",
+    "category": "social",
+    "_countryCode": "de",
+    "month": 5,
+    "weekday": 0,
+    "nth": 2
+  },
+  "mothers-day-netherlands": {
+    "id": "mothers-day-netherlands",
+    "slug": "mothers-day-netherlands",
+    "name": "عيد الأم في هولندا",
+    "type": "floating",
+    "category": "social",
+    "_countryCode": "nl",
+    "month": 5,
+    "weekday": 0,
+    "nth": 2
+  },
+  "mothers-day-norway": {
+    "id": "mothers-day-norway",
+    "slug": "mothers-day-norway",
+    "name": "عيد الأم في النرويج",
+    "type": "floating",
+    "category": "social",
+    "_countryCode": "no",
+    "month": 2,
+    "weekday": 0,
+    "nth": 2
+  },
+  "mothers-day-sweden": {
+    "id": "mothers-day-sweden",
+    "slug": "mothers-day-sweden",
+    "name": "عيد الأم في السويد",
+    "type": "floating",
+    "category": "social",
+    "_countryCode": "se",
+    "month": 5,
+    "weekday": 0,
+    "nth": -1
+  },
+  "mothers-day-uk": {
+    "id": "mothers-day-uk",
+    "slug": "mothers-day-uk",
+    "name": "عيد الأم في بريطانيا",
+    "type": "easter",
+    "category": "social",
+    "_countryCode": "gb",
+    "easterOffset": -21
+  },
+  "mothers-day-usa": {
+    "id": "mothers-day-usa",
+    "slug": "mothers-day-usa",
+    "name": "عيد الأم في أمريكا",
+    "type": "floating",
+    "category": "social",
+    "_countryCode": "us",
+    "month": 5,
+    "weekday": 0,
+    "nth": 2
+  },
   "mujahid-day-algeria": {
     "id": "mujahid-day-dz",
     "slug": "mujahid-day-algeria",
@@ -3616,7 +3760,11 @@
     "_countryCode": "fr",
     "month": 9,
     "day": 1,
-    "date": "{{year}}-09-01"
+    "date": "{{year}}-09-01",
+    "knownDates": {
+      "2026": "2026-09-01",
+      "2027": "2027-09-02"
+    }
   },
   "school-start-bahrain": {
     "id": "school-start-bh",

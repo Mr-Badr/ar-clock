@@ -27,6 +27,7 @@ import PrintImsakiyaButton from '@/components/imsakiya/PrintImsakiyaButton.clien
 import RememberMyCity from '@/components/shared/RememberMyCity.client';
 import { logGeoDemand } from '@/lib/geo/demand-log.server';
 import NearbyImsakiyaCities from '@/components/imsakiya/NearbyImsakiyaCities';
+import MethodComparison from '@/components/imsakiya/MethodComparison';
 import AdLayoutWrapper from '@/components/ads/AdLayoutWrapper';
 import AdTopBanner from '@/components/ads/AdTopBanner';
 import AdInArticle from '@/components/ads/AdInArticle';
@@ -409,6 +410,14 @@ export default async function ImsakiyaCityPage({ params }) {
               </p>
             </section>
           ) : null}
+
+          <MethodComparison
+            city={city}
+            cityAr={cityAr}
+            countryAr={countryAr}
+            days={days}
+            pageMethodLabel={methodInfo.label}
+          />
 
           {/* Plain text — a heading and three sentences don't earn a bordered panel
               (DESIGN.md Law 4). */}

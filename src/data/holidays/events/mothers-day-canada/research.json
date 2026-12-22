@@ -1,0 +1,127 @@
+{
+  "slug": "mothers-day-canada",
+  "locale": "ar",
+  "capturedAt": "2026-12-21T09:09:37.008Z",
+  "primaryQueries": [
+    "متى عيد الأم في كندا {{year}}",
+    "متى عيد الام في كندا",
+    "كم باقي على عيد الأم في كندا {{year}}",
+    "هدايا عيد الأم في كندا",
+    "تاريخ عيد الأم في كندا",
+    "موعد عيد الأم في كندا {{year}}",
+    "عيد الأم في كندا {{nextYear}}",
+    "هل عيد الأم في كندا عطلة رسمية",
+    "لماذا يختلف موعد عيد الأم في كندا",
+    "Mother's Day / Fête des mères كندا",
+    "قصة عيد الأم في كندا"
+  ],
+  "competitors": [
+    {
+      "site": "timeanddate.com",
+      "type": "competitor-en",
+      "url": "https://www.timeanddate.com/holidays/canada/mother-day",
+      "focus": [
+        "تواريخ السنوات"
+      ],
+      "gaps": [
+        "لا محتوى عربي"
+      ]
+    },
+    {
+      "site": "officeholidays.com",
+      "type": "competitor-en",
+      "url": "https://www.officeholidays.com/holidays/canada/mothers-day",
+      "focus": [
+        "التاريخ"
+      ],
+      "gaps": [
+        "لا يوضح حالة كيبيك"
+      ]
+    },
+    {
+      "site": "wikipedia.org",
+      "type": "competitor-en",
+      "url": "https://en.wikipedia.org/wiki/Mother%27s_Day",
+      "focus": [
+        "جدول الدول والتواريخ"
+      ],
+      "gaps": [
+        "لا يجيب عن موعد هذا العام بالعربية"
+      ]
+    }
+  ],
+  "coverageMatrix": [
+    {
+      "keyword": "متى عيد الأم في كندا {{year}}",
+      "whyItMatters": "الصيغة الأولى في اقتراحات جوجل بالعربية لهذا البلد (Autocomplete 2026-12-20)."
+    },
+    {
+      "keyword": "كم باقي على عيد الأم في كندا {{year}}",
+      "whyItMatters": "نية عداد مباشرة لا تجيب عنها أي صفحة عربية."
+    },
+    {
+      "keyword": "هدايا عيد الأم في كندا",
+      "whyItMatters": "\"هدايا عيد الام\" أعادت 10 اقتراحات من 10 في كل الدول المفحوصة."
+    },
+    {
+      "keyword": "لماذا يختلف موعد عيد الأم في كندا",
+      "whyItMatters": "العربي المقيم يعرف 21 مارس ويتفاجأ بموعد مختلف."
+    },
+    {
+      "keyword": "هل عيد الأم في كندا عطلة رسمية",
+      "whyItMatters": "سؤال عملي عن الدوام والمدارس."
+    },
+    {
+      "keyword": "تاريخ عيد الأم في كندا",
+      "whyItMatters": "صيغة بديلة شائعة."
+    },
+    {
+      "keyword": "عيد الأم في كندا {{nextYear}}",
+      "whyItMatters": "بحث مبكر عن السنة التالية."
+    },
+    {
+      "keyword": "قصة عيد الأم في كندا",
+      "whyItMatters": "محتوى سياقي يميّز الصفحة عن جداول التواريخ."
+    }
+  ],
+  "keywordGaps": [
+    "لا توجد صفحة عربية تجيب عن موعد عيد الأم في كندا مع عداد حي",
+    "الصفحات الأجنبية لا تشرح الفرق عن 21 مارس",
+    "لا نصائح عن إغلاق المحلات يوم الأحد",
+    "لا ربط بين الموعد المحلي وموعد الأم في البلد الأصلي",
+    "لا شرح لقاعدة الحساب بلغة بسيطة",
+    "لا إجابة صريحة عن كونه ليس عطلة رسمية",
+    "لا قسم هدايا بالعربية مرتبط بالبلد",
+    "لا جدول سنوات قادمة بالعربية"
+  ],
+  "unansweredQuestions": [
+    "متى يقع هذا العام بالضبط؟",
+    "لماذا لا يكون في 21 مارس؟",
+    "هل هو يوم عطلة؟",
+    "متى أشتري الهدية والمحلات مغلقة الأحد؟",
+    "هل أحتفل بالموعدين؟",
+    "متى يقع السنة القادمة؟"
+  ],
+  "differentiationIdeas": [
+    "عداد حي مع القاعدة في سطر واحد",
+    "قسم مخصص للعائلات التي أمها في بلد عربي (21 مارس)",
+    "نصيحة الشراء قبل الأحد",
+    "روابط إلى أعياد الأم في الدول الأخرى",
+    "قصة اليوم المحلية باختصار"
+  ],
+  "factSources": [
+    {
+      "label": "timeanddate — Mother's Day Canada",
+      "url": "https://www.timeanddate.com/holidays/canada/mother-day"
+    },
+    {
+      "label": "Office Holidays — Mother's Day Canada",
+      "url": "https://www.officeholidays.com/holidays/canada/mothers-day"
+    },
+    {
+      "label": "Wikipedia — Mother's Day",
+      "url": "https://en.wikipedia.org/wiki/Mother%27s_Day"
+    }
+  ],
+  "notes": "تحقق 2026-12-20 عبر WebSearch: القاعدة (الأحد الثاني من مايو) مؤكدة من المصادر المذكورة. الطلب: Google Autocomplete (hl=ar) أعاد \"متى عيد الام في كندا\" ضمن الاقتراحات."
+}

@@ -1,0 +1,127 @@
+{
+  "slug": "mothers-day-sweden",
+  "locale": "ar",
+  "capturedAt": "2026-12-21T09:09:23.880Z",
+  "primaryQueries": [
+    "متى عيد الأم في السويد {{year}}",
+    "متى عيد الام في السويد",
+    "كم باقي على عيد الأم في السويد {{year}}",
+    "هدايا عيد الأم في السويد",
+    "تاريخ عيد الأم في السويد",
+    "موعد عيد الأم في السويد {{year}}",
+    "عيد الأم في السويد {{nextYear}}",
+    "هل عيد الأم في السويد عطلة رسمية",
+    "لماذا يختلف موعد عيد الأم في السويد",
+    "Mors dag السويد",
+    "قصة عيد الأم في السويد"
+  ],
+  "competitors": [
+    {
+      "site": "svt.se",
+      "type": "official",
+      "url": "https://www.svt.se/nyheter/inrikes/historien-bakom-mors-dag",
+      "focus": [
+        "تاريخ اليوم في السويد"
+      ],
+      "gaps": [
+        "بالسويدية فقط"
+      ]
+    },
+    {
+      "site": "scb.se",
+      "type": "official",
+      "url": "https://www.scb.se/hitta-statistik/redaktionellt/barnen-badda-sopa-laga-mat-och-diska-pa-mors-dag/",
+      "focus": [
+        "خلفية إحصائية وتاريخية"
+      ],
+      "gaps": [
+        "لا يجيب عن موعد هذا العام"
+      ]
+    },
+    {
+      "site": "officeholidays.com",
+      "type": "competitor-en",
+      "url": "https://www.officeholidays.com/holidays/sweden/mothers-day",
+      "focus": [
+        "التاريخ"
+      ],
+      "gaps": [
+        "لا محتوى عربي"
+      ]
+    }
+  ],
+  "coverageMatrix": [
+    {
+      "keyword": "متى عيد الأم في السويد {{year}}",
+      "whyItMatters": "الصيغة الأولى في اقتراحات جوجل بالعربية لهذا البلد (Autocomplete 2026-12-20)."
+    },
+    {
+      "keyword": "كم باقي على عيد الأم في السويد {{year}}",
+      "whyItMatters": "نية عداد مباشرة لا تجيب عنها أي صفحة عربية."
+    },
+    {
+      "keyword": "هدايا عيد الأم في السويد",
+      "whyItMatters": "\"هدايا عيد الام\" أعادت 10 اقتراحات من 10 في كل الدول المفحوصة."
+    },
+    {
+      "keyword": "لماذا يختلف موعد عيد الأم في السويد",
+      "whyItMatters": "العربي المقيم يعرف 21 مارس ويتفاجأ بموعد مختلف."
+    },
+    {
+      "keyword": "هل عيد الأم في السويد عطلة رسمية",
+      "whyItMatters": "سؤال عملي عن الدوام والمدارس."
+    },
+    {
+      "keyword": "تاريخ عيد الأم في السويد",
+      "whyItMatters": "صيغة بديلة شائعة."
+    },
+    {
+      "keyword": "عيد الأم في السويد {{nextYear}}",
+      "whyItMatters": "بحث مبكر عن السنة التالية."
+    },
+    {
+      "keyword": "قصة عيد الأم في السويد",
+      "whyItMatters": "محتوى سياقي يميّز الصفحة عن جداول التواريخ."
+    }
+  ],
+  "keywordGaps": [
+    "لا توجد صفحة عربية تجيب عن موعد عيد الأم في السويد مع عداد حي",
+    "الصفحات الأجنبية لا تشرح الفرق عن 21 مارس",
+    "لا نصائح عن إغلاق المحلات يوم الأحد",
+    "لا ربط بين الموعد المحلي وموعد الأم في البلد الأصلي",
+    "لا شرح لقاعدة الحساب بلغة بسيطة",
+    "لا إجابة صريحة عن كونه ليس عطلة رسمية",
+    "لا قسم هدايا بالعربية مرتبط بالبلد",
+    "لا جدول سنوات قادمة بالعربية"
+  ],
+  "unansweredQuestions": [
+    "متى يقع هذا العام بالضبط؟",
+    "لماذا لا يكون في 21 مارس؟",
+    "هل هو يوم عطلة؟",
+    "متى أشتري الهدية والمحلات مغلقة الأحد؟",
+    "هل أحتفل بالموعدين؟",
+    "متى يقع السنة القادمة؟"
+  ],
+  "differentiationIdeas": [
+    "عداد حي مع القاعدة في سطر واحد",
+    "قسم مخصص للعائلات التي أمها في بلد عربي (21 مارس)",
+    "نصيحة الشراء قبل الأحد",
+    "روابط إلى أعياد الأم في الدول الأخرى",
+    "قصة اليوم المحلية باختصار"
+  ],
+  "factSources": [
+    {
+      "label": "SVT — Historien bakom mors dag",
+      "url": "https://www.svt.se/nyheter/inrikes/historien-bakom-mors-dag"
+    },
+    {
+      "label": "SCB — Mors dag",
+      "url": "https://www.scb.se/hitta-statistik/redaktionellt/barnen-badda-sopa-laga-mat-och-diska-pa-mors-dag/"
+    },
+    {
+      "label": "Office Holidays — Mother's Day Sweden",
+      "url": "https://www.officeholidays.com/holidays/sweden/mothers-day"
+    }
+  ],
+  "notes": "تحقق 2026-12-20 عبر WebSearch: القاعدة (آخر أحد من مايو) مؤكدة من المصادر المذكورة. الطلب: Google Autocomplete (hl=ar) أعاد \"متى عيد الام في السويد\" ضمن الاقتراحات."
+}

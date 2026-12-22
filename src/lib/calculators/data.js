@@ -1,4 +1,30 @@
 import { FUEL_PRICE_ROUTE_ENTRIES } from '@/lib/calculators/fuel-prices-registry';
+import {
+  DE_MIN_WAGE,
+  DE_MINIJOB_LIMIT,
+  NL_MIN_WAGE,
+  TR_MIN_WAGE,
+  UK_MIN_WAGE,
+  formatMoney,
+  germanyHeadlineYear,
+  turkeyHeadlineYear,
+  yearOf,
+} from '@/lib/calculators/minimum-wage-data';
+
+const _NL_MW = NL_MIN_WAGE[NL_MIN_WAGE.length - 1];
+const _NL_MW_YEAR = yearOf(_NL_MW);
+const _UK_MW = UK_MIN_WAGE[UK_MIN_WAGE.length - 1];
+const _UK_MW_YEAR = yearOf(_UK_MW);
+const _AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const _fromAr = (iso) => `${Number(iso.slice(8, 10))} ${_AR_MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+
+// Minimum-wage titles carry the year of the figure people search for (Germany: the latest
+// enacted figure; Turkey: the year being negotiated), not the build year.
+const _DE_MW = DE_MIN_WAGE[DE_MIN_WAGE.length - 1];
+const _DE_MJ = DE_MINIJOB_LIMIT[DE_MINIJOB_LIMIT.length - 1];
+const _DE_MW_YEAR = germanyHeadlineYear();
+const _TR_MW = TR_MIN_WAGE[TR_MIN_WAGE.length - 1];
+const _TR_MW_YEAR = turkeyHeadlineYear();
 
 const _Y = new Date().getFullYear();
 const _resolveYear = (s) => (typeof s === 'string' ? s.replace(/\{\{year\}\}/g, _Y) : s);
@@ -2880,6 +2906,128 @@ const _CALCULATOR_ROUTES_RAW = [
     ],
   },
   {
+    // Diaspora retirement set (GROWTH_PLAN_2027 diaspora research 2026-12-21): "سن التقاعد في المانيا"
+    // and "حساب سن التقاعد" show in Autocomplete; no Arabic calculator exists. Rules: SGB VI.
+    slug: 'retirement-age-germany',
+    href: '/tools/international-benefits/retirement-age-germany',
+    cluster: 'international-benefits',
+    shortLabel: 'سن التقاعد في ألمانيا',
+    title: 'حساب سن التقاعد في ألمانيا بتاريخ الميلاد',
+    heroTitle: 'سن التقاعد في ألمانيا | احسب متى تتقاعد وكم يُخصم إن تقاعدت مبكراً',
+    description: 'سن التقاعد في ألمانيا 67 سنة لمواليد 1964 وما بعدها. احسب تاريخ أول معاش بتاريخ ميلادك، واعرف متى تتقاعد مبكراً بعد 35 أو 45 سنة اشتراك وكم يُخصم.',
+    accent: 'var(--blue)',
+    accentSoft: 'var(--blue-subtle)',
+    badge: 'التقاعد في ألمانيا',
+    keywords: [
+      'سن التقاعد في ألمانيا',
+      'سن التقاعد في المانيا',
+      'حساب سن التقاعد في ألمانيا',
+      'التقاعد المبكر في ألمانيا',
+      'التقاعد في ألمانيا بعد 45 سنة عمل',
+      'التقاعد في سن 63 في ألمانيا',
+      'كم يخصم من المعاش عند التقاعد المبكر في ألمانيا',
+      'سن التقاعد لذوي الإعاقة في ألمانيا',
+      'Rente mit 63',
+      'Regelaltersgrenze',
+      'Renteneintrittsalter berechnen',
+    ],
+  },
+  {
+    // Diaspora minimum-wage set (GROWTH_PLAN_2027 roadmap 3). Autocomplete shows the family in all
+    // ten diaspora markets; "بعد الضرائب" / "في الشهر" modifiers = people want a monthly figure.
+    slug: 'minimum-wage-germany',
+    href: '/tools/international-benefits/minimum-wage-germany',
+    cluster: 'international-benefits',
+    shortLabel: 'الحد الأدنى للأجور في ألمانيا',
+    title: `الحد الأدنى للأجور في ألمانيا ${_DE_MW_YEAR} — كم في الساعة وفي الشهر`,
+    heroTitle: `الحد الأدنى للأجور في ألمانيا ${_DE_MW_YEAR} | ${formatMoney(_DE_MW.hourly)} يورو للساعة وكم في الشهر`,
+    description: `الحد الأدنى للأجور في ألمانيا ${formatMoney(_DE_MW.hourly)} يورو إجمالي للساعة من 1 يناير ${_DE_MW_YEAR}. احسب راتبك الشهري حسب ساعات عملك، واعرف حد الميني جوب ${_DE_MJ.monthly} يورو ومن لا يشمله القانون.`,
+    accent: 'var(--amber)',
+    accentSoft: 'var(--amber-subtle)',
+    badge: 'رواتب ألمانيا',
+    keywords: [
+      `الحد الأدنى للأجور في ألمانيا ${_DE_MW_YEAR}`,
+      'الحد الادنى للاجور في المانيا',
+      'الحد الأدنى للأجور في ألمانيا في الشهر',
+      'الحد الأدنى للأجور في ألمانيا بعد الضرائب',
+      'كم الحد الأدنى للأجور في ألمانيا للساعة',
+      'Mindestlohn 2027',
+      'Mindestlohn 14,60',
+      `حد الميني جوب ${_DE_MW_YEAR}`,
+      'كم راتب الحد الأدنى في ألمانيا شهريا',
+      'الحد الأدنى للأجور في ألمانيا للطلاب',
+      'Minijob Grenze 2027',
+    ],
+  },
+  {
+    slug: 'minimum-wage-turkey',
+    href: '/tools/international-benefits/minimum-wage-turkey',
+    cluster: 'international-benefits',
+    shortLabel: 'الحد الأدنى للأجور في تركيا',
+    title: `الحد الأدنى للأجور في تركيا ${_TR_MW_YEAR} — الصافي والإجمالي بالليرة`,
+    heroTitle: `الحد الأدنى للأجور في تركيا ${_TR_MW_YEAR} | الصافي والإجمالي والأجر اليومي`,
+    description: `الحد الأدنى للأجور في تركيا ${_TR_MW_YEAR}: آخر رقم رسمي ${formatMoney(_TR_MW.net)} ليرة صافي و${formatMoney(_TR_MW.gross)} إجمالي شهرياً، مع الأجر اليومي وبالساعة وطريقة حساب الصافي وجدول الزيادات.`,
+    accent: 'var(--red)',
+    accentSoft: 'var(--red-subtle)',
+    badge: 'رواتب تركيا',
+    keywords: [
+      `الحد الأدنى للأجور في تركيا ${_TR_MW_YEAR}`,
+      'الحد الادنى للاجور في تركيا',
+      'كم الحد الأدنى للأجور في تركيا',
+      'الحد الأدنى للأجور في تركيا صافي',
+      'راتب الحد الأدنى في تركيا بالليرة',
+      `asgari ücret ${_TR_MW_YEAR}`,
+      'متى يعلن الحد الأدنى للأجور في تركيا',
+      'زيادة الحد الأدنى للأجور في تركيا',
+      'الأجر اليومي في تركيا',
+      'كم راتب العامل في تركيا',
+    ],
+  },
+  {
+    slug: 'minimum-wage-netherlands',
+    href: '/tools/international-benefits/minimum-wage-netherlands',
+    cluster: 'international-benefits',
+    shortLabel: 'الحد الأدنى للأجور في هولندا',
+    title: `الحد الأدنى للأجور في هولندا ${_NL_MW_YEAR} — للساعة وفي الشهر حسب العمر`,
+    heroTitle: `الحد الأدنى للأجور في هولندا ${_NL_MW_YEAR} | ${formatMoney(_NL_MW.bands['21+'])} يورو للساعة وكم في الشهر`,
+    description: `الحد الأدنى للأجور في هولندا ${formatMoney(_NL_MW.bands['21+'])} يورو إجمالي للساعة من ${_fromAr(_NL_MW.from)} لمن عمره 21 فأكثر. احسب راتبك الشهري حسب عمرك وساعاتك، مع أجر الشباب وبدل الإجازة 8%.`,
+    accent: 'var(--amber)',
+    accentSoft: 'var(--amber-subtle)',
+    badge: 'رواتب هولندا',
+    keywords: [
+      `الحد الأدنى للأجور في هولندا ${_NL_MW_YEAR}`,
+      'الحد الادنى للاجور في هولندا',
+      'الحد الأدنى للأجور في هولندا في الشهر',
+      'الحد الادنى للاجور في هولندا بعد خصم الضرائب',
+      'كم الحد الأدنى للأجور في هولندا للساعة',
+      'الحد الأدنى للأجور في هولندا للشباب',
+      `minimumloon ${_NL_MW_YEAR}`,
+      'كم راتب العامل في هولندا',
+    ],
+  },
+  {
+    slug: 'minimum-wage-uk',
+    href: '/tools/international-benefits/minimum-wage-uk',
+    cluster: 'international-benefits',
+    shortLabel: 'الحد الأدنى للأجور في بريطانيا',
+    title: `الحد الأدنى للأجور في بريطانيا ${_UK_MW_YEAR} — للساعة وشهرياً حسب العمر`,
+    heroTitle: `الحد الأدنى للأجور في بريطانيا ${_UK_MW_YEAR} | ${formatMoney(_UK_MW.bands['21+'])} جنيه للساعة وكم شهرياً`,
+    description: `الحد الأدنى للأجور في بريطانيا ${formatMoney(_UK_MW.bands['21+'])} جنيه للساعة من ${_fromAr(_UK_MW.from)} لمن عمره 21 فأكثر. احسب راتبك الشهري حسب عمرك وساعاتك، مع أجور 18-20 سنة والمتدرب.`,
+    accent: 'var(--blue)',
+    accentSoft: 'var(--blue-subtle)',
+    badge: 'رواتب بريطانيا',
+    keywords: [
+      `الحد الأدنى للأجور في بريطانيا ${_UK_MW_YEAR}`,
+      'الحد الادنى للاجور في بريطانيا شهريا',
+      'الحد الأدنى للأجور في بريطانيا بعد الضرائب',
+      'كم أجر الساعة في بريطانيا',
+      'الحد الأدنى للأجور في المملكة المتحدة',
+      `National Living Wage ${_UK_MW_YEAR}`,
+      'الحد الأدنى للأجور في لندن',
+      'كم راتب العامل في بريطانيا',
+    ],
+  },
+  {
     slug: 'boernepenge-denmark',
     href: '/tools/international-benefits/boernepenge-denmark',
     cluster: 'international-benefits',
@@ -4979,8 +5127,12 @@ export const CALCULATOR_HUBS = [
       'موعد اعانة الطفل الدنمارك',
       'موعد اعانة الطفل كندا',
       'مواعيد التخفيضات في فرنسا',
+      'الحد الأدنى للأجور في ألمانيا',
+      'الحد الأدنى للأجور في تركيا',
+      'الحد الأدنى للأجور في هولندا',
+      'الحد الأدنى للأجور في بريطانيا',
     ],
-    routeSlugs: ['boernepenge-denmark', 'cgeb-canada', 'soldes-france'],
+    routeSlugs: ['minimum-wage-germany', 'minimum-wage-turkey', 'minimum-wage-netherlands', 'minimum-wage-uk', 'retirement-age-germany', 'boernepenge-denmark', 'cgeb-canada', 'soldes-france'],
   },
   {
     // New hub (2026-08-25) — see the 'tv-size-calculator' CALCULATOR_ROUTES entry's comment for

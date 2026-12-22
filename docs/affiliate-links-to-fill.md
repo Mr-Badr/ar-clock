@@ -37,6 +37,13 @@ Leave a field blank if you haven't signed up yet. Delete a row only if you've de
 ## For the newborn-essentials-guide (`/blog/newborn-essentials-guide`, currently hidden)
 
 ### Amazon Associates — multi-marketplace, one button per marketplace (not OneLink redirect)
+**2026-12-21 status:** live tags in `AMAZON_ASSOCIATE_TAGS` — FR `miqatona-21` (spare ID `miqatona09-21`),
+SA `miqatona0e-21`, UK `miqatona04-21`, US `miqatona-20`. Still empty (send the tag to switch them on, no
+other code change): **DE, NL, SE, CA, AE**. Used by the Mother's Day gift block
+(`src/lib/holidays/gift-picks.js` → `GiftPicks` in `HolidayDetailsSections.jsx`): `mothers-day` → amazon.sa,
+`mothers-day-uk` / `-france` / `-usa` → their store; `-germany` / `-netherlands` / `-sweden` / `-canada`
+appear automatically once their tag is filled in.
+
 **France: DONE, live in code (2026-07-17).** Tag `miqatona-21` is set in `src/lib/affiliate-config.js`
 (`AMAZON_ASSOCIATE_TAGS.fr`), and every product category on the guide links to a category-specific
 amazon.fr search (e.g. car seat → "siège auto bébé groupe 0+") carrying that tag.

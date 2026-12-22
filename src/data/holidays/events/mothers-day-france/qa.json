@@ -1,0 +1,18 @@
+{
+  "slug": "mothers-day-france",
+  "publishStatus": "published",
+  "checks": {
+    "contentReady": true,
+    "factChecked": true,
+    "schemaValid": true,
+    "seoValidated": true,
+    "hasHardcodedYear": false
+  },
+  "notes": [
+    "Rule verified 2026-12-20 via WebSearch + sources in research.json: آخر أحد من مايو.",
+    "Single-country event, aliasSlugs [] (base_country_leakage).",
+    "Not a statutory holiday: stated in FAQ.",
+    "TODO before 2034: Pentecost falls on the last Sunday of May 2034 (28 May) — the date must move to 4 June 2034; floating type has no knownDates override yet."
+  ],
+  "updatedAt": "2026-12-21T09:09:13.852Z"
+}

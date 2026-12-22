@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from 'next/cache';
 import Link from 'next/link';
 import { CalendarBlank } from '@phosphor-icons/react/ssr';
 
@@ -5,6 +6,10 @@ import AdBlogSidebar from '@/components/ads/AdBlogSidebar';
 import TocScrollSpy from '@/components/tools-v2/TocScrollSpy.client';
 import ToolTopAdSlot from '@/components/tools-v2/ToolTopAdSlot';
 import ToolInArticleAd from '@/components/tools-v2/ToolInArticleAd';
+import { EventList, EventRow, StatusChip, isoToday } from '@/components/holidays/HolidayVisuals';
+import { formatArabicCountGenitive } from '@/lib/arabic-count';
+import { getHolidayCoreEventBySlug } from '@/lib/holidays/repository';
+import { formatGregorianAr, getNextEventDate } from '@/lib/holidays-engine';
 import { CALCULATOR_ROUTES } from '@/lib/calculators/data';
 import { getFinancePageContent } from '@/lib/calculators/finance-page-content';
 import { buildFinancePageSearchCoverage } from '@/lib/calculators/finance-search-coverage';
@@ -49,7 +54,23 @@ export const metadata = buildCanonicalMetadata({
   url: `${SITE_URL}${PAGE.href}`,
 });
 
-export default function SaudiPayDatesPage() {
+/** Next real pay date per program (weekend/holiday shifts come from the event engine), nearest first. */
+async function buildScheduleRows() {
+  'use cache';
+  cacheTag('calculator-saudi-pay-dates');
+  cacheLife('hours');
+  const nowMs = Date.now();
+  const rows = SAUDI_PAY_SCHEDULE.map((item) => {
+    const core = getHolidayCoreEventBySlug(item.slug);
+    const next = core ? getNextEventDate(core, {}, nowMs) : null;
+    const days = next ? Math.max(0, Math.ceil((next.getTime() - nowMs) / 86_400_000)) : null;
+    return { ...item, nextIso: next ? isoToday(next.getTime()) : null, nextAr: next ? formatGregorianAr(next) : null, days };
+  });
+  return rows.sort((a, b) => (a.nextIso ?? '9999').localeCompare(b.nextIso ?? '9999'));
+}
+
+export default async function SaudiPayDatesPage() {
+  const scheduleRows = await buildScheduleRows();
   const faqItems = Array.isArray(CONTENT.faqItems) ? CONTENT.faqItems : [];
 
   const breadcrumbSchema = {
@@ -105,23 +126,25 @@ export default function SaudiPayDatesPage() {
             <article className="guide-v2-article">
               <section id="schedule">
                 <h2>جدول مواعيد الصرف</h2>
-                <p>قاعدة كل صرف والموعد المعتاد — اضغط على العداد لرؤية الأيام المتبقية.</p>
-                <div className="tool-v2-table-wrap">
-                  <table className="tool-v2-table">
-                    <thead><tr><th>النوع</th><th>موعد الصرف</th><th>الجهة</th><th>ملاحظة</th><th>العداد</th></tr></thead>
-                    <tbody>
-                      {SAUDI_PAY_SCHEDULE.map((row) => (
-                        <tr key={row.slug}>
-                          <td>{row.type}</td>
-                          <td><strong style={{ color: 'var(--green-text)' }}>{row.day}</strong> — {row.rule}</td>
-                          <td>{row.authority}</td>
-                          <td>{row.note}</td>
-                          <td><Link href={`/holidays/${row.slug}`}>عد تنازلي ←</Link></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <p>كل برنامج مع موعد صرفه القادم والقاعدة التي يتبعها كل شهر، وأقربها في الأعلى. اضغط اسم البرنامج لترى العداد التنازلي.</p>
+                <EventList framed>
+                  {scheduleRows.map((row, index) => (
+                    <EventRow
+                      key={row.slug}
+                      tile={row.nextIso ? { iso: row.nextIso, tone: row.days === 0 ? 'now' : index === 0 ? 'next' : 'default' } : { day: '—', month: '' }}
+                      name={<Link href={`/holidays/${row.slug}`}>{row.type}</Link>}
+                      sub={`${row.day}: ${row.rule}`}
+                      chips={[
+                        row.days != null ? (
+                          <StatusChip tone={row.days === 0 ? 'now' : index === 0 ? 'next' : 'info'}>
+                            {row.days === 0 ? 'اليوم' : `بعد ${formatArabicCountGenitive(row.days, 'day')}`}
+                          </StatusChip>
+                        ) : null,
+                      ]}
+                      note={`${row.authority} · ${row.note}`}
+                    />
+                  ))}
+                </EventList>
                 <p style={{ marginTop: 'var(--space-3)', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                   المواعيد أعلاه هي الأنماط الشهرية المعتمدة. في حالات استثنائية (إجازات رسمية، مناسبات
                   وطنية) قد تُصدر الجهات المختصة قرارات بتقديم الصرف. راجع الإعلان الرسمي لكل برنامج

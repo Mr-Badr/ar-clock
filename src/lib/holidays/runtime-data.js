@@ -1,4 +1,5 @@
 import {
+  buildDueDateTokens,
   formatGregorianAr,
   getEventState,
   getNextEventDate,
@@ -9,10 +10,11 @@ import { resolveAllHijriEvents } from '@/lib/hijri-resolver';
 import { getCachedNowIso } from '@/lib/date-utils';
 import { getHolidayRuntimeRecord } from '@/lib/holidays/repository';
 
-export function buildHolidayTokenContext({ event, seo, remaining, gregStr, hijriStr, year, hijriYear }) {
+export function buildHolidayTokenContext({ event, seo, remaining, gregStr, hijriStr, year, hijriYear, targetDate }) {
   return {
     ...event,
     ...seo,
+    ...(targetDate ? buildDueDateTokens(targetDate) : {}),
     year,
     hijriYear,
     nextYear: year + 1,
@@ -77,6 +79,7 @@ export async function resolveHolidayRuntimeData(slug, options = {}) {
     hijriStr,
     year: targetDate.getFullYear(),
     hijriYear: hijriYearNum,
+    targetDate,
   });
 
   return {

@@ -225,6 +225,11 @@
 
 /* Focus-visible keeps its own dedicated ring — the underline alone isn't enough of a focus
    indicator for keyboard users (DESIGN.md: focus must never be removed). */
+/* "اكتشف" group trigger is a <button> (no page of its own); buttons don't inherit font. */
+button.header-nav-link {
+  font-family: inherit;
+}
+
 .header-nav-link:focus-visible {
   outline: 3px solid var(--border-focus);
   outline-offset: 2px;

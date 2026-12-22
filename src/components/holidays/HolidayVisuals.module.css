@@ -1,0 +1,461 @@
+/* Holiday data visuals: date tiles, status chips, summer Gantt, count bars.
+   Flat surfaces, semantic tokens, logical properties (RTL), no gradients,
+   no side stripes, nothing wider than the viewport. */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── Date tile (calendar page) ── */
+.tile {
+  flex: none;
+  width: 3.5rem;
+  min-height: 3.75rem;
+  padding: 0.35rem 0.15rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-default, #232b36);
+  background: var(--bg-surface-2, #151b23);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.tileDay {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text-primary, #e8edf4);
+}
+
+.tileMonth {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-primary, #e8edf4);
+}
+
+.tileWeekday {
+  font-size: 0.68rem;
+  color: var(--text-secondary, #9aa4b2);
+}
+
+.tile_now {
+  background: var(--green-subtle, #031a0c);
+  border-color: var(--green-border, #0a6a2d);
+}
+
+.tile_now .tileDay,
+.tile_now .tileMonth {
+  color: var(--green-text, #52e090);
+}
+
+.tile_next {
+  background: var(--blue-subtle, #071a2e);
+  border-color: var(--blue-muted, #1d4f80);
+}
+
+.tile_next .tileDay,
+.tile_next .tileMonth {
+  color: var(--blue-text, #99ceff);
+}
+
+.tile_passed {
+  background: transparent;
+  border-style: dashed;
+}
+
+.tile_passed .tileDay,
+.tile_passed .tileMonth {
+  color: var(--text-secondary, #9aa4b2);
+}
+
+/* ── Chips: one family, single line, never wraps into an oval ── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 1.6rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-default, #232b36);
+  color: var(--text-secondary, #9aa4b2);
+  white-space: nowrap;
+}
+
+.chip_now {
+  color: var(--green-text, #52e090);
+  border-color: var(--green-border, #0a6a2d);
+  background: var(--green-subtle, #031a0c);
+}
+
+.chip_now::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.chip_next {
+  color: var(--blue-text, #99ceff);
+  border-color: var(--blue-muted, #1d4f80);
+  background: var(--blue-subtle, #071a2e);
+}
+
+.chip_bonus {
+  color: var(--green-text, #52e090);
+  border-color: var(--green-border, #0a6a2d);
+}
+
+.chip_moon {
+  color: var(--amber-text, #ffc865);
+  border-color: var(--amber-border, #7a5410);
+}
+
+/* ── Event list + row (same anatomy everywhere) ── */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.listFramed {
+  padding-inline: var(--space-4, 1rem);
+  border: 1px solid var(--border-default, #232b36);
+  border-radius: 16px;
+  background: var(--bg-surface-1, #10151c);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding-block: 0.85rem;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border-subtle, #1c232d);
+}
+
+.rowBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.rowName {
+  margin: 0;
+  font-size: var(--text-base, 1rem);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary, #e8edf4);
+}
+
+.rowName a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border-default, #232b36);
+  text-underline-offset: 4px;
+}
+
+.rowName a:hover {
+  text-decoration-color: currentColor;
+}
+
+.rowSub {
+  font-size: var(--text-sm, 0.85rem);
+  color: var(--text-secondary, #9aa4b2);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+}
+
+.rowNote {
+  font-size: var(--text-xs, 0.8rem);
+  color: var(--text-secondary, #9aa4b2);
+  line-height: 1.75;
+}
+
+.rowPassed .rowName,
+.rowPassed .rowSub {
+  color: var(--text-secondary, #9aa4b2);
+}
+
+/* ── Summer Gantt ── */
+.gantt {
+  margin: 0;
+  padding: var(--space-3, 0.85rem) var(--space-4, 1rem) var(--space-2, 0.5rem);
+  border: 1px solid var(--border-default, #232b36);
+  border-radius: 16px;
+  background: var(--bg-surface-1, #10151c);
+}
+
+.ganttAxis {
+  display: flex;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border-subtle, #1c232d);
+}
+
+.ganttMonth {
+  flex: none;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary, #9aa4b2);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ganttRows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ganttRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding-block: 0.75rem;
+}
+
+.ganttRow + .ganttRow {
+  border-top: 1px solid var(--border-subtle, #1c232d);
+}
+
+.ganttNames {
+  font-size: var(--text-sm, 0.92rem);
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--text-primary, #e8edf4);
+}
+
+.ganttRange {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #9aa4b2);
+  font-variant-numeric: tabular-nums;
+}
+
+.ganttTrack {
+  position: relative;
+  display: block;
+  height: 0.875rem;
+  margin-top: 0.35rem;
+  border-radius: 999px;
+  background: var(--border-subtle, #1c232d);
+  overflow: hidden;
+}
+
+.ganttGrid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--bg-surface-1, #10151c);
+}
+
+.ganttBar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--amber, #fbb63c);
+}
+
+.ganttToday {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--blue, #5aadff);
+}
+
+/* ── Count bars ── */
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2, 0.5rem) var(--space-4, 1rem);
+  border: 1px solid var(--border-default, #232b36);
+  border-radius: 14px;
+  background: var(--bg-surface-1, #10151c);
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 40%) 1fr auto;
+  align-items: center;
+  column-gap: 0.6rem;
+  min-height: 2.75rem;
+}
+
+.barRow + .barRow {
+  border-top: 1px solid var(--border-subtle, #1c232d);
+}
+
+.barLabel {
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 0;
+  font-size: var(--text-sm, 0.88rem);
+  font-weight: 700;
+  color: var(--text-primary, #e8edf4);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.barLabel:hover {
+  color: var(--blue-text, #99ceff);
+}
+
+.barLabel:focus-visible {
+  outline: 2px solid var(--blue, #5aadff);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.barSub {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--text-secondary, #9aa4b2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  unicode-bidi: isolate;
+}
+
+.barTrack {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--bg-surface-2, #151b23);
+  overflow: hidden;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--blue, #5aadff);
+}
+
+.barValue {
+  font-size: var(--text-sm, 0.88rem);
+  font-weight: 700;
+  color: var(--text-primary, #e8edf4);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .barFill,
+  .ganttBar {
+    transition: opacity 200ms ease-out;
+  }
+}
+
+/* ── Duration bars ── */
+.dur {
+  margin: 0;
+  padding: var(--space-3, 0.85rem) var(--space-4, 1rem) var(--space-1, 0.25rem);
+  border: 1px solid var(--border-default, #232b36);
+  border-radius: 16px;
+  background: var(--bg-surface-1, #10151c);
+}
+
+.dur + .dur {
+  margin-top: var(--space-3, 0.75rem);
+}
+
+.durCaption {
+  font-size: var(--text-base, 1rem);
+  font-weight: 700;
+  color: var(--text-primary, #e8edf4);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle, #1c232d);
+}
+
+.durRows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.durRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-block: 0.75rem;
+}
+
+.durRow + .durRow {
+  border-top: 1px solid var(--border-subtle, #1c232d);
+}
+
+.durHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.15rem 0.75rem;
+}
+
+.durLabel {
+  font-size: var(--text-base, 1rem);
+  font-weight: 700;
+  color: var(--text-primary, #e8edf4);
+}
+
+a.durLabel {
+  text-decoration: underline;
+  text-decoration-color: var(--border-default, #232b36);
+  text-underline-offset: 4px;
+}
+
+a.durLabel:hover {
+  text-decoration-color: currentColor;
+}
+
+.durValue {
+  font-size: var(--text-base, 1rem);
+  font-weight: 800;
+  color: var(--text-primary, #e8edf4);
+  font-variant-numeric: tabular-nums;
+}
+
+.durTrack {
+  display: block;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: var(--border-subtle, #1c232d);
+  overflow: hidden;
+}
+
+.durFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--amber, #fbb63c);
+}
+
+.durSub {
+  font-size: var(--text-sm, 0.85rem);
+  color: var(--text-secondary, #9aa4b2);
+  line-height: 1.6;
+}

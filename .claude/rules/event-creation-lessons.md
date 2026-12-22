@@ -73,6 +73,16 @@ or not at all.
 
 ---
 
+## -3. Hard Rule: check the content inventory before building ANY page (2026-12-20)
+
+`npm run content:inventory -- --check "<Arabic name>" "<other spelling>" "<topic word>"` lists every
+route family (read from src/app), event (name + keywords) and tool page that matches. Regenerate the
+full list with `npm run content:inventory` → `docs/content-inventory.md`. Found the same day: the planned
+"Gulf salaries hub" already existed (`/tools/gulf-finance/gulf-pay-dates`), and "holiday list per country"
+already existed for 29 countries (`/holidays/country/[country]`). Search Arabic names, not slugs.
+
+---
+
 ## 0. Golden Rule: Research BEFORE Writing a Single Line
 
 **Never scaffold an event until you have all of the following:**
@@ -81,7 +91,7 @@ or not at all.
 2. **Primary keyword + 10 secondary + 10+ long-tail** phrases listed with realistic intent analysis
 3. **The clear winning angle** — one sentence: "We beat the current #1 by doing X that they don't do"
 4. **All fact-sourced data** — official source URL for every date rule, payout condition, exception
-5. **Winnability Gate passed (§1.1 of the backlog)** — if we can't realistically reach top 3, we don't build
+5. **Winnability Gate passed (§1.1 of the backlog)** — if there is no realistic chance of the top 5, we don't build (owner, 2026-12-21: competition alone is not a reason to skip high demand)
 
 Skipping any of these means shipping a page that won't rank. The validator will pass but Google won't care.
 

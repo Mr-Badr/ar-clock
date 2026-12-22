@@ -1,8 +1,10 @@
 /**
- * HistoricalTable — Historical dates table for events
- * Shows past and future dates for the event
+ * HistoricalTable — the event's date across consecutive Hijri years
+ * (previous, upcoming, the one after), rendered with the shared holiday
+ * row (date tile + Hijri date + Gregorian date + status chip).
  */
 
+import { EventList, EventRow, StatusChip } from '@/components/holidays/HolidayVisuals';
 import { HIJRI_MONTHS_AR } from '@/lib/holidays-engine';
 import { convertDate } from '@/lib/date-adapter';
 
@@ -16,7 +18,10 @@ function umalquraDate(hijriYear, month, day) {
       toCalendar: 'gregorian',
       method: 'umalqura',
     });
-    return { label: `${c.dayNameAr} ${c.formatted.ar}`, year: c.year };
+    const iso = c.year && c.month && c.day
+      ? `${c.year}-${String(c.month).padStart(2, '0')}-${String(c.day).padStart(2, '0')}`
+      : null;
+    return { label: `${c.dayNameAr} ${c.formatted.ar}`, year: c.year, iso, weekday: c.dayNameAr };
   } catch {
     return null;
   }
@@ -27,14 +32,14 @@ export default function HistoricalTable({ event, hijriYear, currentYear, lead = 
   // hijriYear is the Hijri year of the UPCOMING occurrence (not the current
   // Gregorian year), so each row is converted on its own rather than paired
   // with currentYear, which was off by one year for much of the calendar.
-  const buildRow = (hy, note, fallbackYear) => {
+  const buildRow = (hy, note, fallbackYear, tone) => {
     const d = umalquraDate(hy, event.hijriMonth, event.hijriDay);
-    return { year: `${hy} هـ`, gregorian: d ? d.label : `${fallbackYear}م تقريباً`, note };
+    return { year: `${hy} هـ`, gregorian: d ? d.label : `${fallbackYear}م تقريباً`, iso: d?.iso ?? null, note, tone };
   };
   const rows = event.historicalDates || [
-    buildRow(hijriYear - 1, 'الموعد السابق', currentYear - 1),
-    buildRow(hijriYear, 'الموعد القادم', currentYear),
-    buildRow(hijriYear + 1, 'بعده بسنة (~11 يوماً أبكر)', currentYear + 1),
+    buildRow(hijriYear - 1, 'الموعد السابق', currentYear - 1, 'passed'),
+    buildRow(hijriYear, 'الموعد القادم', currentYear, 'next'),
+    buildRow(hijriYear + 1, 'بعده بسنة (~11 يوماً أبكر)', currentYear + 1, 'default'),
   ];
   const isCurrent = (r) => r.note === 'الموعد القادم' || r.note?.includes('الحالية');
   return (
@@ -47,33 +52,22 @@ export default function HistoricalTable({ event, hijriYear, currentYear, lead = 
           {lead}
         </p>
       ) : null}
-      <div style={{ overflowX: 'auto', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-default)' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }} dir="rtl">
-          <caption className="sr-only">تواريخ {event.name} لعدة سنوات</caption>
-          <thead>
-            <tr style={{ background: 'var(--bg-surface-3)', borderBottom: '1px solid var(--border-default)' }}>
-              {['التاريخ الهجري', 'الميلادي (أم القرى)', 'ملاحظة'].map(h => (
-                <th key={h} scope="col" style={{ padding: 'var(--space-3) var(--space-4)', textAlign: 'right', fontSize: 'var(--text-xs)', fontWeight: 'var(--font-semibold)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 'var(--tracking-wide)' }}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={r.year} style={{
-                background: isCurrent(r) ? 'var(--accent-soft)' : i % 2 === 0 ? 'var(--bg-surface-2)' : 'var(--bg-surface-3)',
-                borderBottom: '1px solid var(--border-subtle)',
-                fontWeight: isCurrent(r) ? 'var(--font-semibold)' : 'var(--font-regular)',
-              }}>
-                <td style={{ padding: 'var(--space-3) var(--space-4)', fontSize: 'var(--text-sm)', color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>{event.hijriDay} {HIJRI_MONTHS_AR[event.hijriMonth]} {r.year}</td>
-                <td style={{ padding: 'var(--space-3) var(--space-4)', fontSize: 'var(--text-sm)', color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>{r.gregorian}</td>
-                <td style={{ padding: 'var(--space-3) var(--space-4)', fontSize: 'var(--text-xs)' }}>
-                  {isCurrent(r) ? <span className="badge badge-accent">{r.note}</span> : <span style={{ color: 'var(--text-muted)' }}>{r.note}</span>}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <EventList framed>
+        {rows.map((r) => {
+          const current = isCurrent(r);
+          const tone = current ? 'next' : r.tone || 'default';
+          return (
+            <EventRow
+              key={r.year}
+              passed={tone === 'passed'}
+              tile={r.iso ? { iso: r.iso, tone } : { day: '—', month: '' }}
+              name={`${event.hijriDay} ${HIJRI_MONTHS_AR[event.hijriMonth]} ${r.year}`}
+              sub={r.gregorian}
+              chips={[r.note ? <StatusChip tone={current ? 'next' : 'info'}>{r.note}</StatusChip> : null]}
+            />
+          );
+        })}
+      </EventList>
       {sourceNote ? (
         <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginTop: 'var(--space-2)' }}>
           {sourceNote}

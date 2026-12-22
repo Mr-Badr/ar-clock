@@ -1,0 +1,181 @@
+/* Region holiday blocks on the country hub (school calendars, provinces). Flat surfaces, semantic vars,
+   no gradients, no side stripes; everything wraps at 390px (no sideways scroll). */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 0.75rem);
+}
+
+.title {
+  font-size: clamp(1.15rem, 3.6vw, 1.5rem);
+  font-weight: 800;
+  color: var(--text-primary, #e8edf4);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.subTitle {
+  font-size: var(--text-base, 1rem);
+  font-weight: 800;
+  color: var(--text-primary, #e8edf4);
+  margin: var(--space-3, 0.75rem) 0 0;
+}
+
+.lead,
+.note {
+  margin: 0;
+  color: var(--text-secondary, #9aa4b2);
+  font-size: var(--text-sm, 0.9rem);
+  line-height: 1.8;
+  max-width: 70ch;
+}
+
+/* ── Local-language region name ── */
+
+.stateDe {
+  white-space: nowrap;
+  font-weight: 400;
+  font-size: var(--text-xs, 0.75rem);
+  color: var(--text-secondary, #9aa4b2);
+  unicode-bidi: isolate;
+}
+
+/* ── Per-state disclosures ── */
+.stateList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 0.5rem);
+}
+
+.state {
+  background: var(--bg-surface-1, #10151c);
+  border: 1px solid var(--border-default, #232b36);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: var(--space-3, 0.85rem) var(--space-4, 1rem);
+  padding-inline-end: 2.6rem;
+  position: relative;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary::after {
+  content: '+';
+  position: absolute;
+  inset-inline-end: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+  color: var(--text-secondary, #9aa4b2);
+}
+
+.state[open] > .summary::after {
+  content: '−';
+  color: var(--green-text, #52e090);
+}
+
+.summary:focus-visible {
+  outline: 2px solid var(--blue, #5aadff);
+  outline-offset: -2px;
+}
+
+.summaryName {
+  font-weight: 800;
+  color: var(--text-primary, #e8edf4);
+}
+
+.summaryNext {
+  font-size: var(--text-xs, 0.8rem);
+  color: var(--text-secondary, #9aa4b2);
+  line-height: 1.7;
+}
+
+.body {
+  padding: 0 var(--space-4, 1rem) var(--space-4, 1rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 0.5rem);
+}
+
+.blockTitle {
+  margin: var(--space-2, 0.5rem) 0 0;
+  font-size: var(--text-sm, 0.9rem);
+  font-weight: 800;
+  color: var(--text-primary, #e8edf4);
+}
+
+.extras {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+  color: var(--text-secondary, #b9c2ce);
+  font-size: var(--text-sm, 0.9rem);
+  line-height: 1.9;
+}
+
+.extras strong {
+  color: var(--text-primary, #e8edf4);
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: var(--text-xs, 0.78rem);
+  color: var(--text-secondary, #8b95a3);
+  line-height: 1.8;
+  max-width: 75ch;
+}
+
+.disclaimer a {
+  color: var(--blue-text, #99ceff);
+}
+
+.links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 0.5rem);
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-default, #232b36);
+  background: var(--bg-surface-1, #10151c);
+  color: var(--text-primary, #e8edf4);
+  font-size: var(--text-sm, 0.88rem);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.links a:hover {
+  border-color: var(--blue, #5aadff);
+}
+
+/* ── Timeline rows: calendar tile + details (school & public holidays) ── */
+
+.summaryStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+.summary {
+  min-height: 2.75rem;
+}

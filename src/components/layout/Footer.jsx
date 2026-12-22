@@ -26,6 +26,15 @@ const LINK_GROUPS = [
     ],
   },
   {
+    heading: 'أدلة وأدوات جديدة',
+    links: [
+      { href: '/cards', label: 'بطاقات التهنئة' },
+      { href: '/tests', label: 'اختبارات الشخصية' },
+      { href: '/learn', label: 'تعلّم اللغات' },
+      { href: '/abroad', label: 'دليل المغتربين' },
+    ],
+  },
+  {
     // Owner, 2026-08-27: "these names is bad, do better namings" — "الشركة" ("the company") is a
     // stiff, literal translation of a generic English footer label; this site isn't a company
     // portal, and none of these 3 links are corporate-identity content. "عن ميقاتنا" names it by

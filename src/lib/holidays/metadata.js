@@ -1,6 +1,7 @@
 import {
   replaceTokens,
 } from '@/lib/holidays-engine';
+import { formatArabicCount } from '@/lib/arabic-count';
 import {
   ensureCountryContextSentence,
   getHolidayCountryContext,
@@ -45,7 +46,7 @@ function buildHolidayTitleTag(rawTitleTag, tokenContext, event) {
 function buildDatePreamble(gregStr, remaining) {
   if (!gregStr || !remaining) return '';
   const { days } = remaining;
-  if (days > 1) return `${gregStr} — يتبقى ${days} يوماً. `;
+  if (days > 1) return `${gregStr} — يتبقى ${formatArabicCount(days, 'day')}. `;
   if (days === 1) return `${gregStr} — يتبقى يوم واحد. `;
   if (days === 0) return `${gregStr} — اليوم هو الموعد. `;
   return '';

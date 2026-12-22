@@ -21,6 +21,8 @@ import RelatedEvents from './RelatedEvents';
 import HolidayInternalLinks from './HolidayInternalLinks';
 import styles from '../HolidaysV4.module.css';
 import { getAffiliateLink } from '@/lib/affiliate-config';
+import { getGiftPicks } from '@/lib/holidays/gift-picks';
+import { FlowerLotus, Handbag, HandPalm, ImageSquare, SprayBottle } from '@phosphor-icons/react/ssr';
 import { getSiteUrl } from '@/lib/site-config';
 import EmbedCodeSnippet from '@/components/shared/EmbedCodeSnippet.client';
 
@@ -135,6 +137,55 @@ function RelatedCalculatorsWidget({ categoryId, countryCode }) {
           </Link>
         ))}
       </div>
+    </section>
+  );
+}
+
+// Amazon gift ideas (src/lib/holidays/gift-picks.js): only for mapped events whose store has an
+// approved Associates tag; otherwise renders nothing. Links are sponsored + disclosed.
+const GIFT_VISUALS = {
+  perfume: { Icon: SprayBottle, tone: 'var(--gold-subtle)', ink: 'var(--gold-text, var(--gold))' },
+  skincare: { Icon: FlowerLotus, tone: 'var(--green-subtle)', ink: 'var(--green-text)' },
+  frame: { Icon: ImageSquare, tone: 'var(--blue-subtle)', ink: 'var(--blue-text)' },
+  massager: { Icon: HandPalm, tone: 'var(--amber-subtle)', ink: 'var(--amber-text)' },
+  bag: { Icon: Handbag, tone: 'var(--red-subtle)', ink: 'var(--red-text)' },
+};
+
+function GiftPicks({ slug }) {
+  const gifts = getGiftPicks(slug);
+  if (!gifts) return null;
+  return (
+    <section style={{ marginBottom: 'var(--space-8)' }} aria-labelledby="gift-picks-h">
+      <h2 id="gift-picks-h" style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--font-bold)', color: 'var(--text-primary)', marginBottom: 'var(--space-2)' }}>
+        {gifts.heading}: 5 أفكار تفرح بها أمك
+      </h2>
+      <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 'var(--leading-relaxed)', marginBottom: 'var(--space-4)' }}>
+        اضغط على أي فكرة لترى الخيارات والأسعار، واطلب قبل الموعد بأسبوع على الأقل حتى تصل الهدية في وقتها.
+      </p>
+      <ul style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: 'var(--space-3)', listStyle: 'none', padding: 0, margin: 0 }}>
+        {gifts.picks.map((pick) => {
+          const visual = GIFT_VISUALS[pick.key] || { Icon: Gift, tone: 'var(--accent-soft)', ink: 'var(--accent)' };
+          const { Icon } = visual;
+          return (
+            <li key={pick.key} style={{ display: 'flex', flexDirection: 'column', background: 'var(--bg-surface-2)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
+              <a href={pick.href} target="_blank" rel="sponsored nofollow noopener noreferrer" tabIndex={-1} aria-hidden="true" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 112, background: visual.tone, color: visual.ink }}>
+                <Icon size={56} weight="duotone" />
+              </a>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', padding: 'var(--space-4)', flexGrow: 1 }}>
+                <h3 style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--font-bold)', color: 'var(--text-primary)', margin: 0 }}>{pick.title}</h3>
+                <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 'var(--leading-relaxed)', margin: 0, flexGrow: 1 }}>{pick.why}</p>
+                <a href={pick.href} target="_blank" rel="sponsored nofollow noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-2)', marginTop: 'var(--space-2)', padding: 'var(--space-3) var(--space-4)', borderRadius: 'var(--radius-md)', background: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)', fontWeight: 'var(--font-bold)', textDecoration: 'none' }}>
+                  شاهد الأسعار على أمازون
+                  <ArrowLeft size={14} aria-hidden="true" />
+                </a>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginTop: 'var(--space-3)' }}>
+        روابط تسويق بالعمولة: إذا اشتريت عبرها نحصل على عمولة صغيرة من أمازون دون أي تكلفة إضافية عليك. As an Amazon Associate we earn from qualifying purchases.
+      </p>
     </section>
   );
 }
@@ -396,15 +447,14 @@ export default function HolidayDetailsSections({
         </section>
       )}
 
+      <GiftPicks slug={slug} />
+
       {hasAboutContent ? (
         <section className={styles.aboutSection} aria-labelledby="holiday-about-heading">
           <div className={styles.sectionHead}>
             <h2 id="holiday-about-heading" className={styles.sectionTitle}>
               {about.heading || `ما الذي يعنيه موعد ${displayTitle}؟`}
             </h2>
-            <p className={styles.sectionLead}>
-              هذا الجزء يضع الموعد في سياقه: لماذا يهم، كيف يقرأه الناس عملياً، ومتى تحتاج التأكد من جهة رسمية قبل اتخاذ قرار.
-            </p>
           </div>
 
           {aboutItems.length > 0 ? (
@@ -532,7 +582,7 @@ export default function HolidayDetailsSections({
         hijriYearNum={hijriYearNum}
       />
 
-      <ReviewMeta authorId="badr" reviewedAt="2026-01-01" />
+      <ReviewMeta authorId="badr" reviewedAt={seo?.seoMeta?.dateModified || undefined} />
 
       {sourcePanelItems.length > 0 && (
         <SourcesPanel sources={sourcePanelItems} />

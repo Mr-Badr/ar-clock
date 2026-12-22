@@ -1,0 +1,130 @@
+.main {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: var(--space-20, 5rem) var(--space-4) var(--space-16, 4rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.breadcrumb a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--text-primary);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Reserves the card's height while the countdown streams in (no layout jump). */
+.fallback {
+  min-height: 24rem;
+  border-radius: var(--radius-xl, 1.25rem);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.cta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--accent-soft) 50%, var(--bg-surface-1));
+  border: 1px solid var(--border-subtle);
+}
+
+.ctaTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+}
+
+.ctaLead {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--text-secondary);
+}
+
+.templateList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.templateChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface-1);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  text-decoration: none;
+  transition: border-color var(--duration-base) var(--ease-default);
+}
+
+.templateChip svg {
+  color: var(--accent);
+}
+
+.templateChip:hover {
+  border-color: var(--accent);
+}
+
+.ctaButton {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-weight: var(--font-bold);
+  text-decoration: none;
+  transition: background var(--duration-base) var(--ease-default);
+}
+
+.ctaButton:hover {
+  background: var(--accent-hover);
+}
+
+.templateChip:focus-visible,
+.ctaButton:focus-visible,
+.breadcrumb a:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .templateChip,
+  .ctaButton {
+    transition: none;
+  }
+}

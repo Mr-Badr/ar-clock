@@ -4,6 +4,10 @@ import { PERSONAL_FINANCE_HUB, PERSONAL_FINANCE_TOOLS } from '@/lib/calculators/
 import { getFinancePageContent } from '@/lib/calculators/finance-page-content';
 import { ALL_RAW_EVENTS } from '@/lib/events';
 import { FEATURED_COUNTDOWN_LINKS } from '@/lib/seo/popular-links';
+import { ABROAD_COUNTRIES, ABROAD_DISCOVERY_ITEMS } from '@/lib/abroad/routes';
+import { LEARN_DISCOVERY_ITEMS } from '@/lib/learn/routes';
+import { TESTS_DISCOVERY_ITEMS } from '@/lib/tests/routes';
+import { CARDS_DISCOVERY_ITEMS } from '@/lib/cards/routes';
 
 const calculatorHubHrefs = new Set(CALCULATOR_HUBS.map((hub) => hub.href));
 const calculatorHubEnrichmentByHref = new Map([[PERSONAL_FINANCE_HUB.href, PERSONAL_FINANCE_HUB]]);
@@ -703,6 +707,29 @@ const COMPANY_ITEMS = [
   }),
 ];
 
+// Kit sections (2026-12-21): /abroad, /learn, /tests, /cards. Items come from each section's
+// routes.js so search stays in step with what is live.
+const KIT_SECTION_HUBS = [
+  { href: '/abroad', title: 'دليل المغتربين العرب', description: 'أدلة عملية بالعربية للعمل والعيش في أوروبا من مصادر رسمية.', queries: ['دليل المغتربين', 'العمل في أوروبا', 'الهجرة إلى أوروبا'] },
+  { href: '/learn', title: 'تعلّم أساسيات الألمانية والفرنسية', description: 'أيام الأسبوع والشهور والأرقام مع النطق بالعربي واختبار قصير.', queries: ['تعلم الألمانية', 'تعلم الفرنسية', 'تعلم اللغات'] },
+  { href: '/tests', title: 'اختبارات الشخصية', description: 'اختبارات شخصية مجانية بالعربية بلا تسجيل ونتيجة فورية.', queries: ['اختبارات شخصية', 'اختبار شخصية', 'تحليل الشخصية'] },
+];
+
+const KIT_SECTION_ITEMS = [
+  ...KIT_SECTION_HUBS.map(({ queries, ...item }) =>
+    buildDirectoryItem({ ...item, kind: 'section' }, { queries, defaultPriority: 60 })),
+  ...ABROAD_COUNTRIES.map((country) =>
+    buildDirectoryItem(
+      { href: country.path, kind: 'section', title: country.h1, description: country.description },
+      { queries: [`العمل في ${country.name}`, `الهجرة إلى ${country.name}`, `المغتربون في ${country.name}`], defaultPriority: 58 },
+    )),
+  ...[...ABROAD_DISCOVERY_ITEMS, ...LEARN_DISCOVERY_ITEMS, ...TESTS_DISCOVERY_ITEMS, ...CARDS_DISCOVERY_ITEMS].map((item) =>
+    buildDirectoryItem(
+      { href: item.href, kind: item.href.split('/').length > 2 ? 'page' : 'section', title: item.title, description: item.description },
+      { queries: Array.isArray(item.queries) ? item.queries : [], supportQueries: item.group ? [item.group] : [], defaultPriority: 62 },
+    )),
+];
+
 export const SITE_DIRECTORY_SECTIONS = [
   {
     id: 'time',
@@ -727,6 +754,12 @@ export const SITE_DIRECTORY_SECTIONS = [
     title: 'المناسبات والعدادات',
     description: 'صفحات العد التنازلي والمواسم والأعياد والصفحات الأكثر زيارة في هذا المسار.',
     items: HOLIDAY_ITEMS,
+  },
+  {
+    id: 'guides-learning',
+    title: 'بطاقات واختبارات ودروس وأدلة',
+    description: 'بطاقات التهنئة باسمك، اختبارات الشخصية، دروس الألمانية والفرنسية، وأدلة المغتربين العرب.',
+    items: KIT_SECTION_ITEMS,
   },
   {
     id: 'company',

@@ -28,6 +28,21 @@ const GREG_MONTHS_AR = [
 ];
 const DAY_NAMES_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
+/**
+ * Title tokens for recurring payments: {{dueMonth}} = "ديسمبر 2026" (month of the
+ * next occurrence, what people type: "راتب ديسمبر"), {{dueDay}} = "الأحد 27 ديسمبر".
+ * Local-date getters, same as nextMonthly() builds the date.
+ */
+export function buildDueDateTokens(targetDate) {
+  const d = new Date(targetDate);
+  if (Number.isNaN(d.getTime())) return { dueMonth: '', dueDay: '' };
+  const month = GREG_MONTHS_AR[d.getMonth() + 1] || '';
+  return {
+    dueMonth: `${month} ${d.getFullYear()}`,
+    dueDay: `${DAY_NAMES_AR[d.getDay()] || ''} ${d.getDate()} ${month}`,
+  };
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
  * YEAR UTILITIES — the core of the dynamic year system
  * ══════════════════════════════════════════════════════════════════════════ */
@@ -103,6 +118,7 @@ export function _resolveEventMetaInternal(ev, targetDate, overrideHijriYear = nu
     formattedDate: greg,
     hijriDate,
     dayName,
+    ...buildDueDateTokens(targetDate),
     countryCode: country?.code || ev._countryCode || '',
     countryName: country?.nameAr || '',
     countryOfficialName: country?.officialNameAr || '',
@@ -370,6 +386,18 @@ function nextFixed(m, d, now) {
   return t;
 }
 
+/** First official date in core.knownDates on or after today (local), or null. */
+function nextKnownDate(knownDates, now) {
+  if (!knownDates || typeof knownDates !== 'object') return null;
+  const today = new Date(now); today.setHours(0, 0, 0, 0);
+  const dates = Object.values(knownDates)
+    .map((iso) => /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso)))
+    .filter(Boolean)
+    .map(([, y, m, d]) => new Date(Number(y), Number(m) - 1, Number(d)))
+    .sort((a, b) => a - b);
+  return dates.find((d) => d >= today) || null;
+}
+
 function nextEstimated(iso, now, ev) {
   const n = new Date(now); n.setHours(0, 0, 0, 0);
   const d = new Date(iso); d.setHours(0, 0, 0, 0);
@@ -390,24 +418,66 @@ function nextEstimated(iso, now, ev) {
 const MONTHLY_WEEKEND_DAYS_BY_COUNTRY = {
   sa: [5, 6], kw: [5, 6], bh: [5, 6], om: [5, 6], eg: [5, 6], jo: [5, 6], dz: [5, 6], iq: [5, 6],
   ae: [6, 0], qa: [6, 0], tn: [6, 0], ma: [6, 0],
-  se: [6, 0], no: [6, 0], de: [6, 0], fr: [6, 0], ca: [6, 0], us: [6, 0],
+  se: [6, 0], no: [6, 0], de: [6, 0], fr: [6, 0], ca: [6, 0], us: [6, 0], at: [6, 0],
 };
-function shiftToLastBusinessDay(date, weekendDays) {
+// Per-event direction when the date lands on a weekend day: core.weekendShift
+// maps a getDay() value to 'next' (move forward to the next business day);
+// unlisted weekend days move back to the last business day (legacy default).
+// Saudi programs differ (verified 2026-12-20, ajel.sa + almaal.org + fund
+// announcements): salary 27 and Citizen Account 10 go Fri→Thu but Sat→Sun;
+// housing support 24 goes Fri/Sat→Sun; pensions go Fri/Sat→Thu.
+function shiftOffWeekend(date, weekendDays, weekendShift) {
   const d = new Date(date);
+  if (!weekendDays.includes(d.getDay())) return d;
+  const step = weekendShift?.[String(d.getDay())] === 'next' ? 1 : -1;
   while (weekendDays.includes(d.getDay())) {
-    d.setDate(d.getDate() - 1);
+    d.setDate(d.getDate() + step);
   }
   return d;
 }
-function nextMonthly(day, now, countryCode) {
-  const n = new Date(now); n.setHours(0, 0, 0, 0);
-  const weekendDays = MONTHLY_WEEKEND_DAYS_BY_COUNTRY[countryCode];
+/**
+ * core.closedDays: public holidays a monthly payment also skips, as 'MM-DD'
+ * (fixed) or 'easter+N' (Easter Sunday offset). A payment day on one moves to
+ * the previous business day, like a weekend (e.g. Austria's Familienbeihilfe
+ * 'by the 8th': 8 Dec is a holiday → 7 Dec).
+ */
+function isClosedDay(date, closedDays) {
+  if (!Array.isArray(closedDays) || !closedDays.length) return false;
+  const mmdd = `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const easter = easterSunday(date.getFullYear());
+  return closedDays.some((entry) => {
+    const m = /^easter([+-]\d+)$/.exec(String(entry));
+    if (!m) return entry === mmdd;
+    const e = new Date(easter); e.setDate(e.getDate() + Number(m[1]));
+    return e.getMonth() === date.getMonth() && e.getDate() === date.getDate();
+  });
+}
 
-  const rawForMonth = (year, month) => {
-    let d = new Date(year, month, day); d.setHours(0, 0, 0, 0);
-    if (d.getDate() !== day) d = new Date(d.getFullYear(), d.getMonth() + 1, 0);
-    return weekendDays ? shiftToLastBusinessDay(d, weekendDays) : d;
-  };
+/**
+ * core.knownDates on a monthly event: { 'YYYY-MM': 'YYYY-MM-DD' } — the official
+ * payment date published for that month (e.g. AMS's yearly table) wins over the rule.
+ */
+function monthlyPayDate(year, month, day, countryCode, weekendShift, closedDays, knownDates) {
+  const weekendDays = MONTHLY_WEEKEND_DAYS_BY_COUNTRY[countryCode];
+  const first = new Date(year, month, 1);
+  const key = `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, '0')}`;
+  const known = knownDates && /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(knownDates[key] || ''));
+  if (known) return new Date(Number(known[1]), Number(known[2]) - 1, Number(known[3]));
+  let d = new Date(year, month, day); d.setHours(0, 0, 0, 0);
+  if (d.getDate() !== day) d = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+  if (!weekendDays) return d;
+  d = shiftOffWeekend(d, weekendDays, weekendShift);
+  // A closed day always moves back, then off any weekend it lands on.
+  for (let guard = 0; guard < 7 && isClosedDay(d, closedDays); guard += 1) {
+    d.setDate(d.getDate() - 1);
+    d = shiftOffWeekend(d, weekendDays, null);
+  }
+  return d;
+}
+
+function nextMonthly(day, now, countryCode, weekendShift, closedDays, knownDates) {
+  const n = new Date(now); n.setHours(0, 0, 0, 0);
+  const rawForMonth = (year, month) => monthlyPayDate(year, month, day, countryCode, weekendShift, closedDays, knownDates);
 
   let d = rawForMonth(n.getFullYear(), n.getMonth());
   // The weekend shift can pull this month's date backward past "now" (e.g.
@@ -539,6 +609,10 @@ export function getNextEventDate(rawEvent, resolvedMap = {}, nowMs = Date.now())
   }
   if (ev.type === 'fixed') return nextFixed(ev.month, ev.day, now);
   if (ev.type === 'estimated') {
+    // Officially published dates win over the yearly rule (e.g. France's
+    // rentrée: 1 Sep 2026, Thu 2 Sep 2027). core.knownDates = { "2027": "2027-09-02" }.
+    const known = nextKnownDate(ev.knownDates, now);
+    if (known) return known;
     // Resolve {{year}} / {{nextYear}} tokens in the date string before parsing.
     // Without this, '{{year}}-06-11' would produce an invalid / year-2002 date.
     if (!ev.date && hasMonthDay(ev)) return nextFixed(ev.month, ev.day, now);
@@ -551,13 +625,24 @@ export function getNextEventDate(rawEvent, resolvedMap = {}, nowMs = Date.now())
       .replace(/\{\{nextYear\}\}/g, String(yr + 1));
     return nextEstimated(resolvedDate, now, ev);
   }
-  if (ev.type === 'monthly') return nextMonthly(ev.day, now, ev._countryCode);
+  if (ev.type === 'monthly') return nextMonthly(ev.day, now, ev._countryCode, ev.weekendShift, ev.closedDays, ev.knownDates);
   if (ev.type === 'quarterly') return nextQuarterly(ev.quarterlyDates || [], now);
   if (ev.type === 'floating') return nextFloating(ev, now);
   if (ev.type === 'easter') return nextEasterOffset(ev.easterOffset || 0, now);
   if (ev.type === 'orthodox-easter') return nextOrthodoxEasterOffset(ev.easterOffset || 0, now);
   if (ev.type === 'weekday-in-range') return nextWeekdayInRange(ev, now);
   return now;
+}
+
+/**
+ * Pay date of a monthly event for one calendar month (monthIndex 0–11, may overflow),
+ * with the same weekend / closed-day / knownDates rules as getNextEventDate.
+ * Returns null for non-monthly events.
+ */
+export function getMonthlyPayDate(rawEvent, year, monthIndex) {
+  const ev = enrichEvent(rawEvent);
+  if (ev.type !== 'monthly') return null;
+  return monthlyPayDate(year, monthIndex, ev.day, ev._countryCode, ev.weekendShift, ev.closedDays, ev.knownDates);
 }
 
 /**

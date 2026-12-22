@@ -1,0 +1,190 @@
+/* Share / save / calendar panel under a personal countdown. Site tokens
+   (follows light/dark mode). Every control ≥ 44px tall. */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-2);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+}
+
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 3.25rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-size: var(--text-md, 1.05rem);
+  font-weight: var(--font-bold);
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background var(--duration-base) var(--ease-default), transform var(--duration-fast, 120ms) var(--ease-default);
+}
+
+.primary:hover {
+  background: var(--accent-hover);
+}
+
+.primary:active {
+  transform: scale(0.985);
+}
+
+.platforms {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+@media (max-width: 420px) {
+  .platforms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.platform {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.875rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface-3);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  font-family: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color var(--duration-base) var(--ease-default), background var(--duration-base) var(--ease-default);
+}
+
+.platform:hover {
+  border-color: var(--border-accent);
+}
+
+.platform[data-platform='whatsapp'] {
+  color: var(--success);
+  background: var(--success-soft);
+  border-color: var(--success-border);
+}
+
+.platform[data-platform='telegram'] {
+  color: var(--blue-text);
+  background: var(--blue-subtle);
+}
+
+.platform[data-active='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface-1);
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color var(--duration-base) var(--ease-default);
+}
+
+.tool:hover {
+  border-color: var(--border-accent);
+}
+
+.tool > svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.tool > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.tool strong {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+}
+
+.tool small {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.tool[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.primary:focus-visible,
+.platform:focus-visible,
+.tool:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-relaxed);
+  color: var(--text-muted);
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary,
+  .platform,
+  .tool {
+    transition: none;
+  }
+  .spin {
+    animation: none;
+  }
+}

@@ -132,8 +132,8 @@ function InfoTable({ caption, rows }) {
       <Table className="table table--compact">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead style={{ width: '45%' }}>{caption.label}</TableHead>
-            <TableHead className="td-col-center" style={{ width: '55%' }}>{caption.value}</TableHead>
+            <TableHead className="whitespace-normal" style={{ width: '45%' }}>{caption.label}</TableHead>
+            <TableHead className="td-col-center whitespace-normal" style={{ width: '55%' }}>{caption.value}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -142,8 +142,8 @@ function InfoTable({ caption, rows }) {
               key={i}
               className="border-b border-[var(--border-subtle)] last:border-0 hover:bg-[var(--bg-surface-2)] transition-colors"
             >
-              <TableCell className="text-secondary text-xs">{row.label}</TableCell>
-              <TableCell className="td-col-center">
+              <TableCell className="text-secondary text-xs whitespace-normal">{row.label}</TableCell>
+              <TableCell className="td-col-center whitespace-normal">
                 {row.value}
                 {row.sub && (
                   <span className="block text-xs text-muted leading-snug mt-0.5" dir="auto">

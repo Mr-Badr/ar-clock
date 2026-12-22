@@ -1,0 +1,127 @@
+{
+  "slug": "mothers-day-germany",
+  "locale": "ar",
+  "capturedAt": "2026-12-21T09:09:01.352Z",
+  "primaryQueries": [
+    "متى عيد الأم في ألمانيا {{year}}",
+    "متى عيد الام في ألمانيا",
+    "كم باقي على عيد الأم في ألمانيا {{year}}",
+    "هدايا عيد الأم في ألمانيا",
+    "تاريخ عيد الأم في ألمانيا",
+    "موعد عيد الأم في ألمانيا {{year}}",
+    "عيد الأم في ألمانيا {{nextYear}}",
+    "هل عيد الأم في ألمانيا عطلة رسمية",
+    "لماذا يختلف موعد عيد الأم في ألمانيا",
+    "Muttertag ألمانيا",
+    "قصة عيد الأم في ألمانيا"
+  ],
+  "competitors": [
+    {
+      "site": "timeanddate.de",
+      "type": "competitor-en",
+      "url": "https://www.timeanddate.com/holidays/germany/mother-day",
+      "focus": [
+        "تواريخ السنوات"
+      ],
+      "gaps": [
+        "لا محتوى عربي"
+      ]
+    },
+    {
+      "site": "de.wikipedia.org",
+      "type": "competitor-en",
+      "url": "https://de.wikipedia.org/wiki/Muttertag",
+      "focus": [
+        "تاريخ مفصل بالألمانية"
+      ],
+      "gaps": [
+        "طويل وبالألمانية، لا يجيب سريعاً عن موعد هذا العام"
+      ]
+    },
+    {
+      "site": "officeholidays.com",
+      "type": "competitor-en",
+      "url": "https://www.officeholidays.com/holidays/germany/mothers-day",
+      "focus": [
+        "التاريخ"
+      ],
+      "gaps": [
+        "بالإنجليزية، بلا نصائح عملية عن إغلاق المحلات يوم الأحد"
+      ]
+    }
+  ],
+  "coverageMatrix": [
+    {
+      "keyword": "متى عيد الأم في ألمانيا {{year}}",
+      "whyItMatters": "الصيغة الأولى في اقتراحات جوجل بالعربية لهذا البلد (Autocomplete 2026-12-20)."
+    },
+    {
+      "keyword": "كم باقي على عيد الأم في ألمانيا {{year}}",
+      "whyItMatters": "نية عداد مباشرة لا تجيب عنها أي صفحة عربية."
+    },
+    {
+      "keyword": "هدايا عيد الأم في ألمانيا",
+      "whyItMatters": "\"هدايا عيد الام\" أعادت 10 اقتراحات من 10 في كل الدول المفحوصة."
+    },
+    {
+      "keyword": "لماذا يختلف موعد عيد الأم في ألمانيا",
+      "whyItMatters": "العربي المقيم يعرف 21 مارس ويتفاجأ بموعد مختلف."
+    },
+    {
+      "keyword": "هل عيد الأم في ألمانيا عطلة رسمية",
+      "whyItMatters": "سؤال عملي عن الدوام والمدارس."
+    },
+    {
+      "keyword": "تاريخ عيد الأم في ألمانيا",
+      "whyItMatters": "صيغة بديلة شائعة."
+    },
+    {
+      "keyword": "عيد الأم في ألمانيا {{nextYear}}",
+      "whyItMatters": "بحث مبكر عن السنة التالية."
+    },
+    {
+      "keyword": "قصة عيد الأم في ألمانيا",
+      "whyItMatters": "محتوى سياقي يميّز الصفحة عن جداول التواريخ."
+    }
+  ],
+  "keywordGaps": [
+    "لا توجد صفحة عربية تجيب عن موعد عيد الأم في ألمانيا مع عداد حي",
+    "الصفحات الأجنبية لا تشرح الفرق عن 21 مارس",
+    "لا نصائح عن إغلاق المحلات يوم الأحد",
+    "لا ربط بين الموعد المحلي وموعد الأم في البلد الأصلي",
+    "لا شرح لقاعدة الحساب بلغة بسيطة",
+    "لا إجابة صريحة عن كونه ليس عطلة رسمية",
+    "لا قسم هدايا بالعربية مرتبط بالبلد",
+    "لا جدول سنوات قادمة بالعربية"
+  ],
+  "unansweredQuestions": [
+    "متى يقع هذا العام بالضبط؟",
+    "لماذا لا يكون في 21 مارس؟",
+    "هل هو يوم عطلة؟",
+    "متى أشتري الهدية والمحلات مغلقة الأحد؟",
+    "هل أحتفل بالموعدين؟",
+    "متى يقع السنة القادمة؟"
+  ],
+  "differentiationIdeas": [
+    "عداد حي مع القاعدة في سطر واحد",
+    "قسم مخصص للعائلات التي أمها في بلد عربي (21 مارس)",
+    "نصيحة الشراء قبل الأحد",
+    "روابط إلى أعياد الأم في الدول الأخرى",
+    "قصة اليوم المحلية باختصار"
+  ],
+  "factSources": [
+    {
+      "label": "Wikipedia (de) — Muttertag",
+      "url": "https://de.wikipedia.org/wiki/Muttertag"
+    },
+    {
+      "label": "Bergische Universität Wuppertal — Einführung des Muttertags (1923)",
+      "url": "https://www.uni-wuppertal.de/en/transfer/science-communication/jahr100wissen-/-100-years-ago/2023/einfuehrung-des-muttertags/"
+    },
+    {
+      "label": "timeanddate — Muttertag",
+      "url": "https://www.timeanddate.com/holidays/germany/mother-day"
+    }
+  ],
+  "notes": "تحقق 2026-12-20 عبر WebSearch: القاعدة (الأحد الثاني من مايو) مؤكدة من المصادر المذكورة. الطلب: Google Autocomplete (hl=ar) أعاد \"متى عيد الام في ألمانيا\" ضمن الاقتراحات."
+}

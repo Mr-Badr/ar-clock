@@ -1,0 +1,752 @@
+/*
+ * Big Five test island. Mobile first (375px): one column, full-width 52px answer buttons.
+ * Tokens only (src/app/styles/base.css); no gradients, no stripes, no letter-spacing.
+ * One accent (var(--accent)) carries progress, the chosen answer and the result bars.
+ */
+
+.root {
+  container-type: inline-size;
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  margin-inline: auto;
+  padding: var(--space-5);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  background: var(--bg-surface-1);
+}
+
+@media (min-width: 48rem) {
+  .root {
+    padding: var(--space-8);
+  }
+}
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.primaryButton,
+.secondaryButton,
+.ghostButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 48px;
+  padding-inline: var(--space-6);
+  border-radius: var(--radius-full);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primaryButton {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.primaryButton:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.secondaryButton {
+  border: 1px solid var(--border-accent);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+.ghostButton {
+  border: 1px solid var(--border-default);
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.ghostButton:hover,
+.secondaryButton:hover {
+  border-color: var(--accent);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled,
+.ghostButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible,
+.ghostButton:focus-visible,
+.option:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-focus);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Phone: every action full width (the WhatsApp action is a link, so not only buttons). */
+@container (max-width: 26rem) {
+  .actions > * {
+    flex: 1 1 100%;
+  }
+}
+
+/* Phone: the result nests cards inside the test card; trim the outer padding so text keeps width. */
+@media (max-width: 30rem) {
+  .root {
+    padding: var(--space-4);
+  }
+
+  .shareBox {
+    padding: var(--space-4);
+  }
+}
+
+/* ── Question step ───────────────────────────────────────── */
+.step {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.progressRow {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.progressText {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.progressTrack {
+  block-size: 6px;
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.progressFill {
+  block-size: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+
+.prompt {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.question {
+  margin: 0;
+  min-block-size: 3.2em; /* keeps the buttons from jumping between one- and two-line statements */
+  color: var(--text-primary);
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-snug);
+}
+
+@media (min-width: 48rem) {
+  .question {
+    font-size: var(--text-xl);
+  }
+}
+
+.options {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 52px;
+  inline-size: 100%;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-1);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-base);
+  text-align: start;
+  cursor: pointer;
+}
+
+/* Hover only where a real pointer hovers: on touch the tapped spot stays "hovered" and the next
+   statement would show answer 1 highlighted. */
+@media (hover: hover) {
+  .option:hover {
+    border-color: var(--border-accent);
+    background: var(--accent-soft);
+  }
+}
+
+/* Focus parks here after a tap only (so a screen reader reads the new statement). */
+.question:focus,
+.question:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.option[data-checked] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: var(--font-bold);
+}
+
+.optionKey {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+}
+
+.option[data-checked] .optionKey {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.navRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.keysHint {
+  display: none;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .keysHint {
+    display: block;
+  }
+}
+
+.milestone {
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+}
+
+/* ── Intro ───────────────────────────────────────────────── */
+.intro {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+  padding-block: var(--space-6);
+  text-align: center;
+}
+
+.introKicker {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+}
+
+.introTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-extrabold);
+  line-height: var(--leading-tight);
+}
+
+.introFacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+}
+
+.dot {
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+}
+
+.bigButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  max-inline-size: 22rem;
+  min-block-size: 60px;
+  margin-block-start: var(--space-2);
+  padding-inline: var(--space-8);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font: inherit;
+  font-size: var(--text-lg);
+  font-weight: var(--font-extrabold);
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+}
+
+.bigButton:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.bigButton:focus-visible,
+.textButton:focus-visible,
+.traitSummaryRow:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 3px;
+}
+
+.introActions {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  inline-size: 100%;
+}
+
+.introNote {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ── Result ──────────────────────────────────────────────── */
+.result {
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* Per-trait colour families (token names from BIG_FIVE_FACTOR_INFO.color). */
+:is(.barRow, .trait)[data-color='amber'] { --trait: var(--amber); --trait-soft: var(--amber-subtle); --trait-ink: var(--amber-text); }
+:is(.barRow, .trait)[data-color='green'] { --trait: var(--green); --trait-soft: var(--green-subtle); --trait-ink: var(--green-text); }
+:is(.barRow, .trait)[data-color='blue'] { --trait: var(--blue); --trait-soft: var(--blue-subtle); --trait-ink: var(--blue-text); }
+:is(.barRow, .trait)[data-color='violet'] { --trait: color-mix(in oklch, var(--blue) 55%, var(--red)); --trait-soft: color-mix(in oklch, var(--blue-subtle) 55%, var(--red-subtle)); --trait-ink: color-mix(in oklch, var(--blue-text) 55%, var(--red-text)); }
+:is(.barRow, .trait)[data-color='gold'] { --trait: var(--gold); --trait-soft: var(--gold-subtle); --trait-ink: var(--gold-text); }
+
+.portrait {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--bg-surface-1));
+  text-align: center;
+}
+
+.portraitKicker {
+  justify-self: center;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+}
+
+.portraitName {
+  margin: var(--space-2) 0 0;
+  color: var(--text-primary);
+  font-size: clamp(2rem, 9cqi, 3rem);
+  font-weight: var(--font-black);
+  line-height: var(--leading-tight);
+}
+
+/* Focus lands here programmatically so screen readers start at the result; no ring needed. */
+.portraitName:focus,
+.portraitName:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.portraitTagline {
+  margin: 0 auto;
+  max-inline-size: 34ch;
+  color: var(--text-secondary);
+  font-size: var(--text-lg);
+  line-height: var(--leading-relaxed);
+}
+
+.resultIntro {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+
+.bars {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barRow {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.barHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.barName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
+}
+
+.traitChip {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--radius-full);
+  background: var(--trait-soft, var(--accent-soft));
+  color: var(--trait-ink, var(--accent));
+}
+
+.barValue {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.barNumber {
+  color: var(--text-primary);
+  font-size: var(--text-xl);
+  font-weight: var(--font-black);
+  font-variant-numeric: tabular-nums;
+}
+
+.barBand {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+}
+
+.barTrack {
+  block-size: 14px;
+  border-radius: var(--radius-full);
+  background: var(--trait-soft, var(--bg-surface-2));
+  overflow: hidden;
+}
+
+.barTrack[data-variant='friend'] {
+  flex: 1;
+  block-size: 6px;
+  background: var(--bg-surface-2);
+}
+
+.barFill {
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--trait, var(--accent));
+}
+
+.barTrack[data-variant='friend'] .barFill {
+  background: var(--text-muted);
+}
+
+.friendRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.friendLabel {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.shareBox {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--bg-surface-2);
+}
+
+.shareTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
+}
+
+.status {
+  margin: 0;
+  min-block-size: 1.5em;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.textButton {
+  justify-self: center;
+  min-block-size: 44px;
+  padding-inline: var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* ── Trait cards (expandable) ────────────────────────────── */
+.details {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.detailsTitle {
+  margin: 0 0 var(--space-1);
+  color: var(--text-primary);
+  font-size: var(--text-lg);
+  font-weight: var(--font-extrabold);
+}
+
+.trait {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--bg-surface-1);
+}
+
+.trait[open] {
+  border-color: var(--border-default);
+  background: color-mix(in srgb, var(--trait-soft, var(--accent-soft)) 30%, var(--bg-surface-1));
+}
+
+.traitSummaryRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 64px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-xl);
+  cursor: pointer;
+  list-style: none;
+}
+
+.traitSummaryRow::-webkit-details-marker {
+  display: none;
+}
+
+.traitHead {
+  display: grid;
+  flex: 1;
+  gap: var(--space-0-5);
+  min-inline-size: 0;
+}
+
+.traitKicker {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+}
+
+.traitTitle {
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-snug);
+}
+
+/* Plus that turns into minus: two bars, no icon font. */
+.traitToggle {
+  position: relative;
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-2);
+}
+
+.traitToggle::before,
+.traitToggle::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 0.75rem;
+  block-size: 2px;
+  margin-block-start: -1px;
+  margin-inline-start: -0.375rem;
+  border-radius: var(--radius-full);
+  background: var(--text-secondary);
+}
+
+.traitToggle::after {
+  transform: rotate(90deg);
+}
+
+.trait[open] .traitToggle::after {
+  transform: rotate(0deg);
+}
+
+.traitBody {
+  display: grid;
+  gap: var(--space-4);
+  padding: 0 var(--space-4) var(--space-5);
+}
+
+.traitSummary {
+  margin: 0;
+  max-inline-size: 65ch;
+  color: var(--text-primary);
+  line-height: var(--leading-relaxed);
+}
+
+.traitLists {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@container (min-width: 32rem) {
+  .traitLists {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.listTitle {
+  margin: 0 0 var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  gap: var(--space-2);
+  line-height: var(--leading-normal);
+}
+
+.list li::before {
+  flex: none;
+  inline-size: 1em;
+  font-weight: var(--font-bold);
+  text-align: center;
+}
+
+.list[data-tone='do'] li::before {
+  content: '✓';
+  color: var(--green-text);
+}
+
+.list[data-tone='watch'] li::before {
+  content: '!';
+  color: var(--amber-text);
+}
+
+.contexts {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.contexts > div {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-1);
+}
+
+.contexts dt {
+  margin-block-end: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+}
+
+.contexts dd {
+  margin: 0;
+  color: var(--text-primary);
+  line-height: var(--leading-relaxed);
+}
+
+/* ── Motion (opt-in only) ────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .progressFill {
+    transition: inline-size var(--duration-base) var(--ease-out);
+  }
+
+  /* Bars grow one after another (delay set per row in ResultView). */
+  .barFill {
+    transition: inline-size 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--bar-delay, 0ms);
+  }
+
+  .option,
+  .traitToggle::after {
+    transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  }
+
+  .step {
+    animation: stepIn var(--duration-base) var(--ease-out);
+  }
+
+  .portrait {
+    animation: stepIn 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

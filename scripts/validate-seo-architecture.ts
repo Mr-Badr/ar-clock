@@ -11,6 +11,10 @@ import { ALL_RAW_EVENTS } from '@/lib/events';
 import { ALL_GUIDES } from '@/lib/guides/data';
 import { SITE_DESCRIPTION, SITE_HOME_TITLE, SITE_TITLE } from '@/lib/site-config';
 import { INTENT_PATHWAYS } from '@/lib/site/intent-pathways';
+import { ABROAD_SEO_ROUTES } from '@/lib/abroad/routes';
+import { LEARN_SEO_ROUTES } from '@/lib/learn/routes';
+import { TESTS_SEO_ROUTES } from '@/lib/tests/routes';
+import { CARDS_SEO_ROUTES } from '@/lib/cards/routes';
 import {
   GREGORIAN_CALENDAR_INDEXABLE_RANGE,
   HIJRI_CALENDAR_INDEXABLE_RANGE,
@@ -42,6 +46,9 @@ const INTENTIONALLY_NON_INDEXABLE_PAGE_ROUTES = new Map([
   ['/search', 'src/app/search/page.jsx'],
   ['/embed/calculators/[slug]', 'src/app/embed/calculators/[slug]/page.jsx'],
   ['/embed/countdown/[slug]', 'src/app/embed/countdown/[slug]/page.jsx'],
+  // User-created countdowns (the countdown is encoded in the URL) — unlimited
+  // personal URLs, noindex,follow; the indexable page is /countdown.
+  ['/countdown/c/[code]', 'src/app/countdown/c/[code]/page.jsx'],
 ]);
 
 const REQUIRED_SEGMENT_GUARDS = [
@@ -66,6 +73,11 @@ const REQUIRED_SEGMENT_GUARDS = [
   { route: '/time-now/[country]/[city]', dir: 'src/app/time-now/[country]/[city]' },
   { route: '/time-difference', dir: 'src/app/time-difference' },
   { route: '/time-difference/[from]/[to]', dir: 'src/app/time-difference/[from]/[to]' },
+  // Kit sections (2026-12-21).
+  { route: '/abroad', dir: 'src/app/abroad' },
+  { route: '/learn', dir: 'src/app/learn' },
+  { route: '/tests', dir: 'src/app/tests' },
+  { route: '/cards', dir: 'src/app/cards' },
   // '/calculators/building/[country]' removed 2026-08-04 — consolidated into the single
   // /tools/construction/build-cost country selector (all 14 countries), old dynamic segment
   // deleted and redirected.
@@ -285,6 +297,10 @@ const COVERAGE_SAMPLE_PATHS = uniqueValues([
   ...CALCULATOR_ROUTES.map((route) => route.href),
   ...ALL_GUIDES.map((guide) => guide.href),
   ...ALL_RAW_EVENTS.map((event) => `/holidays/${event.slug}`),
+  ...ABROAD_SEO_ROUTES.map((route) => route.path),
+  ...LEARN_SEO_ROUTES.map((route) => route.path),
+  ...TESTS_SEO_ROUTES.map((route) => route.path),
+  ...CARDS_SEO_ROUTES.map((route) => route.path),
 ]);
 
 function assertUnique(label: string, values: readonly string[], errors: string[]) {

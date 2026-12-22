@@ -1,0 +1,191 @@
+/* /countdown page-only pieces. Everything else comes from DateRoutePage.module.css. */
+
+.narrow {
+  max-width: 46rem;
+}
+
+/* Keeps #countdown-create / #my-countdowns below the fixed navbar when jumped to. */
+.anchorTarget {
+  scroll-margin-top: 5.5rem;
+}
+
+.anchorTarget :global(#my-countdowns) {
+  scroll-margin-top: 5.5rem;
+}
+
+/* Section H2s stay smaller than the compact hero H1 at every width
+   (the shared .sectionTitle is 2.5rem — larger than this page's H1 on phones). */
+.sectionHeading {
+  margin: 0;
+  font-size: clamp(1.3rem, 1rem + 1.4vw, 1.6rem);
+  font-weight: var(--font-extrabold, 800);
+  line-height: 1.4;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.panelHeading {
+  max-width: 34rem;
+  margin: 0 auto var(--space-5);
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+}
+
+@media (min-width: 60rem) {
+  .panelHeading {
+    max-width: 58rem;
+  }
+}
+
+.sharedStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* ── Template cards (whole card is the link; prefill the form) ── */
+.templateGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--space-3);
+}
+
+.templateGrid > li {
+  display: flex;
+}
+
+.templateCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-1);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--duration-base) var(--ease-default), transform var(--duration-base) var(--ease-default);
+}
+
+.templateCard:hover {
+  border-color: var(--border-accent);
+  transform: translateY(-2px);
+}
+
+.templateCard:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* Icon chip carries the template's color (no border stripes — arabic-rtl.md). */
+.templateIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-full);
+  background: var(--blue-subtle);
+  color: var(--blue-text);
+}
+
+.templateIcon[data-tone='rose'] { background: var(--red-subtle); color: var(--red-text); }
+.templateIcon[data-tone='violet'] { background: var(--accent-alt-soft); color: var(--accent-alt); }
+.templateIcon[data-tone='sky'] { background: var(--blue-subtle); color: var(--blue-text); }
+.templateIcon[data-tone='amber'] { background: var(--amber-subtle); color: var(--amber-text); }
+.templateIcon[data-tone='emerald'] { background: var(--green-subtle); color: var(--green-text); }
+.templateIcon[data-tone='paper'],
+.templateIcon[data-tone='night'] { background: var(--bg-surface-3); color: var(--text-primary); }
+
+.templateTitle {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+}
+
+.templateBody {
+  margin: 0;
+  flex: 1;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--text-secondary);
+}
+
+.templateCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--accent);
+}
+
+/* ── Features: a plain bulleted list ── */
+.featureList {
+  margin: var(--space-4) 0 0;
+  padding-inline-start: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  color: var(--text-secondary);
+}
+
+.featureList strong {
+  color: var(--text-primary);
+}
+
+/* ── Public event countdowns ── */
+.eventsLead {
+  margin: var(--space-2) 0 var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.eventLinks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-2);
+}
+
+.eventLinks a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  text-decoration: none;
+}
+
+.eventLinks a:hover {
+  border-color: var(--border-accent);
+}
+
+.eventLinks a:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .templateCard {
+    transition: none;
+  }
+  .templateCard:hover {
+    transform: none;
+  }
+}

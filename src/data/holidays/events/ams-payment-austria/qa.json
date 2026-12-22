@@ -1,0 +1,18 @@
+{
+  "slug": "ams-payment-austria",
+  "publishStatus": "published",
+  "checks": {
+    "contentReady": true,
+    "factChecked": true,
+    "schemaValid": true,
+    "seoValidated": true,
+    "hasHardcodedYear": false
+  },
+  "notes": [
+    "قاعدة الدفع بأثر رجعي ونطاق البنك والبريد وحالات التأخير تم التحقق منها من صفحة Auszahlungstermine الرسمية على ams.at.",
+    "نسبة 55% لـ Arbeitslosengeld وفترة 52 أسبوعاً لـ Notstandshilfe من الأسئلة الشائعة الرسمية لـ AMS؛ لم تُنشر نسبة Notstandshilfe ولا أي مبالغ.",
+    "لم تُغطَّ Sozialhilfe (جهة مختلفة بلا موعد رسمي موحد)؛ ذُكرت في سؤال واحد فقط للتمييز.",
+    "تواريخ knownDates في core تعكس تاريخ التحويل البنكي الرسمي حسب شهر الوصول."
+  ],
+  "updatedAt": "2026-12-20T00:00:00.000Z"
+}

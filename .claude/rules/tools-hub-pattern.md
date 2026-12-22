@@ -40,4 +40,4 @@ support content for the tools, not the headline of the category, so they sit las
 `/tools/electrical` was migrated to this pattern 2026-08-01. `/tools/plumbing` still needs the same
 migration (it's currently 4 guide-v2 cards, no calculators yet — once it gets its own dot-list
 rebuild, keep the guide group as the only group until real calculator-shaped keyword demand is
-found for it, per the research-first rule in `docs/PLAN.md`).
+found for it, per the research-first rule in skill `opportunity-evaluation`).

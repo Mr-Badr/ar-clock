@@ -17,6 +17,7 @@ import { getCachedNowIso } from '@/lib/date-utils';
 import { getSiteUrl } from '@/lib/site-config';
 import { buildDateKeywords } from '@/lib/seo/section-search-intent';
 import { logger, serializeError } from '@/lib/logger';
+import { EventList, EventRow, StatusChip } from '@/components/holidays/HolidayVisuals';
 
 const BASE_URL = getSiteUrl();
 
@@ -284,41 +285,24 @@ async function HijriMonthsDynamicContent() {
               </p>
             </div>
 
-            <div className="table-wrapper" dir="rtl">
-              <table className="table table--compact">
-                <caption className="sr-only">ترتيب الشهور الهجرية مع المعنى وعدد الأيام</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">الاسم</th>
-                    <th scope="col">سبب التسمية</th>
-                    <th scope="col">من الأشهر الحرم؟</th>
-                    <th scope="col">عدد الأيام {hijri ? `(${hijri.year} هـ)` : ''}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {MONTHS_INFO.map((month) => {
-                    const isCurrent = hijri?.month === month.number;
-                    return (
-                      <tr key={month.number} aria-current={isCurrent ? 'date' : undefined}>
-                        <td className={isCurrent ? 'td-accent' : undefined}>{month.number}</td>
-                        <td className={isCurrent ? 'td-accent' : undefined}>
-                          <span className="flex flex-wrap items-center gap-2">
-                            {isCurrent && <span className="badge badge-accent">الشهر الحالي</span>}
-                            <span>{month.name}</span>
-                          </span>
-                        </td>
-                        <td className={isCurrent ? 'td-accent' : undefined}>{month.meaning}</td>
-                        <td className={isCurrent ? 'td-accent' : undefined}>{month.isSacred ? 'نعم' : 'لا'}</td>
-                        <td className={isCurrent ? 'td-accent' : undefined}>
-                          {yearMonthDays[month.number - 1] || '—'} يوماً
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <EventList framed>
+              {MONTHS_INFO.map((month) => {
+                const isCurrent = hijri?.month === month.number;
+                const days = yearMonthDays[month.number - 1];
+                return (
+                  <EventRow
+                    key={month.number}
+                    tile={{ day: month.number, month: days ? `${days} يوماً` : '', tone: isCurrent ? 'now' : 'default' }}
+                    name={month.name}
+                    chips={[
+                      isCurrent ? <StatusChip tone="now">الشهر الحالي</StatusChip> : null,
+                      month.isSacred ? <StatusChip tone="moon">من الأشهر الحرم</StatusChip> : null,
+                    ]}
+                    note={month.meaning}
+                  />
+                );
+              })}
+            </EventList>
           </section>
 
           <section className="date-stat-grid mb-8">

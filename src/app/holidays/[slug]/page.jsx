@@ -28,6 +28,10 @@ import CountryDatesSection, { CountryDatesSectionFallback } from './CountryDates
 import RelatedEventsBubbles from './RelatedEventsBubbles';
 import SeasonTimeline from './SeasonTimeline';
 import HijriMonthNow from './HijriMonthNow';
+import HijriStatusLine from './HijriStatusLine';
+import RamadanFastingHours from './RamadanFastingHours';
+import SchoolZonesSection from './SchoolZonesSection';
+import { DATE_REFERENCE_TZ, localDateIn } from '@/lib/country-hijri-today';
 import { featureFlags } from '@/lib/feature-flags';
 import { getHolidayMetadata } from '@/lib/holidays/metadata';
 import { getHolidayPageCriticalData } from '@/lib/holidays/page-data';
@@ -132,6 +136,15 @@ export default async function HolidayPage({ params }) {
     schemas: { evSchema, wpSchema, faqSchema, bcSchema, articleSchema, eventSeriesSchema },
   } = data;
   const displayTitle = pageModel.meta.displayTitle || pageModel.hero.title || event.name;
+  // Hijri events: per-country start dates are the unique data; they sit right
+  // after the season timeline instead of below the long explainer.
+  const isHijriEvent = event.type === 'hijri';
+  const hijriMonth = event.hijriMonth ?? event.core?.hijriMonth;
+  const countryDates = (
+    <Suspense fallback={<CountryDatesSectionFallback title={displayTitle} />}>
+      <CountryDatesSection slug={slug} title={displayTitle} event={event} />
+    </Suspense>
+  );
   const pageClassName = featureFlags.holidaysSectionizedUi ? 'bg-base holidays-page-v2' : 'bg-base';
 
   return (
@@ -315,10 +328,29 @@ export default async function HolidayPage({ params }) {
           )}
         </div>
 
+        {isHijriEvent && remaining.days >= 0 ? (
+          <HijriStatusLine
+            hijriMonth={hijriMonth}
+            hijriYear={hijriYearNum}
+            todayIso={localDateIn(DATE_REFERENCE_TZ, nowIso)}
+            targetIso={targetDate.toISOString().slice(0, 10)}
+            updatedAt={seo?.seoMeta?.dateModified}
+            hasCountryTable
+          />
+        ) : null}
+
         {IMSAKIYA_LINK_SLUGS.has(slug) ? <MyCityImsakiyaLink /> : null}
 
         {/* ── RAMADAN SEASON TIMELINE — Sha'ban → Eid key dates (season slugs only) ── */}
         <SeasonTimeline slug={slug} hijriYear={hijriYearNum} />
+
+        {isHijriEvent ? countryDates : null}
+
+        {slug === 'ramadan' ? (
+          <RamadanFastingHours hijriYear={hijriYearNum} gregorianYear={targetDate.getUTCFullYear()} />
+        ) : null}
+
+        <SchoolZonesSection slug={slug} nowIso={nowIso} />
 
         {/* ── SHARE BAR — WhatsApp · Telegram · X · Facebook · Copy ──────── */}
         <ShareBar
@@ -354,11 +386,7 @@ export default async function HolidayPage({ params }) {
           pageModel={pageModel}
           hijriYearNum={hijriYearNum}
           currentYear={currentYear}
-          countryDatesSlot={(
-            <Suspense fallback={<CountryDatesSectionFallback title={displayTitle} />}>
-              <CountryDatesSection slug={slug} title={displayTitle} event={event} />
-            </Suspense>
-          )}
+          countryDatesSlot={isHijriEvent ? null : countryDates}
         />
 
         </main>

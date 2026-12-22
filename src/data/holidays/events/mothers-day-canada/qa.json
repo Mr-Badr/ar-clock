@@ -1,0 +1,17 @@
+{
+  "slug": "mothers-day-canada",
+  "publishStatus": "published",
+  "checks": {
+    "contentReady": true,
+    "factChecked": true,
+    "schemaValid": true,
+    "seoValidated": true,
+    "hasHardcodedYear": false
+  },
+  "notes": [
+    "Rule verified 2026-12-20 via WebSearch + sources in research.json: الأحد الثاني من مايو.",
+    "Single-country event, aliasSlugs [] (base_country_leakage).",
+    "Not a statutory holiday: stated in FAQ."
+  ],
+  "updatedAt": "2026-12-21T09:09:33.679Z"
+}

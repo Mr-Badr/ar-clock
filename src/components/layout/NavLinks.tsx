@@ -4,17 +4,20 @@ import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import type { ElementType } from "react";
 import {
+  AirplaneTilt,
   ArrowsCounterClockwise,
   ArrowsLeftRight,
+  Brain,
   Calendar,
   CalendarDots,
   CaretDown,
+  Compass,
+  Gift,
   Globe,
   Moon,
   Sun,
+  Translate,
 } from "@phosphor-icons/react/ssr";
-
-import ToolsNavButton from "./ToolsNavButton";
 
 // ─────────────────────────────────────────────────
 // Generic nav types
@@ -27,37 +30,41 @@ type SubLink = {
   description?: string;
 };
 
+// A link with `sublinks` but no `href` is a group (e.g. "اكتشف"): it has no page of its own,
+// so its trigger is a button that toggles the panel and the panel has no "استعرض الكل" link.
 type NavLink = {
-  href: string;
+  href?: string;
+  id?: string;
   label: string;
   sublinks?: SubLink[];
   panelDescription?: string;
   panelIcon?: string;
-  cta?: boolean;
 };
 
 const ICONS: Record<string, ElementType> = {
+  AirplaneTilt,
   ArrowsCounterClockwise,
   ArrowsLeftRight,
+  Brain,
   Calendar,
   CalendarDots,
+  Compass,
+  Gift,
   Globe,
   Moon,
   Sun,
+  Translate,
 };
 
-// The "الحاسبات" mega menu (CALC_CATEGORIES + CalculatorMegaMenu) was removed 2026-08-09
-// (owner directive: no more calculators dropdown in the navbar — keep just the single
-// "/tools" link so users land on the real hub page and browse from there). No NAV_LINKS
-// entry has both href "/tools" and a `sublinks` array anymore — see header.jsx.
+// The "الحاسبات" mega menu was removed 2026-08-09 (owner): "/tools" is a single plain link.
 
 // ─────────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────────
 
-function getMegaMenuAlignment(href: string): "right" | "center" | "left" {
-  if (href === "/date") return "right";
-  if (href === "/tools") return "center";
+function getMegaMenuAlignment(key: string): "right" | "center" | "left" {
+  if (key === "/date") return "right";
+  if (key === "discover") return "left";
   return "center";
 }
 
@@ -104,19 +111,14 @@ export default function NavLinks({ links }: { links: NavLink[] }) {
     <ul className="header-nav-list" dir="rtl">
       {links.map((link) => {
         const PanelIcon = getIcon(link.panelIcon);
-        const isOpen = openHref === link.href;
-
-        if (link.cta) {
-          return (
-            <li key={link.href} className="header-nav-item header-nav-item--cta">
-              <ToolsNavButton />
-            </li>
-          );
-        }
+        const key = link.href ?? link.id ?? link.label;
+        const isOpen = openHref === key;
+        const panelId = `nav-panel-${key.replace(/[^a-z0-9]/gi, "") || "group"}`;
 
         if (!link.sublinks?.length) {
+          if (!link.href) return null;
           return (
-            <li key={link.href} className="header-nav-item">
+            <li key={key} className="header-nav-item">
               <Link href={link.href} prefetch className="header-nav-link">
                 {link.label}
                 <span className="header-nav-underline" aria-hidden="true" />
@@ -127,32 +129,53 @@ export default function NavLinks({ links }: { links: NavLink[] }) {
 
         return (
           <li
-            key={link.href}
+            key={key}
             className="header-nav-item header-nav-item--has-panel"
-            onMouseEnter={() => openPanel(link.href)}
+            onMouseEnter={() => openPanel(key)}
             onMouseLeave={scheduleClose}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) closeNow();
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") closeNow();
+            }}
           >
-            <Link
-              href={link.href}
-              prefetch
-              className="header-nav-link header-nav-link--trigger"
-              aria-haspopup="true"
-              aria-expanded={isOpen}
-            >
-              {link.label}
-              <CaretDown className="header-nav-caret" size={14} weight="bold" aria-hidden="true" />
-              <span className="header-nav-underline" aria-hidden="true" />
-            </Link>
+            {link.href ? (
+              <Link
+                href={link.href}
+                prefetch
+                className="header-nav-link header-nav-link--trigger"
+                aria-haspopup="true"
+                aria-expanded={isOpen}
+              >
+                {link.label}
+                <CaretDown className="header-nav-caret" size={14} weight="bold" aria-hidden="true" />
+                <span className="header-nav-underline" aria-hidden="true" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className="header-nav-link header-nav-link--trigger"
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                onClick={() => (isOpen ? closeNow() : openPanel(key))}
+              >
+                {link.label}
+                <CaretDown className="header-nav-caret" size={14} weight="bold" aria-hidden="true" />
+                <span className="header-nav-underline" aria-hidden="true" />
+              </button>
+            )}
 
             <div
+              id={panelId}
               className={[
                 "nav-mega-content",
-                `nav-mega-content--${getMegaMenuAlignment(link.href)}`,
+                `nav-mega-content--${getMegaMenuAlignment(key)}`,
                 isOpen ? "is-open" : "",
               ]
                 .filter(Boolean)
                 .join(" ")}
-              onMouseEnter={() => openPanel(link.href)}
+              onMouseEnter={() => openPanel(key)}
               onMouseLeave={scheduleClose}
             >
               <div className="nav-mega-menu nav-mega-menu--default">
@@ -169,15 +192,17 @@ export default function NavLinks({ links }: { links: NavLink[] }) {
                     <p className="nav-mega-panel-desc">
                       {link.panelDescription ?? `اختر من أدوات ${link.label}`}
                     </p>
-                    <Link
-                      href={link.href}
-                      prefetch
-                      className="nav-mega-panel-cta"
-                      onClick={closeNow}
-                    >
-                      استعرض الكل
-                      <span className="nav-mega-cta-arrow" aria-hidden="true" />
-                    </Link>
+                    {link.href ? (
+                      <Link
+                        href={link.href}
+                        prefetch
+                        className="nav-mega-panel-cta"
+                        onClick={closeNow}
+                      >
+                        استعرض الكل
+                        <span className="nav-mega-cta-arrow" aria-hidden="true" />
+                      </Link>
+                    ) : null}
                   </div>
                 </div>
 

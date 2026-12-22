@@ -1,0 +1,18 @@
+{
+  "slug": "familienbeihilfe-austria",
+  "publishStatus": "published",
+  "checks": {
+    "contentReady": true,
+    "factChecked": true,
+    "schemaValid": true,
+    "seoValidated": true,
+    "hasHardcodedYear": false
+  },
+  "notes": [
+    "قاعدة موعد أقصاه يوم 8 وقاعدة تقديم الصرف عند العطل مأخوذتان من بوابة الأسرة الرسمية.",
+    "المبالغ حسب العمر من oesterreich.gv.at وتُعرض كمبالغ حالية دون سنة.",
+    "لم يُذكر مبلغ Kinderabsetzbetrag لعدم التحقق منه.",
+    "لم تُنشر قائمة التواريخ الشهرية لأنها تتغير سنوياً."
+  ],
+  "updatedAt": "2026-12-20T00:00:00.000Z"
+}

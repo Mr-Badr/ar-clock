@@ -19,6 +19,11 @@ import robots from '@/app/robots';
 import { convertDate } from '@/lib/date-adapter';
 import { buildCanonicalMetadata } from '@/lib/seo/metadata';
 import { ALL_CALCULATOR_SEO_ROUTES } from '@/lib/seo/calculator-route-manifest';
+import { ABROAD_SEO_ROUTES } from '@/lib/abroad/routes';
+import { LEARN_SEO_ROUTES } from '@/lib/learn/routes';
+import { TESTS_SEO_ROUTES } from '@/lib/tests/routes';
+import { CARDS_SEO_ROUTES } from '@/lib/cards/routes';
+import { findSeoRouteFamily } from '@/lib/seo/site-architecture';
 import {
   DATE_CALENDAR_INDEXING_WINDOW_YEARS,
   DATE_DAILY_SITEMAP_WINDOW_DAYS,
@@ -142,6 +147,23 @@ test('root sitemap promotes all calculator tools as first-class routes', async (
       true,
       `${expectedPath} should appear in the root sitemap as a promoted first-class route`,
     );
+  }
+});
+
+test('root sitemap lists every live page of the kit sections (abroad, learn, tests, cards)', async () => {
+  const sitemap: Array<{ url: string }> = await rootSitemap();
+  const base = getSiteUrl();
+  const sitemapUrls = new Set(sitemap.map((row) => row.url));
+  const sections = [ABROAD_SEO_ROUTES, LEARN_SEO_ROUTES, TESTS_SEO_ROUTES, CARDS_SEO_ROUTES];
+  for (const routes of sections) {
+    assert.ok(routes.length > 1, 'each kit section has a hub and at least one page');
+    for (const route of routes) {
+      assert.equal(sitemapUrls.has(`${base}${route.path}`), true, `${route.path} should appear in the root sitemap`);
+      assert.ok(findSeoRouteFamily(route.path), `${route.path} should belong to an SEO route family`);
+    }
+  }
+  for (const prefix of ['/abroad/', '/learn/', '/tests/', '/cards/']) {
+    assert.equal(findSeoRouteFamily(`${prefix}not-built-yet`)?.id, prefix.slice(1, -1));
   }
 });
 

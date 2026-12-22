@@ -37,6 +37,13 @@ for an unrelated one, on top of `ramadan`, `bac-results-tunisia`, and others nev
 session. Always run `git diff --stat` (or `git status`) after any `events:sync` call and revert
 (`git checkout -- <file>`) any event package you did not intend to edit before committing.
 
+**Cap trap (found 2026-12-21):** the fixer trims every `relatedSlugs` list to 6. A reciprocal link
+*appended* as a 7th entry (by hand or script) is silently dropped by the next sync of ANY event, and the
+file can fall back to its committed state, so it no longer shows in `git status`. Add a reciprocal link by
+**replacing** a low-value entry, never by pushing, and run `npx tsx scripts/events-fix-related.ts`
+(dry run, no `--write`) to confirm "Would update 0 package(s)". Snapshot `git status --short` before
+a sync and diff it after: a file that *disappears* from the list was reverted.
+
 ## Bulk updates
 Use batch files in `scripts/holiday-batches/`, not one-off root scripts:
 ```bash

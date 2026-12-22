@@ -12,6 +12,7 @@ import {
   Calendar, CalendarDots,
   ArrowsLeftRight,
   Globe,
+  AirplaneTilt, Translate, Gift, Brain,
 } from "@phosphor-icons/react";
 import {
   Accordion,
@@ -21,7 +22,6 @@ import {
 } from "@/components/ui/accordion";
 import { cn } from "@/lib/utils";
 import { useIntentPrefetch } from "./useIntentPrefetch";
-import ToolsNavButton from "./ToolsNavButton";
 
 type SubLink = {
   href: string;
@@ -30,11 +30,12 @@ type SubLink = {
   description?: string;
 };
 
+// No `href` = a group with no page of its own (e.g. "اكتشف"); it renders as an accordion only.
 type NavLink = {
-  href: string;
+  href?: string;
+  id?: string;
   label: string;
   sublinks?: SubLink[];
-  cta?: boolean;
 };
 
 function getPhosphorIcon(name: string | undefined): ElementType | null {
@@ -42,7 +43,7 @@ function getPhosphorIcon(name: string | undefined): ElementType | null {
 
   const iconMap: Record<string, ElementType> = {
     Moon, Sun, ArrowsCounterClockwise, Calendar, CalendarDots,
-    ArrowsLeftRight, Globe,
+    ArrowsLeftRight, Globe, AirplaneTilt, Translate, Gift, Brain,
   };
 
   return iconMap[name] ?? null;
@@ -60,8 +61,10 @@ export default function MobileMenuPanel({
   const pathname = usePathname();
   const { getPrefetchHandlers, prefetchMany } = useIntentPrefetch();
 
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const isActive = (href: string | undefined) =>
+    !href ? false : href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const isGroupActive = (link: NavLink) =>
+    isActive(link.href) || Boolean(link.sublinks?.some((sublink) => isActive(sublink.href)));
 
   // Owner, 2026-08-27: "if he click in a space out of menu the menu should close, not just from
   // the close button" — Escape is the keyboard equivalent of that same "dismiss the overlay"
@@ -117,7 +120,7 @@ export default function MobileMenuPanel({
             closes it too, so a third, dedicated close control was redundant. */}
         <div className="header-mobile-menu-body rtl">
         {links.map((link) => (
-          <div key={link.href}>
+          <div key={link.href ?? link.id ?? link.label}>
             {/* The dedicated "/tools" rich-category accordion (CALC_CATEGORIES) was removed
                 2026-08-09 (owner directive: no more calculators dropdown anywhere in the
                 navbar — "/tools" now renders through the same generic sublinks/plain-link
@@ -125,21 +128,18 @@ export default function MobileMenuPanel({
                 falls through to a plain link). */}
             {link.sublinks ? (() => {
               const sublinkHrefs = link.sublinks.map((sublink) => sublink.href);
+              const warm = link.href ? [link.href, ...sublinkHrefs] : sublinkHrefs;
+              const groupActive = isGroupActive(link);
               return (
                 <Accordion type="single" collapsible className="w-full">
-                  <AccordionItem value={link.href} className="border-none">
+                  <AccordionItem value={link.href ?? link.id ?? link.label} className="border-none">
                     <AccordionTrigger
-                      onMouseEnter={() =>
-                        prefetchMany([link.href, ...sublinkHrefs])
-                      }
-                      onFocus={() =>
-                        prefetchMany([link.href, ...sublinkHrefs])
-                      }
+                      onMouseEnter={() => prefetchMany(warm)}
+                      onFocus={() => prefetchMany(warm)}
                       className={cn(
                         "header-mobile-link header-mobile-link--accordion",
-                        isActive(link.href) && "active"
+                        groupActive && "active"
                       )}
-                      aria-current={isActive(link.href) ? "page" : undefined}
                     >
                       <span>{link.label}</span>
                     </AccordionTrigger>
@@ -147,7 +147,7 @@ export default function MobileMenuPanel({
                     <AccordionContent className="header-mobile-sublist">
                       {link.sublinks.map((sublink) => {
                         const SubIcon = getPhosphorIcon(sublink.icon);
-                        const active = pathname === sublink.href;
+                        const active = link.href ? pathname === sublink.href : isActive(sublink.href);
                         return (
                           <Link
                             key={sublink.href}
@@ -181,14 +181,7 @@ export default function MobileMenuPanel({
                   </AccordionItem>
                 </Accordion>
               );
-            })() : link.cta ? (
-              // Owner, 2026-08-27: "the button of tools on mobile... should be like desktop,
-              // but this button should have no arrow just text" — reuses the exact same
-              // component as the desktop pill (border-beam outline, no caret) instead of its
-              // own separately-styled `--cta` link, just stretched full-width for the drawer's
-              // list via this className.
-              <ToolsNavButton className="header-mobile-tools-btn" />
-            ) : (
+            })() : link.href ? (
               <Link
                 href={link.href}
                 prefetch
@@ -201,7 +194,7 @@ export default function MobileMenuPanel({
               >
                 {link.label}
               </Link>
-            )}
+            ) : null}
           </div>
         ))}
         </div>

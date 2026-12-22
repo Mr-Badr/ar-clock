@@ -7,7 +7,10 @@
     "type": "monthly",
     "category": "business",
     "_countryCode": "sa",
-    "day": 27
+    "day": 27,
+    "weekendShift": {
+      "6": "next"
+    }
   },
   "richContent": {
     "seoTitle": "متى ينزل راتب السعودية {{year}}؟ | 27 ميلادي وقاعدة الجمعة والسبت",
@@ -152,7 +155,7 @@
       }
     ],
     "seoMeta": {
-      "titleTag": "راتب السعودية {{year}} | كم باقي على الراتب؟ - ميقات",
+      "titleTag": "راتب السعودية {{dueMonth}}: {{dueDay}} | كم باقي على الراتب؟",
       "metaDescription": "راتب السعودية {{year}}: {{formattedDate}}. عداد مباشر لقاعدة 27 ميلادي + ماذا يحدث إذا صادف الجمعة أو عطلة رسمية في المملكة.",
       "h1": "متى ينزل راتب السعودية {{year}}؟",
       "canonicalPath": "/holidays/salary-day-saudi",

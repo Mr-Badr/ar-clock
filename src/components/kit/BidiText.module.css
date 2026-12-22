@@ -1,0 +1,5 @@
+/* A short Latin run ("en mars", "am Montag", "(Nulla Osta)") never splits across two RTL lines:
+   a half-run at a line end reads as two unrelated words. Long lists still wrap. */
+.keep {
+  white-space: nowrap;
+}

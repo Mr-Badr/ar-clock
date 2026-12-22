@@ -13,7 +13,8 @@ type SubLink = {
 };
 
 type NavLink = {
-  href: string;
+  href?: string;
+  id?: string;
   label: string;
   sublinks?: SubLink[];
 };

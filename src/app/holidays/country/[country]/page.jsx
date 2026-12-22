@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { formatArabicCount, formatArabicCountGenitive } from '@/lib/arabic-count';
 import { notFound } from 'next/navigation';
 
 import AdInArticle from '@/components/ads/AdInArticle';
@@ -6,6 +7,9 @@ import AdMultiplex from '@/components/ads/AdMultiplex';
 import AdTopBanner from '@/components/ads/AdTopBanner';
 import CountdownTicker from '@/components/clocks/CountdownTicker';
 import CountryFlag from '@/components/shared/CountryFlag';
+import { EventList, EventRow, StatusChip } from '@/components/holidays/HolidayVisuals';
+import HubCanadaProvinces, { buildCanadaProvincesFaq } from './HubCanadaProvinces';
+import HubSchoolHolidays, { buildSchoolFaq } from './HubSchoolHolidays';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { buildCountryHubModel } from '@/lib/holidays/country-hub';
 import { COUNTRY_HUBS, COUNTRY_HUB_SLUGS, getCountryHubBySlug } from '@/lib/holidays/country-hub-data';
@@ -20,6 +24,15 @@ const SITE_URL = getSiteUrl();
 // (UAE 29.5k vs 5.5k impressions, Oman 28.7k vs 0, Kuwait 8.3k vs 0, Qatar
 // 1.4k vs 0.4k); everywhere else "العطل الرسمية" dominates.
 const IJAZAT_HUBS = new Set(['uae', 'kuwait', 'oman', 'qatar']);
+
+// CTR test from 2026-12-20 (measure late Jan 2027): non-Muslim-majority hubs ranking
+// 4–7 lead with date + weekday instead of the Hijri date nobody searches for there.
+// Germany (pos 1.5, CTR 16.8%), Spain and Sweden (3.7–3.9%) keep the old snippet as control.
+const GREGORIAN_SNIPPET_HUBS = new Set(['usa', 'canada', 'italy', 'uk', 'netherlands', 'belgium', 'australia', 'france', 'austria']);
+const TITLE_TAILS = {
+  canada: () => 'العطل الفدرالية وعطل كل مقاطعة',
+  austria: (countLabel) => `${countLabel} والعطل المدرسية لكل ولاية`,
+};
 
 function hubNoun(slug) {
   return IJAZAT_HUBS.has(slug)
@@ -44,15 +57,19 @@ export async function generateMetadata({ params }) {
   const year = model?.year ?? '';
   const count = model?.stats?.officialCount || 0;
   const noun = hubNoun(hub.slug);
-  const title = count
-    ? `${noun.heading} في ${hub.nameAr} ${year}: ${count} ${countUnit(count, noun)} بالميلادي والهجري`
-    : `${noun.heading} في ${hub.nameAr} ${year}: الجدول الكامل بالميلادي والهجري`;
+  const gregorianOnly = GREGORIAN_SNIPPET_HUBS.has(hub.slug);
+  const calendarWords = gregorianOnly ? 'بالتاريخ ويوم الأسبوع' : 'بالميلادي والهجري';
+  const title = TITLE_TAILS[hub.slug]
+    ? `${noun.heading} في ${hub.nameAr} ${year}: ${TITLE_TAILS[hub.slug](`${count} ${countUnit(count, noun)}`)}`
+    : count
+      ? `${noun.heading} في ${hub.nameAr} ${year}: ${count} ${countUnit(count, noun)} ${calendarWords}`
+      : `${noun.heading} في ${hub.nameAr} ${year}: الجدول الكامل ${calendarWords}`;
   const nextLine = model?.heroRow?.gregorianLabel
     ? ` أقربها ${model.heroRow.nameAr} في ${model.heroRow.gregorianLabel}.`
     : '';
   return buildCanonicalMetadata({
     title,
-    description: `قائمة ${noun.heading} في ${hub.nameAr} ${year}${count ? ` (${count} ${countUnit(count, noun)})` : ''} بالتاريخين الميلادي والهجري ومدة كل ${noun.singular}.${nextLine} مع عداد تنازلي وتقويم للتحميل.`,
+    description: `قائمة ${noun.heading} في ${hub.nameAr} ${year}${count ? ` (${count} ${countUnit(count, noun)})` : ''} ${gregorianOnly ? 'بالتاريخ ويوم الأسبوع، وأيها يلتصق بعطلة نهاية الأسبوع' : 'بالتاريخين الميلادي والهجري ومدة كل ' + noun.singular}.${nextLine} مع عداد تنازلي وتقويم للتحميل.`,
     keywords: [
       `${noun.heading} في ${hub.nameAr} ${year}`,
       `${noun.heading} في ${hub.nameAr} ${year - 1} و${year}`,
@@ -69,14 +86,85 @@ export async function generateMetadata({ params }) {
       `تقويم الإجازات الرسمية ${hub.nameAr}`,
       `العطل الرسمية الملتصقة بنهاية الأسبوع في ${hub.nameAr}`,
       `مواعيد الأعياد في ${hub.nameAr} ${year}`,
+      ...(hub.slug === 'austria'
+        ? [
+            `العطل المدرسية في النمسا ${year}`,
+            `عطلة المدارس في النمسا ${year}`,
+            `متى تبدأ العطلة الصيفية في النمسا`,
+            `العطل المدرسية في فيينا ${year}`,
+            `الاعياد الرسمية في النمسا`,
+          ]
+        : []),
+      ...(model?.canadaProvinces
+        ? [
+            `العطل الرسمية في كندا ${year} أونتاريو`,
+            `العطل الرسمية في كيبك ${year}`,
+            `العطل الرسمية في ألبرتا ${year}`,
+            `العطل الرسمية في كندا حسب المقاطعة`,
+          ]
+        : []),
+      ...(model?.germanyStates
+        ? [
+            `العطل المدرسية في ألمانيا ${year}`,
+            `العطلة الصيفية في ألمانيا ${year}`,
+            `العطل الرسمية في ألمانيا حسب الولاية`,
+            `عطل المدارس في بافاريا وشمال الراين وستفاليا ${year}`,
+          ]
+        : model?.schoolCalendar
+          ? [
+              `العطل المدرسية في ${hub.nameAr} ${year}`,
+              `عطلة المدارس في ${hub.nameAr} ${year}`,
+              `متى عطلة المدارس في ${hub.nameAr}`,
+              `العطلة الصيفية في ${hub.nameAr} ${year}`,
+            ]
+          : []),
     ],
     url: `${SITE_URL}/holidays/country/${hub.slug}`,
   });
 }
 
+// Hubs whose states/provinces/regions add their own holidays: the answer covers
+// national holidays only and says so.
+const REGIONAL_HOLIDAY_HUBS = new Set(['germany', 'usa', 'canada', 'australia', 'austria', 'spain', 'switzerland']);
+
+/**
+ * "هل غداً عطلة في <البلد>؟" — real queries (GSC 90 d: Morocco 2.3k, Syria 1.65k
+ * impressions; off-day queries click at 2.35%, FINDINGS §6). Always names the
+ * date, so a reader in another time zone can check it against their own day.
+ */
+function buildTomorrowAnswer(model) {
+  const { hub, tomorrow, heroRow } = model;
+  if (!tomorrow) return null;
+  const noun = hubNoun(hub.slug);
+  const day = `${tomorrow.weekdayAr} ${tomorrow.gregorianLabel}`;
+  let lead;
+  let text;
+  if (tomorrow.holiday) {
+    lead = 'نعم';
+    text = `غداً ${day} ${noun.singular} رسمية في ${hub.nameAr}: ${tomorrow.holiday.nameAr}.`;
+    if (tomorrow.holiday.isHijri) text += ' الموعد هجري وقد يتقدم أو يتأخر يوماً حسب الإعلان الرسمي لرؤية الهلال.';
+  } else if (tomorrow.isWeekend) {
+    lead = 'نعم، عطلة نهاية الأسبوع';
+    text = `غداً ${day} من أيام نهاية الأسبوع في ${hub.nameAr} (${hub.weekendLabel})، لكنه ليس ${noun.singular} رسمية.`;
+  } else {
+    lead = 'لا';
+    text = `غداً ${day} يوم عمل عادي في ${hub.nameAr}، ولا توجد فيه ${noun.singular} رسمية.`;
+  }
+  if (heroRow?.gregorianLabel && heroRow.key !== tomorrow.holiday?.key) {
+    const days = typeof heroRow.daysRemaining === 'number' && heroRow.daysRemaining > 0
+      ? ` (بعد ${formatArabicCountGenitive(heroRow.daysRemaining, 'day')})`
+      : '';
+    text += ` أقرب ${noun.singular} رسمية: ${heroRow.nameAr} يوم ${heroRow.weekdayAr} ${heroRow.gregorianLabel}${days}.`;
+  }
+  if (REGIONAL_HOLIDAY_HUBS.has(hub.slug)) text += ' الجواب يخص العطل الوطنية؛ بعض الولايات أو المقاطعات لها عطل إضافية.';
+  return { question: `هل غداً ${noun.singular} في ${hub.nameAr}؟`, lead, text };
+}
+
 function buildFaqItems(model) {
   const { hub, year, stats, heroRow } = model;
+  const tomorrowAnswer = buildTomorrowAnswer(model);
   const items = [
+    ...(tomorrowAnswer ? [{ question: tomorrowAnswer.question, answer: `${tomorrowAnswer.lead}، ${tomorrowAnswer.text}` }] : []),
     {
       question: `كم عدد ${hubNoun(hub.slug).heading} في ${hub.nameAr} ${year}؟`,
       answer: `${stats.officialCount} ${stats.officialCount >= 3 && stats.officialCount <= 10 ? 'مناسبات رسمية معتمدة' : 'مناسبة رسمية معتمدة'} في ${year}، بمجموع نحو ${stats.totalDays} يوم إجازة خلال السنة (دون احتساب أيام نهاية الأسبوع الملتصقة بها). الجدول أعلاه يعرضها كاملة بالتاريخين الميلادي والهجري مع حالة كل عطلة.`,
@@ -93,6 +181,8 @@ function buildFaqItems(model) {
     answer:
       'مواعيد الأعياد والمناسبات الهجرية محسوبة وفق تقويم أم القرى وقد تتقدم أو تتأخر يوماً واحداً حسب ثبوت رؤية الهلال والإعلان الرسمي في كل دولة. المواعيد الميلادية الثابتة (الأيام الوطنية ورأس السنة) لا تتغير.',
   });
+  items.push(...buildSchoolFaq(model, hub));
+  items.push(...buildCanadaProvincesFaq(model));
   for (const extra of hub.faqExtras || []) items.push(extra);
   return items;
 }
@@ -101,14 +191,24 @@ function isoLocalDate(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
-function StatusChip({ row }) {
-  if (row.status === 'passed') return <span className={`${styles.chip} ${styles.chipPassed}`}>انتهت</span>;
-  if (row.status === 'today') return <span className={`${styles.chip} ${styles.chipLive}`}><span className={styles.liveDot} aria-hidden="true" />اليوم</span>;
-  if (row.status === 'active') return <span className={`${styles.chip} ${styles.chipLive}`}><span className={styles.liveDot} aria-hidden="true" />جارية الآن</span>;
+const WEEKDAY_AR = new Intl.DateTimeFormat('ar', { weekday: 'long' });
+const DAY_MONTH_AR = new Intl.DateTimeFormat('ar-u-nu-latn', { day: 'numeric', month: 'long' });
+
+/** "الجمعة 25 ديسمبر" — long-weekend span ends. */
+function dayLabel(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return `${WEEKDAY_AR.format(date)} ${DAY_MONTH_AR.format(date)}`;
+}
+
+function rowStatusChip(row, isNext) {
+  if (row.status === 'passed') return <StatusChip>انتهت</StatusChip>;
+  if (row.status === 'today') return <StatusChip tone="now">اليوم</StatusChip>;
+  if (row.status === 'active') return <StatusChip tone="now">جارية الآن</StatusChip>;
   return (
-    <span className={`${styles.chip} ${styles.chipUpcoming}`}>
-      {row.daysRemaining === 0 ? 'غداً' : `بعد ${row.daysRemaining} يوم`}
-    </span>
+    <StatusChip tone={isNext ? 'next' : 'info'}>
+      {row.daysRemaining === 0 ? 'غداً' : `بعد ${formatArabicCountGenitive(row.daysRemaining, 'day')}`}
+    </StatusChip>
   );
 }
 
@@ -122,6 +222,8 @@ export default async function CountryHubPage({ params }) {
 
   const { year, rows, observanceRows, heroRow, liveRow, heroRemaining, stats, longWeekends } = model;
   const faqItems = buildFaqItems(model);
+  const tomorrowAnswer = buildTomorrowAnswer(model);
+  const firstUpcomingKey = rows.find((row) => row.status === 'upcoming')?.key;
   const otherHubs = COUNTRY_HUBS.filter((item) => item.slug !== hub.slug);
   const pagePath = `/holidays/country/${hub.slug}`;
 
@@ -194,6 +296,20 @@ export default async function CountryHubPage({ params }) {
         <p className={styles.intro}>{hub.intro}</p>
       </header>
 
+      {/* ── "هل غداً عطلة؟" — direct answer ── */}
+      {tomorrowAnswer ? (
+        <section className={styles.tomorrow} aria-labelledby="tomorrow-h">
+          <h2 id="tomorrow-h" className={styles.tomorrowQ}>{tomorrowAnswer.question}</h2>
+          <p className={styles.tomorrowA}>
+            <strong className={tomorrowAnswer.lead === 'لا' ? styles.tomorrowNo : styles.tomorrowYes}>
+              {tomorrowAnswer.lead}
+            </strong>
+            {'، '}
+            {tomorrowAnswer.text}
+          </p>
+        </section>
+      ) : null}
+
       {/* ── Live next-holiday countdown ── */}
       <section className={styles.nextCard} aria-labelledby="next-holiday-h">
         <div className={styles.nextCardHead}>
@@ -262,40 +378,31 @@ export default async function CountryHubPage({ params }) {
           كل صف يعرض التاريخ الميلادي والهجري والمدة وحالة العطلة الآن. اضغط على اسم العطلة لصفحة العد
           التنازلي والتفاصيل الكاملة.
         </p>
-        <ol className={styles.timeline}>
-          {rows.map((row) => (
-            <li key={row.key} className={`${styles.row} ${row.status === 'passed' ? styles.rowPassed : ''}`}>
-              <div className={styles.dateBlock} aria-hidden="true">
-                <span className={styles.dateDay}>{row.dayNumber ?? '—'}</span>
-                <span className={styles.dateMonth}>{row.monthNameAr ?? ''}</span>
-                <span className={styles.dateWeekday}>{row.weekdayAr ?? ''}</span>
-              </div>
-              <div className={styles.rowBody}>
-                <h3 className={styles.rowName}>
-                  {row.eventSlug ? <Link href={`/holidays/${row.eventSlug}`}>{row.nameAr}</Link> : row.nameAr}
-                </h3>
-                <p className={styles.rowMeta}>
-                  {row.hijriLabel ? <span>{row.hijriLabel}</span> : null}
-                  {row.durationLabel ? <span className={styles.metaDot}>{row.durationLabel}</span> : null}
-                  {row.isHijri ? (
-                    <span className={`${styles.metaDot} ${styles.moonNote}`} title="قد يتغير يوماً حسب رؤية الهلال">
-                      🌙 حسب رؤية الهلال
-                    </span>
-                  ) : null}
-                </p>
-                {row.note ? <p className={styles.rowNote}>{row.note}</p> : null}
-                {row.longWeekend && row.status !== 'passed' ? (
-                  <p className={styles.bridgeBadge}>
-                    إجازة ممتدة: {row.longWeekend.totalDays} أيام متصلة مع نهاية الأسبوع
-                  </p>
-                ) : null}
-              </div>
-              <div className={styles.rowStatus}>
-                <StatusChip row={row} />
-              </div>
-            </li>
-          ))}
-        </ol>
+        <EventList framed>
+          {rows.map((row) => {
+            const live = row.status === 'today' || row.status === 'active';
+            const isNext = row.key === firstUpcomingKey;
+            return (
+              <EventRow
+                key={row.key}
+                headingLevel={3}
+                passed={row.status === 'passed'}
+                tile={{ day: row.dayNumber ?? '—', month: row.monthNameAr ?? '', weekday: row.weekdayAr, tone: live ? 'now' : isNext ? 'next' : 'default' }}
+                name={row.eventSlug ? <Link href={`/holidays/${row.eventSlug}`}>{row.nameAr}</Link> : row.nameAr}
+                sub={row.hijriLabel}
+                chips={[
+                  rowStatusChip(row, isNext),
+                  row.durationLabel ? <StatusChip>{row.durationLabel}</StatusChip> : null,
+                  row.longWeekend && row.status !== 'passed' ? (
+                    <StatusChip tone="bonus">{`راحة متصلة ${formatArabicCountGenitive(row.longWeekend.totalDays, 'day')}`}</StatusChip>
+                  ) : null,
+                  row.isHijri && row.status !== 'passed' ? <StatusChip tone="moon">حسب رؤية الهلال</StatusChip> : null,
+                ]}
+                note={row.note}
+              />
+            );
+          })}
+        </EventList>
         <p className={styles.disclaimer}>
           المواعيد الهجرية محسوبة وفق تقويم أم القرى وهي تقديرية — قد تتقدم أو تتأخر يوماً حسب رؤية
           الهلال والإعلان الرسمي. {hub.sourceNote}
@@ -309,14 +416,20 @@ export default async function CountryHubPage({ params }) {
       {longWeekends.length > 0 ? (
         <section className={styles.section} aria-labelledby="bridges-h">
           <h2 id="bridges-h" className={styles.sectionTitle}>عطل تلتصق بنهاية الأسبوع — خطط لها مبكراً</h2>
-          <ul className={styles.bridgeList}>
+          <p className={styles.sectionLead}>
+            هذه العطل تتصل بنهاية الأسبوع ({hub.weekendLabel})، فتحصل على راحة متتالية دون أن تأخذ أي يوم من رصيد إجازاتك.
+          </p>
+          <EventList framed>
             {longWeekends.map((row) => (
-              <li key={`bridge-${row.key}`} className={styles.bridgeItem}>
-                <strong>{row.nameAr}</strong> — {row.gregorianLabel}: تتصل بنهاية الأسبوع ({hub.weekendLabel})
-                لتصنع {row.longWeekend.totalDays} أيام راحة متتالية دون أخذ أي يوم من رصيد إجازاتك.
-              </li>
+              <EventRow
+                key={`bridge-${row.key}`}
+                tile={{ day: row.dayNumber, month: row.monthNameAr, weekday: row.weekdayAr }}
+                name={row.nameAr}
+                sub={`من ${dayLabel(row.longWeekend.blockStart)} إلى ${dayLabel(row.longWeekend.blockEnd)}`}
+                chips={[<StatusChip tone="bonus">{`راحة متصلة ${formatArabicCountGenitive(row.longWeekend.totalDays, 'day')}`}</StatusChip>]}
+              />
             ))}
-          </ul>
+          </EventList>
         </section>
       ) : null}
 
@@ -327,25 +440,23 @@ export default async function CountryHubPage({ params }) {
           <p className={styles.sectionLead}>
             أكثر ما يخلط فيه الباحثون: هذه المناسبات يُحتفى بها رسمياً لكن الدوام فيها مستمر.
           </p>
-          <ul className={styles.obsList}>
+          <EventList framed>
             {observanceRows.map((row) => (
-              <li key={`obs-${row.key}`} className={styles.obsItem}>
-                <span className={styles.obsBadge}>ليست إجازة</span>
-                <div>
-                  <strong>
-                    {row.eventSlug ? <Link href={`/holidays/${row.eventSlug}`}>{row.nameAr}</Link> : row.nameAr}
-                  </strong>
-                  <p>
-                    {row.approximate ? 'موعد تقريبي: ' : ''}
-                    {row.gregorianLabel}
-                    {row.note ? ` — ${row.note}` : ''}
-                  </p>
-                </div>
-              </li>
+              <EventRow
+                key={`obs-${row.key}`}
+                tile={{ day: row.dayNumber ?? '—', month: row.monthNameAr ?? '', weekday: row.weekdayAr }}
+                name={row.eventSlug ? <Link href={`/holidays/${row.eventSlug}`}>{row.nameAr}</Link> : row.nameAr}
+                sub={row.approximate ? 'موعد تقريبي' : null}
+                chips={[<StatusChip>ليست إجازة، الدوام مستمر</StatusChip>]}
+                note={row.note}
+              />
             ))}
-          </ul>
+          </EventList>
         </section>
       ) : null}
+
+      <HubSchoolHolidays model={model} hub={hub} />
+      <HubCanadaProvinces model={model} />
 
       <AdInArticle slotId={`mid-holiday-country-${hub.code}`} />
 
@@ -374,9 +485,11 @@ export default async function CountryHubPage({ params }) {
           <Link href="/holidays" className={styles.hubLink}>
             <span aria-hidden="true">🗓️</span> كل المناسبات والأعياد
           </Link>
-          <Link href="/tools/gulf-finance/gulf-pay-dates" className={styles.hubLink}>
-            <span aria-hidden="true">💰</span> جدول رواتب الخليج
-          </Link>
+          {['sa', 'ae', 'kw', 'qa', 'bh', 'om'].includes(hub.code) ? (
+            <Link href="/tools/gulf-finance/gulf-pay-dates" className={styles.hubLink}>
+              <span aria-hidden="true">💰</span> جدول رواتب الخليج
+            </Link>
+          ) : null}
         </div>
       </section>
 

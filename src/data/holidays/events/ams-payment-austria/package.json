@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "core": {
+    "id": "ams-payment-austria",
+    "slug": "ams-payment-austria",
+    "name": "موعد نزول راتب AMS في النمسا",
+    "type": "monthly",
+    "category": "support",
+    "_countryCode": "at",
+    "day": 4,
+    "knownDates": {
+      "2027-01": "2027-01-05",
+      "2027-02": "2027-02-04",
+      "2027-03": "2027-03-04",
+      "2027-04": "2027-04-05",
+      "2027-05": "2027-05-04",
+      "2027-06": "2027-06-04",
+      "2027-07": "2027-07-05",
+      "2027-08": "2027-08-04",
+      "2027-09": "2027-09-06",
+      "2027-10": "2027-10-06",
+      "2027-11": "2027-11-05",
+      "2027-12": "2027-12-03",
+      "2028-01": "2028-01-04"
+    }
+  },
+  "richContent": {
+    "seoTitle": "متى ينزل راتب AMS في النمسا {{year}}؟ | موعد الشهر القادم",
+    "description": "موعد نزول راتب AMS في النمسا {{year}}: يصل Arbeitslosengeld وNotstandshilfe إلى حسابك بين اليوم 3 و6 من الشهر التالي. اعرف الفرق بين البنك والبريد وسبب التأخير.",
+    "keywords": [
+      "متى ينزل راتب ams في النمسا {{year}}",
+      "موعد نزول راتب ams",
+      "راتب ams في النمسا {{year}}",
+      "متى ينزل راتب ams",
+      "كم باقي على راتب ams {{year}}",
+      "متى ينزل راتب ams {{nextYear}}"
+    ],
+    "answerSummary": "ينزل راتب AMS إلى حسابك في الأيام الأولى من الشهر التالي، عادة بين اليوم 3 واليوم 6، وهذا هو جواب متى ينزل راتب ams في النمسا {{year}}. تدفع AMS إعانتك دائماً بأثر رجعي: عن شهر يناير تستلم في أوائل فبراير. إذا كنت تستلم عبر الحوالة البريدية فتصلك الدفعة بعد البنك بيومين إلى أربعة أيام، أي في حدود اليوم 6 إلى 9. الموعد الدقيق يتغير من شهر لآخر لأن AMS تنشر جدولاً سنوياً ثابتاً، والعداد أعلى الصفحة يعرض لك تاريخ التحويل البنكي منه.",
+    "quickFacts": {
+      "أسلوب الدفع": "شهرياً بأثر رجعي، عن الشهر الماضي",
+      "التحويل البنكي": "بين اليوم 3 و6 تقريباً من الشهر التالي",
+      "الحوالة البريدية": "بعد البنك بيومين إلى أربعة أيام، حول اليوم 6 إلى 9",
+      "الإعانتان المشمولتان": "Arbeitslosengeld وNotstandshilfe بنفس الجدول",
+      "الجهة المسؤولة": "Arbeitsmarktservice (AMS) النمسا",
+      "المتأخرات Nachzahlungen": "قد تصل في أيام أخرى غير الموعد المعتاد"
+    },
+    "aboutEvent": {
+      "متى تصل الدفعة بالضبط؟": "إذا سألت نفسك متى ينزل راتب ams، فالقاعدة بسيطة: AMS لا تدفع لك في نهاية الشهر بل بعده. تحصل على إعانتك عن شهر كامل في أوائل الشهر الذي يليه، لذلك لا تنتظرها قبل اليوم 3 تقريباً. تنشر AMS كل سنة جدولاً رسمياً بتاريخ التحويل البنكي لكل شهر، وهذا التاريخ هو ما يعرضه العداد في أعلى الصفحة. يتحرك بين اليوم 3 و6 لأن التحويل لا يتم في عطلات نهاية الأسبوع والعطل الرسمية.",
+      "البنك أم البريد؟": "تعرض AMS طريقتين للدفع: تحويل إلى حسابك الجاري، أو حوالة نقدية تسلّمها لك البريد. التحويل البنكي أسرع وتجد المبلغ في حسابك خلال اليوم نفسه، أما البريد فيصلك متأخراً بيومين إلى أربعة أيام. إن كنت لا تكون في البيت عند مرور ساعي البريد، يُحفظ المبلغ في مكتب البريد وعليك استلامه في الوقت المحدد، وإلا يعيده البريد إلى AMS وتُوقف الدفعات حتى توضح السبب. لهذا تنصح AMS نفسها بالتحويل إلى حساب جاري.",
+      "Arbeitslosengeld وNotstandshilfe: ما الفرق؟": "الـArbeitslosengeld هو إعانة البطالة التي تبدأ بعد فقدان العمل، ويكون أساسها نحو 55% من صافي دخلك السابق، وقد يرتفع قليلاً مع Ergänzungsbetrag أو علاوات العائلة. أما الـNotstandshilfe فتأتي بعده لمن انتهت مدة Arbeitslosengeld ولا يزال بلا عمل، وتُمنح لفترات 52 أسبوعاً ويُخصم منها دخلك الآخر. الإعانتان تدفعهما AMS في الموعد الشهري نفسه، فلا تبحث عن جدول منفصل لكل واحدة.",
+      "ماذا تفعل إذا لم تصل الدفعة؟": "انتظر حتى نهاية يوم الموعد لأن المبلغ يُقيَّد خلال اليوم. إذا كنت تستلم عبر البريد فأضف إلى الموعد من يومين إلى أربعة أيام. ثم راجع كشف حسابك وحسابك في eAMS، وإن لم يظهر شيء فاتصل بفرع AMS المسؤول عنك. المتأخرات Nachzahlungen بعد قرار جديد أو تصحيح قد تصل في أيام لا تتبع الجدول المعتاد، وهذا لا يعني وجود خطأ."
+    },
+    "faq": [
+      {
+        "question": "متى ينزل راتب ams في النمسا {{year}}؟",
+        "answer": "ينزل راتب ams في النمسا {{year}} إلى حسابك البنكي في الأيام الأولى من الشهر التالي، عادة بين اليوم 3 و6. التاريخ الدقيق لكل شهر مكتوب في جدول Auszahlungstermine الرسمي الذي تنشره AMS، ويعرضه لك العداد في أعلى الصفحة."
+      },
+      {
+        "question": "كم باقي على راتب ams {{year}}؟",
+        "answer": "العداد في أعلى الصفحة يحسب لك الأيام المتبقية حتى تاريخ التحويل البنكي القادم حسب جدول AMS الرسمي. تذكر أن الدفعة هي عن الشهر الماضي، وأن من يستلم بالبريد يضيف يومين إلى أربعة أيام."
+      },
+      {
+        "question": "لماذا يتغير موعد نزول راتب ams من شهر لآخر؟",
+        "answer": "لأن AMS تحدد كل سنة جدولاً ثابتاً بدل يوم واحد متكرر، والتحويل لا يتم في عطلات نهاية الأسبوع والعطل الرسمية. لذلك قد ينزل راتبك في الرابع من شهر وفي السادس من شهر آخر، وكلاهما طبيعي."
+      },
+      {
+        "question": "ما الفرق بين الدفع عبر البنك وعبر البريد؟",
+        "answer": "التحويل البنكي يصل خلال يوم الموعد نفسه حول اليوم 3 إلى 6، أما الحوالة البريدية فتصل بعده بيومين إلى أربعة أيام تقريباً، أي حول اليوم 6 إلى 9. إن لم تستلم الحوالة في وقتها يعيدها البريد إلى AMS وتتوقف الدفعات، لذلك الأفضل أن تطلب التحويل إلى حساب جاري."
+      },
+      {
+        "question": "لماذا لم ينزل راتب ams بعد؟",
+        "answer": "تحقق أولاً من تاريخ التحويل في جدول AMS ومن طريقة دفعك، فالبريد يتأخر عن البنك. إذا مضى الموعد وراجعت كشف حسابك وحسابك في eAMS فاتصل بفرع AMS المسؤول عنك. الدفعات التي تأتي كمتأخرات Nachzahlungen قد تصل في أيام مختلفة."
+      },
+      {
+        "question": "متى تنزل أول دفعة بعد التسجيل في AMS؟",
+        "answer": "لأن الدفع يتم دائماً بأثر رجعي، تصلك أول دفعة في الشهر التالي لأول شهر استحقاق، وقد تتأخر قليلاً إذا كان ملفك لا يزال قيد المراجعة. الدفع يحسب عن كل يوم تقويمي من البطالة، بما فيها عطل نهاية الأسبوع، فلا تضيع عليك أيام."
+      },
+      {
+        "question": "هل يختلف موعد Arbeitslosengeld عن Notstandshilfe؟",
+        "answer": "لا، تدفع AMS الإعانتين في الموعد الشهري نفسه وبالجدول ذاته. الفرق أن Arbeitslosengeld يأتي أولاً ويعادل نحو 55% من صافي دخلك السابق، بينما Notstandshilfe تأتي بعده لمن لم يجد عملاً وتُمنح لفترات 52 أسبوعاً."
+      },
+      {
+        "question": "متى ينزل راتب ams {{nextYear}}؟",
+        "answer": "تبقى قاعدة الدفع بأثر رجعي هي نفسها في {{nextYear}}، أي في الأيام الأولى من الشهر التالي، وتنشر AMS جدولاً جديداً لكل سنة بتواريخه الدقيقة. وينطبق على راتب ams في النمسا {{year}} وما بعده أن الموعد يتحدد من الجدول الرسمي لا من يوم ثابت."
+      },
+      {
+        "question": "هل تدفع AMS أيضاً مساعدة Sozialhilfe؟",
+        "answer": "لا، Sozialhilfe تدفعها الولاية أو مكتب الشؤون الاجتماعية في مدينتك، وليس AMS، ولها موعدها الخاص الذي تسأل عنه الجهة المحلية. هذه الصفحة تغطي فقط Arbeitslosengeld وNotstandshilfe."
+      }
+    ],
+    "intentCards": [
+      {
+        "icon": "📅",
+        "title": "جدول AMS الرسمي",
+        "description": "اطلع على جدول Auszahlungstermine لكل شهر، بنكاً وبريداً.",
+        "ctaText": "الموقع الرسمي",
+        "ctaHref": "https://www.ams.at/arbeitsuchende/arbeitslos-was-tun/auszahlungstermine",
+        "isAffiliate": false
+      },
+      {
+        "icon": "💶",
+        "title": "كيف يُحسب Arbeitslosengeld؟",
+        "description": "أساس المبلغ نحو 55% من صافي دخلك السابق، ويمكن أن يرتفع بالعلاوات.",
+        "ctaText": "أسئلة AMS الشائعة",
+        "ctaHref": "https://www.ams.at/arbeitsuchende/faq",
+        "isAffiliate": false
+      },
+      {
+        "icon": "🏛️",
+        "title": "Arbeitslosengeld على بوابة الحكومة",
+        "description": "شرح رسمي للشروط والتقديم على بوابة oesterreich.gv.at.",
+        "ctaText": "المصدر الرسمي",
+        "ctaHref": "https://www.oesterreich.gv.at/de/themen/steuern_und_finanzen/unterstuetzungen_beihilfen_und_foerderungen/unterstuetzungen_bzw_beihilfen_fuer_arbeitsuchende_sowie_arbeitgeber/1/1/Seite.3610010",
+        "isAffiliate": false
+      },
+      {
+        "icon": "🇩🇪",
+        "title": "بورغرغيلد في ألمانيا",
+        "description": "تقارن بنظام البطالة في ألمانيا؟ اطلع على موعد صرف Bürgergeld.",
+        "ctaText": "الصفحة الكاملة",
+        "ctaHref": "/holidays/buergergeld-germany",
+        "isAffiliate": false
+      }
+    ],
+    "engagementContent": [
+      {
+        "text": "AMS تدفع بأثر رجعي دائماً: إعانة يناير تصلك في أوائل فبراير.",
+        "type": "fact",
+        "subcategory": "قاعدة"
+      },
+      {
+        "text": "التحويل البنكي يصل أولاً، والحوالة البريدية بعده بيومين إلى أربعة أيام.",
+        "type": "fact",
+        "subcategory": "توضيح"
+      },
+      {
+        "text": "اطلب التحويل إلى حساب جاري حتى لا تخسر وقتاً مع البريد.",
+        "type": "tip",
+        "subcategory": "نصيحة"
+      },
+      {
+        "text": "Arbeitslosengeld وNotstandshilfe تُدفعان في الموعد الشهري نفسه.",
+        "type": "fact",
+        "subcategory": "معلومة"
+      }
+    ],
+    "seoMeta": {
+      "titleTag": "متى ينزل راتب AMS في النمسا {{year}}؟ | موعد الدفع - ميقاتنا",
+      "metaDescription": "متى ينزل راتب AMS في النمسا {{year}}؟ يصل إلى حسابك بين اليوم 3 و6 من الشهر التالي. اعرف الفرق بين البنك والبريد وسبب تغير التاريخ.",
+      "h1": "متى ينزل راتب AMS في النمسا {{year}}؟",
+      "canonicalPath": "/holidays/ams-payment-austria",
+      "ogTitle": "متى ينزل راتب AMS في النمسا {{year}}؟",
+      "ogDescription": "يصل راتب AMS في الأيام الأولى من الشهر التالي، بين اليوم 3 و6 تقريباً. اعرف موعد البنك والبريد.",
+      "ogImageAlt": "عداد موعد نزول راتب AMS في النمسا {{year}}",
+      "primaryKeyword": "متى ينزل راتب ams في النمسا {{year}}",
+      "secondaryKeywords": [
+        "موعد نزول راتب ams",
+        "راتب ams في النمسا {{year}}",
+        "متى ينزل راتب ams",
+        "كم باقي على راتب ams {{year}}",
+        "متى ينزل راتب ams {{nextYear}}",
+        "الفرق بين Arbeitslosengeld وNotstandshilfe",
+        "لماذا لم ينزل راتب ams"
+      ],
+      "longTailKeywords": [
+        "متى ينزل راتب ams في النمسا {{year}}",
+        "موعد نزول راتب ams في النمسا",
+        "كم باقي على راتب ams {{year}}",
+        "لماذا يتغير موعد نزول راتب ams",
+        "الفرق بين الدفع عبر البنك والبريد",
+        "لماذا لم ينزل راتب ams بعد",
+        "متى تنزل أول دفعة بعد التسجيل في AMS",
+        "هل يختلف موعد Arbeitslosengeld عن Notstandshilfe",
+        "متى ينزل راتب ams {{nextYear}}",
+        "هل تدفع AMS أيضاً مساعدة Sozialhilfe",
+        "جدول Auszahlungstermine AMS الرسمي",
+        "المتأخرات Nachzahlungen AMS"
+      ],
+      "datePublished": "2026-12-20T00:00:00.000Z",
+      "dateModified": "2026-12-20T00:00:00.000Z",
+      "inLanguage": "ar",
+      "eventCategory": "support"
+    },
+    "recurringYears": {
+      "contextParagraph": "تدفع AMS إعانات البطالة شهرياً بأثر رجعي، وتنشر كل سنة جدولاً رسمياً بتاريخ التحويل البنكي والحوالة البريدية لكل شهر.",
+      "sourceNote": "وفق جدول Auszahlungstermine المنشور على ams.at (Arbeitsmarktservice النمسا).",
+      "columns": [
+        "السنة",
+        "نطاق التحويل البنكي",
+        "ملاحظة"
+      ],
+      "highlightCurrentYear": true
+    },
+    "schemaData": {
+      "eventName": "موعد نزول راتب AMS في النمسا {{year}}",
+      "eventAlternateName": "موعد دفع Arbeitslosengeld النمسا",
+      "startDate": "{{year}}-01-04",
+      "endDate": "{{year}}-01-04",
+      "eventDescription": "تدفع AMS النمسا إعانة Arbeitslosengeld وNotstandshilfe شهرياً بأثر رجعي، ويصل التحويل البنكي عادة بين اليوم 3 و6 من الشهر التالي.",
+      "breadcrumbs": [
+        {
+          "name": "الرئيسية",
+          "path": "/"
+        },
+        {
+          "name": "المناسبات",
+          "path": "/holidays"
+        },
+        {
+          "name": "موعد نزول راتب AMS في النمسا",
+          "path": "/holidays/ams-payment-austria"
+        }
+      ],
+      "articleHeadline": "متى ينزل راتب AMS في النمسا {{year}}؟ — البنك والبريد وسبب التأخير"
+    },
+    "relatedSlugs": [
+      "buergergeld-germany",
+      "unemployment-grant-algeria",
+      "kindergeld-germany",
+      "national-day-austria",
+      "aman-social-tunisia",
+      "ars-france"
+    ],
+    "sources": [
+      {
+        "label": "AMS النمسا — جدول مواعيد الدفع الرسمي Auszahlungstermine",
+        "url": "https://www.ams.at/arbeitsuchende/arbeitslos-was-tun/auszahlungstermine"
+      },
+      {
+        "label": "AMS النمسا — الأسئلة الشائعة للباحثين عن عمل (حساب Arbeitslosengeld ودفع بأثر رجعي)",
+        "url": "https://www.ams.at/arbeitsuchende/faq"
+      },
+      {
+        "label": "بوابة oesterreich.gv.at — Arbeitslosengeld",
+        "url": "https://www.oesterreich.gv.at/de/themen/steuern_und_finanzen/unterstuetzungen_beihilfen_und_foerderungen/unterstuetzungen_bzw_beihilfen_fuer_arbeitsuchende_sowie_arbeitgeber/1/1/Seite.3610010"
+      }
+    ]
+  },
+  "countryOverrides": {},
+  "aliasSlugs": [],
+  "countryScope": "none",
+  "countryAliasTemplate": "{{slug}}-in-{{countrySlug}}",
+  "keywordTemplateSet": {
+    "base": [
+      "متى ينزل راتب ams في النمسا {{year}}",
+      "موعد نزول راتب ams",
+      "راتب ams في النمسا {{year}}",
+      "كم باقي على راتب ams {{year}}"
+    ],
+    "country": []
+  },
+  "publishStatus": "published",
+  "canonicalPath": "/holidays/ams-payment-austria",
+  "canonicalSource": "internal",
+  "sourceAuthority": "ams.at"
+}

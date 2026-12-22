@@ -1,19 +1,26 @@
 // src/app/countdown/page.jsx
+//
+// "أنشئ عداد تنازلي" — the indexable creator page (ranks #1 in Arabic for
+// "عداد تنازلي لمناسبة", Dec 2026). Rebuilt 2026-12-20:
+//   - creator first (templates → name → date → yearly → look/message → live preview)
+//   - "عداداتي" (saved on this device) right under it for returning visitors
+//   - crawlable template cards (عداد تنازلي للزواج / للامتحانات / للسفر …) that prefill the form
+//   - links to the site's own event countdowns for people who wanted Ramadan/Eid, not a custom one
+// Created countdowns open on /countdown/c/<code> (noindex, personalised link preview).
+//
+// Old shared links (/countdown?title=&date=) still work: they render the new
+// personal countdown here (noindexed via x-robots-tag in src/proxy.ts) and
+// share the new /countdown/c/ URL from then on.
+
 import Link from 'next/link';
 import { Suspense } from 'react';
-import {
-  CalendarClock,
-  Gift,
-  GraduationCap,
-  HeartHandshake,
-  HelpCircle,
-  Moon,
-  Plane,
-  Rocket,
-} from 'lucide-react';
+import { ArrowLeft, CalendarClock, Gift, Moon } from 'lucide-react';
 
-import CountdownTicker, { ShareBar } from '@/components/clocks/CountdownTicker';
 import CountdownCreatorForm from '@/components/countdown/CountdownCreatorForm.client';
+import MyCountdowns from '@/components/countdown/MyCountdowns.client';
+import PersonalCountdown from '@/components/countdown/PersonalCountdown.client';
+import CountdownShareActions from '@/components/countdown/CountdownShareActions.client';
+import { getTemplateIcon } from '@/components/countdown/template-icons';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SiteFaqAccordion } from '@/components/shared/SiteFaqAccordion';
 import { SiteRelatedCardGrid } from '@/components/shared/SiteRelatedCardGrid';
@@ -23,12 +30,14 @@ import AdInArticle from '@/components/ads/AdInArticle';
 import AdMultiplex from '@/components/ads/AdMultiplex';
 import { getSiteUrl } from '@/lib/site-config';
 import { buildFreeToolPageSchema } from '@/lib/seo/tool-schema';
-import { getTimeRemaining, formatGregorianAr } from '@/lib/holidays-engine';
-import { convertDate } from '@/lib/date-adapter';
 import { getCachedNowIso } from '@/lib/date-utils';
 import { sanitizeCountdownTitle } from '@/lib/countdown/resolve';
-import { logger, serializeError } from '@/lib/logger';
+import { encodeCountdownCode } from '@/lib/countdown/share-code';
+import { formatCountdownDates, resolveCountdownState } from '@/lib/countdown/occurrence';
+import { COUNTDOWN_TEMPLATES } from '@/lib/countdown/templates';
+import { ACTIVE_CANONICAL_HOLIDAY_SLUGS } from '@/lib/holidays/repository';
 import styles from '../date/DateRoutePage.module.css';
+import pageStyles from './CountdownPage.module.css';
 
 const BASE_URL = getSiteUrl();
 const PAGE_PATH = '/countdown';
@@ -44,72 +53,90 @@ const PAGE_KEYWORDS = [
   'عداد تنازلي للزواج',
   'عداد تنازلي للامتحان',
   'مشاركة عداد تنازلي',
+  'عداد تنازلي لعيد الميلاد',
+  'عداد تنازلي للسفر',
+  'عداد تنازلي للتخرج',
+  'عداد تنازلي واتساب',
+  'عداد أيام تصاعدي',
 ];
 
-const USE_CASES = [
-  { icon: HeartHandshake, title: 'زفاف أو خطوبة', body: 'شارك رابط العداد مع العائلة والأصدقاء ليتابعوا معك العد التنازلي حتى يوم الزفاف نفسه.' },
-  { icon: GraduationCap, title: 'امتحان أو تخرج', body: 'ثبّت موعد الامتحان أو حفل التخرج، وتابع الأيام والساعات المتبقية للاستعداد الجيد.' },
-  { icon: Rocket, title: 'إطلاق منتج أو مشروع', body: 'أنشئ عداداً علنياً لإطلاق منتجك، وشاركه على وسائل التواصل لبناء الترقب قبل الإطلاق.' },
-  { icon: Plane, title: 'سفر أو إجازة', body: 'عداد بسيط لموعد الرحلة أو بداية الإجازة، مع رابط جاهز لإرساله في مجموعة العائلة.' },
-  { icon: Gift, title: 'مناسبة شخصية', body: 'عيد ميلاد صديق، ذكرى سنوية، أو أي موعد يهمك — أدخل التاريخ واحصل على رابط فوري.' },
-  { icon: CalendarClock, title: 'موعد رسمي أو عمل', body: 'نهاية عقد، تجديد إقامة، أو موعد تسليم مشروع — عداد واضح يذكّرك بالوقت المتبقي بدقة.' },
+const FEATURES = [
+  { title: 'معاينة تُظهر الأيام الباقية في واتساب', body: 'من يستلم الرابط يرى اسم المناسبة وصورة بعدد الأيام الباقية قبل أن يفتحه.' },
+  { title: 'صورة جاهزة للحالة والستوري', body: 'حمّل صورة طولية بالعداد ولون مناسبتك، وانشرها في حالة واتساب أو ستوري إنستغرام.' },
+  { title: 'تكرار سنوي بالهجري أو الميلادي', body: 'عيد ميلادك أو ذكرى زواجك برابط واحد يبقى صالحاً كل سنة، ويتبع التاريخ الهجري إن أدخلته به.' },
+  { title: 'لا يتوقف عند الصفر', body: 'يوم المناسبة تظهر رسالتك مع احتفال صغير، ثم يحسب العداد الوقت الذي مضى عليها.' },
+  { title: 'عداداتك محفوظة عندك', body: 'كل عداد تنشئه يُحفظ في «عداداتي» على جهازك، فتعود إليه دون أن تبحث عن الرابط.' },
+  { title: 'ملء الشاشة وتذكير في التقويم', body: 'اعرض العداد كبيراً على التلفاز أو شاشة الحفل، وأضف الموعد إلى تقويمك مع تذكير قبل يوم وقبل ساعة.' },
 ];
+
+const EVENT_LINKS = [
+  { slug: 'ramadan', label: 'كم باقي على رمضان' },
+  { slug: 'eid-al-fitr', label: 'كم باقي على عيد الفطر' },
+  { slug: 'eid-al-adha', label: 'كم باقي على عيد الأضحى' },
+  { slug: 'hajj-season', label: 'كم باقي على الحج' },
+  { slug: 'new-year', label: 'كم باقي على رأس السنة' },
+  { slug: 'summer-vacation', label: 'كم باقي على الإجازة الصيفية' },
+  { slug: 'thanaweya-exams', label: 'كم باقي على امتحانات الثانوية العامة' },
+  { slug: 'final-exams-saudi', label: 'كم باقي على الاختبارات النهائية' },
+].filter((item) => ACTIVE_CANONICAL_HOLIDAY_SLUGS.includes(item.slug));
 
 const FAQ_ITEMS = [
   {
     question: 'كيف أنشئ عداداً تنازلياً لمناسبتي؟',
-    answer: 'اكتب اسم المناسبة، اختر التاريخ بالتقويم الميلادي أو الهجري، وحدد الوقت إن أردت، ثم اضغط «أنشئ العداد وشاركه». ستحصل فوراً على رابط عداد تنازلي حي جاهز للمشاركة.',
+    answer: 'اختر قالباً جاهزاً مثل الزفاف أو الامتحان أو اكتب اسم مناسبتك، ثم حدّد التاريخ بالتقويم الميلادي أو الهجري، وأضف الوقت إن أردت، واضغط «أنشئ العداد الآن». يفتح لك العداد فوراً في صفحة خاصة برابط جاهز للمشاركة.',
   },
   {
     question: 'هل يدعم العداد التنازلي التاريخ الهجري؟',
-    answer: 'نعم. يمكنك إدخال تاريخ المناسبة بالتقويم الهجري مباشرة، وسيحوّله العداد تلقائياً إلى الموعد الميلادي المطابق باستخدام نفس محرك تقويم أم القرى المستخدم في باقي أدوات الموقع.',
+    answer: 'نعم. أدخل تاريخ المناسبة بالتقويم الهجري مباشرة، ويحوّله العداد تلقائياً إلى الموعد الميلادي المطابق بتقويم أم القرى، وهو نفس محرك التقويم المستخدم في باقي أدوات الموقع.',
   },
   {
     question: 'هل يحتاج إنشاء العداد التنازلي إلى تسجيل حساب؟',
-    answer: 'لا. الأداة مجانية بالكامل ولا تحتاج بريداً إلكترونياً أو حساباً أو تسجيل دخول. تنشئ العداد وتحصل على رابط قابل للمشاركة فوراً.',
+    answer: 'لا. الأداة مجانية بالكامل ولا تطلب بريداً إلكترونياً أو حساباً. بيانات العداد محفوظة في الرابط نفسه، ونسخة منه في «عداداتي» على جهازك فقط.',
   },
   {
-    question: 'هل يرى كل من يفتح الرابط نفس الوقت المتبقي بالضبط؟',
-    answer: 'نعم. العداد يحسب الوقت حتى لحظة زمنية حقيقية واحدة، فكل من يفتح رابط المناسبة — بغض النظر عن بلده أو توقيته المحلي — يرى العد التنازلي حتى نفس اللحظة الفعلية للمناسبة.',
+    question: 'كيف أشارك العداد التنازلي في واتساب؟',
+    answer: 'بعد إنشاء العداد اضغط «مشاركة العداد» لتفتح قائمة المشاركة في جوالك، أو اختر واتساب مباشرة. تظهر في المحادثة معاينة فيها اسم المناسبة وصورة بعدد الأيام الباقية. وتستطيع أيضاً تحميل صورة طولية للعداد ونشرها في حالة واتساب.',
   },
   {
-    question: 'كم باقي على مناسبتي بالضبط؟',
-    answer: 'بعد إنشاء العداد يظهر الوقت المتبقي حياً بالأيام والساعات والدقائق والثواني، ويتحدّث كل ثانية دون الحاجة لإعادة تحميل الصفحة.',
+    question: 'هل يمكن أن يتكرر العداد كل سنة لعيد الميلاد أو ذكرى الزواج؟',
+    answer: 'نعم. فعّل خيار «يتكرر كل سنة» عند الإنشاء، فينتقل العداد بعد يوم المناسبة تلقائياً إلى موعد السنة التالية. وإذا أدخلت التاريخ بالهجري يتبع العداد اليوم الهجري نفسه كل سنة، أي أنه يتقدم نحو 11 يوماً في التقويم الميلادي.',
   },
   {
-    question: 'هل يمكن مشاركة العداد التنازلي عبر واتساب؟',
-    answer: 'نعم، بعد إنشاء العداد تظهر أزرار مشاركة مباشرة عبر واتساب وتيليغرام وX وفيسبوك، إضافة إلى نسخ الرابط أو إضافة الموعد إلى تقويم جوجل أو تقويم آبل مباشرة.',
-  },
-  {
-    question: 'هل يبقى رابط العداد التنازلي يعمل بعد إغلاق الصفحة؟',
-    answer: 'نعم، الرابط الذي تحصل عليه ثابت ويعمل في أي وقت لاحق طالما احتفظت به أو شاركته، ولا حاجة لإعادة إنشاء العداد من جديد لعرضه مرة أخرى.',
+    question: 'هل يرى كل من يفتح الرابط نفس الوقت المتبقي؟',
+    answer: 'نعم. العداد يحسب الوقت حتى لحظة زمنية واحدة بتوقيتك أنت، فكل من يفتح الرابط من أي بلد يرى العد حتى نفس اللحظة الفعلية للمناسبة.',
   },
   {
     question: 'ماذا يحدث عندما يحين موعد المناسبة؟',
-    answer: 'عند وصول اللحظة المحددة يتوقف العداد عند الصفر ويظهر تنبيه أن المناسبة حانت الآن، بدلاً من عرض أرقام سالبة أو مضللة.',
+    answer: 'تظهر الرسالة التي كتبتها، مثل «ألف مبروك»، مع احتفال صغير طوال ذلك اليوم. بعده يبدأ العداد بحساب الوقت الذي مضى على المناسبة، وإذا كان سنوياً ينتقل إلى موعد السنة القادمة.',
+  },
+  {
+    question: 'أين أجد العدادات التي أنشأتها سابقاً؟',
+    answer: 'في قسم «عداداتي» في هذه الصفحة. يُحفظ فيه كل عداد تنشئه أو تحفظه على نفس الجهاز والمتصفح. إذا انتقلت إلى جهاز آخر فافتح رابط العداد واضغط «احفظه في عداداتي».',
+  },
+  {
+    question: 'هل يمكن تعديل العداد بعد مشاركته؟',
+    answer: 'الرابط المشارَك ثابت ولا يتغير. لتعديل الاسم أو التاريخ أو اللون افتح العداد واضغط «عدّل نسخة منه»، فتنشئ رابطاً جديداً بالتعديلات، ثم شاركه بدل القديم.',
   },
 ];
 
-function parseSharedCountdown(rawTitle, rawDate) {
+function parseLegacySharedCountdown(rawTitle, rawDate) {
   const title = sanitizeCountdownTitle(rawTitle);
   if (!title || !rawDate) return null;
-
-  const targetDate = new Date(String(rawDate));
-  if (Number.isNaN(targetDate.getTime())) return null;
-
-  return { title, targetDate };
+  const targetMs = new Date(String(rawDate)).getTime();
+  if (Number.isNaN(targetMs)) return null;
+  // Old links carried no timezone; UTC+3 (Saudi/Gulf/Iraq/Jordan) is by far
+  // the most common creator frame on this page.
+  return { title, targetMs, tzOffset: -180, template: '', theme: '', message: '', yearly: false, hijriYearly: false, createdMs: 0 };
 }
 
 const METADATA_TITLE = 'أنشئ عداد تنازلي لأي مناسبة مجاناً | ميقاتنا';
 const METADATA_DESCRIPTION = 'أنشئ عداداً تنازلياً مجانياً لأي مناسبة بالتاريخ الهجري أو الميلادي، واحصل فوراً على رابط جاهز لمشاركته عبر واتساب وتيليغرام.';
+const OG_IMAGE = `${BASE_URL}/api/og/countdown`;
 
 // Static metadata only — deliberately does NOT read searchParams. A page whose
 // generateMetadata depends on a dynamic API can't produce a static shell under
-// cacheComponents (the whole route, including the static H1/FAQ/ads, would be
-// forced dynamic — this is what caused the prerender failure). The noindex
-// treatment for shared-countdown URLs (?title=&date=) is applied via the
-// `x-robots-tag` response header in src/proxy.ts instead, the same pattern
-// already used for /fahras's ?q=/?tab= variants.
+// cacheComponents. noindex for legacy ?title=&date= links is applied through
+// the x-robots-tag header in src/proxy.ts.
 export const metadata = {
   title: METADATA_TITLE,
   description: METADATA_DESCRIPTION,
@@ -120,6 +147,14 @@ export const metadata = {
     description: METADATA_DESCRIPTION,
     url: `${BASE_URL}${PAGE_PATH}`,
     locale: 'ar_SA',
+    type: 'website',
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: 'أنشئ عداداً تنازلياً لأي مناسبة' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: METADATA_TITLE,
+    description: METADATA_DESCRIPTION,
+    images: [OG_IMAGE],
   },
 };
 
@@ -142,7 +177,7 @@ const TOOL_SCHEMA = buildFreeToolPageSchema({
   siteUrl: BASE_URL,
   path: PAGE_PATH,
   name: 'أنشئ عداد تنازلي لأي مناسبة',
-  description: 'أداة مجانية لإنشاء عداد تنازلي حي لأي مناسبة بالتاريخ الهجري أو الميلادي، مع رابط جاهز للمشاركة عبر واتساب وتيليغرام.',
+  description: 'أداة مجانية لإنشاء عداد تنازلي حي لأي مناسبة بالتاريخ الهجري أو الميلادي، مع رابط ومعاينة جاهزة لواتساب، وصورة للستوري، وتكرار سنوي.',
   about: ['عداد تنازلي', 'مناسبات', 'التقويم الهجري', 'مشاركة رابط'],
   keywords: PAGE_KEYWORDS,
 });
@@ -158,61 +193,29 @@ const FAQ_SCHEMA = {
   })),
 };
 
-// The ONLY part of this page that reads searchParams — isolated behind
-// Suspense so the rest of the page (H1, FAQ, ads, JSON-LD) stays a fully
-// static shell instead of the whole route being forced dynamic.
-async function SharedCountdownSection({ searchParams }) {
+// The ONLY part of this page that reads searchParams (legacy shared links) —
+// isolated behind Suspense so the rest stays a static shell.
+async function LegacySharedCountdownSection({ searchParams }) {
   const params = await searchParams;
-  const shared = parseSharedCountdown(params?.title, params?.date);
-  if (!shared) return null;
+  const payload = parseLegacySharedCountdown(params?.title, params?.date);
+  if (!payload) return null;
 
   const nowIso = await getCachedNowIso();
   const nowMs = new Date(nowIso).getTime();
-  const remaining = getTimeRemaining(shared.targetDate, nowMs);
-  const gregStr = formatGregorianAr(shared.targetDate);
-
-  let hijriStr = '';
-  try {
-    const isoDateOnly = shared.targetDate.toISOString().slice(0, 10);
-    const hijriResult = convertDate({ date: isoDateOnly, toCalendar: 'hijri' });
-    hijriStr = `${hijriResult.formatted.ar}هـ`;
-  } catch (error) {
-    logger.warn('countdown-share-hijri-conversion-failed', { error: serializeError(error) });
-  }
-
-  const targetIso = shared.targetDate.toISOString();
-  const eventDate = hijriStr ? `${gregStr}، ${hijriStr}` : gregStr;
-  const shareUrl = `${BASE_URL}${PAGE_PATH}?${new URLSearchParams({ title: shared.title, date: targetIso }).toString()}`;
+  const state = resolveCountdownState(payload, nowMs);
+  const initialDates = { ...formatCountdownDates(state.targetMs, payload.tzOffset), targetMs: state.targetMs };
+  const code = encodeCountdownCode(payload);
 
   return (
-    <section
-      className={`container mx-auto px-4 ${styles.sectionBand}`}
-      aria-labelledby="shared-countdown-heading"
-    >
-      <div className={styles.sectionPanel}>
-        <h2 id="shared-countdown-heading" className={styles.sectionTitle} style={{ textAlign: 'center' }}>
-          {shared.title}
-        </h2>
-        <div style={{ marginTop: 'var(--space-4)' }}>
-          <CountdownTicker
-            targetISO={targetIso}
-            initialRemaining={remaining}
-            eventName={shared.title}
-            eventDate={eventDate}
-            dateAr={gregStr}
-            dateHijri={hijriStr}
-            isDark
-          />
-        </div>
-        <div style={{ marginTop: 'var(--space-5)' }}>
-          <ShareBar
-            url={shareUrl}
-            eventName={shared.title}
-            days={remaining.days}
-            dateStr={gregStr}
-            eventISODate={remaining.total > 0 ? targetIso : null}
-          />
-        </div>
+    <section className={`container mx-auto px-4 ${styles.sectionBand} ${pageStyles.narrow}`} aria-label="العداد المشارك">
+      <div className={pageStyles.sharedStack}>
+        <PersonalCountdown payload={payload} initialNowMs={nowMs} initialDates={initialDates} headingLevel="h2" />
+        <CountdownShareActions
+          payload={payload}
+          code={code}
+          shareUrl={`${BASE_URL}/countdown/c/${code}`}
+          showCalendar={state.phase !== 'since'}
+        />
       </div>
     </section>
   );
@@ -237,81 +240,114 @@ export default function CountdownPage({ searchParams }) {
                   أنشئ عداد تنازلي لأي مناسبة
                 </h1>
                 <p className={styles.heroLead}>
-                  اكتب اسم المناسبة واختر تاريخها بالميلادي أو الهجري، واحصل فوراً على عداد حي ورابط
-                  جاهز لمشاركته — بلا تسجيل وبلا حساب.
+                  اكتب اسم مناسبتك واختر تاريخها بالميلادي أو الهجري، واحصل فوراً على عداد حي ورابط يظهر في
+                  واتساب باسم المناسبة والأيام الباقية — مجاناً وبلا تسجيل.
                 </p>
               </div>
             </div>
           </section>
 
           <Suspense fallback={null}>
-            <SharedCountdownSection searchParams={searchParams} />
+            <LegacySharedCountdownSection searchParams={searchParams} />
           </Suspense>
 
           <section
-            className={`container mx-auto px-4 ${styles.sectionBand}`}
-            aria-label="أداة إنشاء العداد التنازلي"
+            id="countdown-create"
+            className={`container mx-auto px-4 ${styles.sectionBand} ${pageStyles.anchorTarget}`}
+            aria-labelledby="countdown-create-heading"
           >
             <div className={styles.sectionPanel}>
-              <div className={styles.sectionHead}>
-                <h2 className={styles.sectionTitle}>أنشئ عداداً تنازلياً</h2>
-                <p className={styles.sectionCopy}>لأي مناسبة أخرى، استخدم النموذج أدناه لإنشاء عداد منفصل بنفس الطريقة.</p>
-              </div>
-              <Suspense fallback={<p style={{ color: 'var(--text-muted)', fontSize: 'var(--text-sm)' }}>جارٍ تجهيز الأداة…</p>}>
-                <CountdownCreatorForm />
-              </Suspense>
+              {/* Compact H2: the hero H1 already says what this is; the panel heading
+                  only labels the tool for screen-reader/heading navigation. */}
+              <h2 id="countdown-create-heading" className={pageStyles.panelHeading}>أنشئ عدادك في دقيقة</h2>
+              <CountdownCreatorForm />
             </div>
           </section>
 
-          <section className={`container mx-auto px-4 ${styles.sectionBand}`} aria-labelledby="countdown-use-cases-heading">
-              <div className={styles.sectionHead}>
-                <h2 id="countdown-use-cases-heading" className={styles.sectionTitle}>
-                  لأي مناسبة تحتاج عداداً تنازلياً؟
-                </h2>
-                <p className={styles.sectionCopy}>
-                  الأداة عامة وتصلح لأي تاريخ تنتظره — هذه أكثر الاستخدامات شيوعاً.
-                </p>
-              </div>
-              <div className={styles.infoGrid}>
-                {USE_CASES.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <article key={item.title} className={styles.infoCard}>
-                      <span className={styles.cardIcon} aria-hidden="true">
-                        <Icon size={16} strokeWidth={1.75} />
+          <div className={`container mx-auto px-4 ${pageStyles.narrow} ${pageStyles.anchorTarget}`}>
+            <MyCountdowns />
+          </div>
+
+          <section className={`container mx-auto px-4 ${styles.sectionBand}`} aria-labelledby="countdown-templates-heading">
+            <div className={styles.sectionHead}>
+              <h2 id="countdown-templates-heading" className={pageStyles.sectionHeading}>
+                قوالب جاهزة: عداد تنازلي للزواج والامتحانات والسفر وأعياد الميلاد
+              </h2>
+              <p className={styles.sectionCopy}>
+                اضغط على القالب الذي يناسبك، فيُملأ الاسم واللون ورسالة يوم المناسبة تلقائياً، ثم أضف التاريخ.
+              </p>
+            </div>
+            <ul className={pageStyles.templateGrid}>
+              {COUNTDOWN_TEMPLATES.map((tpl) => {
+                const Icon = getTemplateIcon(tpl.key);
+                return (
+                  <li key={tpl.key}>
+                    <Link href={`/countdown?tpl=${tpl.key}#countdown-create`} className={pageStyles.templateCard}>
+                      <span className={pageStyles.templateIcon} data-tone={tpl.theme} aria-hidden="true">
+                        <Icon size={18} strokeWidth={1.9} />
                       </span>
-                      <h3 className={styles.cardTitle}>{item.title}</h3>
-                      <p className={styles.cardBody}>{item.body}</p>
-                    </article>
-                  );
-                })}
-              </div>
+                      <h3 className={pageStyles.templateTitle}>{tpl.heading}</h3>
+                      <p className={pageStyles.templateBody}>{tpl.body}</p>
+                      <span className={pageStyles.templateCta}>
+                        ابدأ بهذا القالب
+                        <ArrowLeft size={14} aria-hidden="true" />
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </section>
 
-          {/* Plain text — a heading and two short paragraphs don't earn a card
-              (DESIGN.md Law 4). */}
+          {/* Plain list, not cards — six short facts don't earn six boxes (DESIGN.md Law 4). */}
+          <section className={`container mx-auto px-4 ${styles.sectionBand} max-w-3xl`} aria-labelledby="countdown-features-heading">
+            <h2 id="countdown-features-heading" className={pageStyles.sectionHeading}>ما الذي تحصل عليه مع عدادك؟</h2>
+            <ul className={pageStyles.featureList}>
+              {FEATURES.map((feature) => (
+                <li key={feature.title}>
+                  <strong>{feature.title}.</strong> {feature.body}
+                </li>
+              ))}
+            </ul>
+          </section>
+
           <section className={`container mx-auto px-4 ${styles.sectionBand} max-w-3xl`}>
-            <h2 className={styles.sectionTitle}>لماذا هذا العداد التنازلي مختلف؟</h2>
+            <h2 className={pageStyles.sectionHeading}>لماذا هذا العداد التنازلي مختلف؟</h2>
             <div className={styles.proseBody}>
               <p>
-                أغلب أدوات العد التنازلي العربية تكتفي بالتقويم الميلادي فقط. هنا يمكنك إدخال تاريخ
-                المناسبة بالتقويم الهجري مباشرة، وسيحوّله الموقع تلقائياً باستخدام نفس محرك تقويم أم
-                القرى المستخدم في صفحات التاريخ في الموقع — دون أي تحويل يدوي.
+                أغلب أدوات العد التنازلي تكتفي بالتقويم الميلادي. هنا تُدخل تاريخ مناسبتك بالهجري مباشرة،
+                ويحوّله الموقع بتقويم أم القرى، وهو نفس المحرك المستخدم في صفحات التاريخ. وإذا جعلت العداد
+                سنوياً يبقى على نفس اليوم الهجري كل عام، وهذا ما تحتاجه لعيد ميلاد أو ذكرى تحسبها بالهجري.
               </p>
               <p>
-                الرابط الذي تحصل عليه بعد إنشاء العداد يشير إلى نفس اللحظة الزمنية الحقيقية لكل من
-                يفتحه، أينما كان، مع أزرار مشاركة مباشرة عبر واتساب وتيليغرام، وخيار إضافة الموعد إلى
-                تقويم جوجل أو تقويم آبل بضغطة واحدة.
+                والأهم أن الرابط مصمم ليُرسل: من يستلمه في واتساب يرى اسم المناسبة والأيام الباقية في المعاينة
+                نفسها، وحين يفتحه يجد مناسبتك أولاً بلونها ورسالتها. أما أنت فتجد كل عداداتك في مكان واحد متى عدت.
               </p>
             </div>
           </section>
 
           <AdInArticle slotId="inarticle-countdown" />
 
+          {EVENT_LINKS.length ? (
+            <section className={`container mx-auto px-4 ${styles.sectionBand} max-w-3xl`} aria-labelledby="countdown-events-heading">
+              <h2 id="countdown-events-heading" className={pageStyles.sectionHeading}>تبحث عن موعد مناسبة عامة؟</h2>
+              <p className={pageStyles.eventsLead}>
+                لهذه المناسبات عدادات جاهزة يُحدَّث موعدها كل سنة، فلا تحتاج إلى إنشاء عداد خاص:
+              </p>
+              <ul className={pageStyles.eventLinks}>
+                {EVENT_LINKS.map((item) => (
+                  <li key={item.slug}>
+                    <Link href={`/holidays/${item.slug}`}>{item.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
           {/* Same FAQ pattern as /tools everywhere on the site (owner directive,
               2026-08-13) — SiteFaqAccordion, not a bespoke card-per-question grid. */}
           <section className={`container mx-auto px-4 ${styles.sectionBand} max-w-3xl`} aria-labelledby="countdown-faq-heading">
-            <h2 id="countdown-faq-heading" className={styles.sectionTitle}>
+            <h2 id="countdown-faq-heading" className={pageStyles.sectionHeading}>
               أسئلة قبل إنشاء عدادك التنازلي
             </h2>
             <SiteFaqAccordion items={FAQ_ITEMS.map((item) => ({ question: item.question, answer: item.answer }))} />

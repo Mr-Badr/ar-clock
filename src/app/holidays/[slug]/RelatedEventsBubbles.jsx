@@ -94,22 +94,18 @@ export default async function RelatedEventsBubbles({ relatedSlugs = [], currentS
           مناسبات ذات صلة
         </p>
 
-        {/* Horizontal scroll on mobile, wrap on desktop */}
+        {/* Wrapping grid: every related event is visible without sideways scrolling. */}
         <div
           style={{
-            display: 'flex',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(8.25rem, 1fr))',
             gap: 'var(--space-2)',
-            overflowX: 'auto',
-            scrollbarWidth: 'none',
-            WebkitOverflowScrolling: 'touch',
-            paddingBottom: 'var(--space-1)',
           }}
           role="list"
         >
           {bubbles.map(({ slug, name, days }) => {
             const colors = urgencyColor(days);
             const label = daysLabel(days);
-            const truncated = name.length > 22 ? `${name.slice(0, 20)}…` : name;
 
             return (
               <Link
@@ -126,9 +122,7 @@ export default async function RelatedEventsBubbles({ relatedSlugs = [], currentS
                   border: `1px solid ${colors.border}`,
                   borderRadius: 'var(--radius-lg)',
                   textDecoration: 'none',
-                  flexShrink: 0,
-                  minWidth: '9rem',
-                  maxWidth: '13rem',
+                  minWidth: 0,
                   transition: 'opacity 0.15s',
                 }}
                 title={name}
@@ -152,7 +146,7 @@ export default async function RelatedEventsBubbles({ relatedSlugs = [], currentS
                     lineHeight: 'var(--leading-snug)',
                   }}
                 >
-                  {truncated}
+                  {name}
                 </span>
               </Link>
             );

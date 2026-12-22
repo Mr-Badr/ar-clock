@@ -58,6 +58,8 @@ const ALLOWED_TEMPLATE_TOKENS = new Set([
   'formattedDate',
   'hijriDate',
   'dayName',
+  'dueMonth',
+  'dueDay',
 ]);
 const VALID_PUBLISH_STATUSES = new Set([
   'briefed',

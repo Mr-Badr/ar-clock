@@ -47,9 +47,11 @@ function getLocalDateForCity(date, timezone) {
  * @param {string} [opts.countryCode]  - ISO 3166-1 alpha-2 used to auto-detect method + madhab
  * @param {string} [opts.madhab]       - 'Shafi'|'Maliki'|'Hanbali' (default) | 'Hanafi' — affects only Asr time
  * @param {string} [opts.cacheKey]     - Optional stable key for the cache (e.g. city slug)
+ * @param {{fajrAngle:number, ishaAngle:number}} [opts.angles] - Explicit Fajr/Isha angles (e.g. 12° used by many French
+ *                                       mosques); wins over method and country defaults.
  * @returns {object|null} { fajr, sunrise, dhuhr, asr, maghrib, isha } as ISO strings, or null on error
  */
-export function calculatePrayerTimes({ lat, lon, timezone, date, method, countryCode, madhab, cacheKey }) {
+export function calculatePrayerTimes({ lat, lon, timezone, date, method, countryCode, madhab, cacheKey, angles }) {
   // Resolve calculation method
   const countryInfo    = countryCode ? getMethodByCountry(countryCode) : null;
   const selectedMethod = method || countryInfo?.name || 'MuslimWorldLeague';
@@ -64,7 +66,10 @@ export function calculatePrayerTimes({ lat, lon, timezone, date, method, country
 
   // Build cache key — includes madhab so Shafi/Hanafi results are stored separately
   const dateStr = date.toLocaleDateString('en-CA', { timeZone: effectiveTimeZone(timezone) }); // YYYY-MM-DD
-  const customKey = !method && countryInfo?.custom ? `::${countryInfo.custom.fajrAngle}/${countryInfo.custom.ishaAngle}/${JSON.stringify(countryInfo.custom.adjustments || {})}` : '';
+  const explicitAngles = angles && Number.isFinite(angles.fajrAngle) && Number.isFinite(angles.ishaAngle) ? angles : null;
+  const customKey = explicitAngles
+    ? `::angles:${explicitAngles.fajrAngle}/${explicitAngles.ishaAngle}`
+    : !method && countryInfo?.custom ? `::${countryInfo.custom.fajrAngle}/${countryInfo.custom.ishaAngle}/${JSON.stringify(countryInfo.custom.adjustments || {})}` : '';
   const key     = `${cacheKey || `${lat},${lon}`}::${dateStr}::${selectedMethod}${customKey}::${selectedMadhab}`;
 
   if (moduleCache.has(key)) {
@@ -77,7 +82,7 @@ export function calculatePrayerTimes({ lat, lon, timezone, date, method, country
 
     // Country-official angles/offsets with no Adhan preset (MA, DZ, TN, JO): only when the
     // caller did not force a method. Otherwise guard against an invalid method name.
-    const custom = !method ? countryInfo?.custom : null;
+    const custom = explicitAngles || (!method ? countryInfo?.custom : null);
     let params;
     if (custom) {
       params = CalculationMethod.Other();

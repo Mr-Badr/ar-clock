@@ -1,0 +1,105 @@
+{
+  "slug": "familienbeihilfe-austria",
+  "locale": "ar",
+  "capturedAt": "2026-12-20T00:00:00.000Z",
+  "primaryQueries": [
+    "متى ينزل راتب الأطفال في النمسا {{year}}",
+    "موعد صرف الفاميلين بايهيلفه {{year}}",
+    "كم باقي على راتب الأطفال في النمسا {{year}}",
+    "مساعدة الاطفال في النمسا كم تنزل",
+    "كم مبلغ الفاميلين بايهيلفه حسب عمر الطفل",
+    "لماذا تأخر راتب الأطفال في النمسا",
+    "ماذا لو صادف يوم 8 عطلة",
+    "هل ينزل الكيندر ابزتسبيتراغ مع الفاميلين بايهيلفه",
+    "كيف أقدم طلب الفاميلين بايهيلفه",
+    "الفرق بين الفاميلين بايهيلفه والكيندرغيلد",
+    "متى ينزل راتب الأطفال في النمسا {{nextYear}}"
+  ],
+  "competitors": [
+    {
+      "site": "bundeskanzleramt.gv.at",
+      "type": "official",
+      "url": "https://www.bundeskanzleramt.gv.at/familienportal/aktuell/auszahlungstermine-fuer-die-familienbeihilfe-im-jahr-2026.html",
+      "focus": ["القاعدة الرسمية: موعد أقصاه يوم 8 من كل شهر مع قائمة تواريخ السنة"],
+      "gaps": ["ألمانية فقط", "قائمة تواريخ بلا عداد تنازلي ولا شرح عملي للقارئ العربي"]
+    },
+    {
+      "site": "oesterreich.gv.at",
+      "type": "official",
+      "url": "https://www.oesterreich.gv.at/de/lebenslagen/Ich-bin-für-die-Erziehung-eines-Kindes-verantwortlich/Finanzielle-Unterstützung-mit-Kindern",
+      "focus": ["المبالغ الرسمية حسب عمر الطفل وشروط الاستحقاق"],
+      "gaps": ["ألمانية فقط", "لا يجمع الموعد مع المبلغ في إجابة مباشرة"]
+    },
+    {
+      "site": "handbookgermany.de",
+      "type": "competitor-ar",
+      "url": "https://handbookgermany.de/ar/child-benefit",
+      "focus": ["مرجع عربي موثوق لإعانة الأطفال لكنه يخص ألمانيا"],
+      "gaps": ["لا يغطي النمسا ولا موعد الصرف الشهري"]
+    },
+    {
+      "site": "arabic-forum-austria",
+      "type": "competitor-ar",
+      "url": "https://www.facebook.com/groups",
+      "focus": ["أسئلة متكررة في مجموعات الجالية العربية في النمسا عن تأخر المبلغ وموعده"],
+      "gaps": ["إجابات متضاربة بلا مصدر رسمي ولا قاعدة واضحة للعطل"]
+    },
+    {
+      "site": "help.gv.at",
+      "type": "competitor-en",
+      "url": "https://www.oesterreich.gv.at/en",
+      "focus": ["شرح إنجليزي رسمي لنظام الدعم الأسري"],
+      "gaps": ["لا موعد دقيق ولا عداد ولا نسخة عربية"]
+    }
+  ],
+  "coverageMatrix": [
+    { "keyword": "متى ينزل راتب الأطفال في النمسا {{year}}", "whyItMatters": "الاستعلام الأساسي المتكرر شهرياً لكل أسرة مستفيدة" },
+    { "keyword": "موعد صرف الفاميلين بايهيلفه {{year}}", "whyItMatters": "الاسم الذي يستخدمه العرب المقيمون بالنمسا مع النطق الألماني" },
+    { "keyword": "كم باقي على راتب الأطفال في النمسا {{year}}", "whyItMatters": "نية العداد التنازلي التي تخدمها صفحاتنا" },
+    { "keyword": "ماذا لو صادف يوم 8 عطلة أو نهاية أسبوع", "whyItMatters": "سؤال حقيقي عند ديسمبر وفبراير وغيرها" },
+    { "keyword": "كم مبلغ الفاميلين بايهيلفه حسب عمر الطفل", "whyItMatters": "نية مركبة تجمع الموعد بالمبلغ" },
+    { "keyword": "لماذا تأخر راتب الأطفال عن موعده", "whyItMatters": "قلق متكرر في مجموعات الجالية" },
+    { "keyword": "هل يصل الـKinderabsetzbetrag مع الفاميلين بايهيلفه", "whyItMatters": "التباس شائع بين المصطلحين" },
+    { "keyword": "الفرق بين الفاميلين بايهيلفه والكيندرغيلد", "whyItMatters": "كثيرون يقارنون النمسا بألمانيا" }
+  ],
+  "keywordGaps": [
+    "لا توجد صفحة عربية تشرح قاعدة 8 من الشهر الرسمية بمصدرها",
+    "لا يوجد عداد تنازلي حي يراعي العطل النمساوية",
+    "لا تشرح مصادر عربية أن العطلة تقدّم الدفع ولا تؤخره",
+    "لا يوجد شرح عربي لكتابة Familienbeihilfe بنطقها العربي (فاميلين بايهيلفه)",
+    "لا تجمع صفحة عربية الموعد والمبالغ حسب العمر في مكان واحد",
+    "لا توضح المصادر العربية أن الـKinderabsetzbetrag يصل مع التحويل نفسه",
+    "لا يوجد دليل عربي لخطوات التصرف عند تأخر الدفعة",
+    "لا توجد مقارنة عربية بين النمسا وألمانيا وفرنسا في صفحة واحدة"
+  ],
+  "unansweredQuestions": [
+    "لماذا تأخر راتب الأطفال هذا الشهر؟",
+    "هل يتغير الموعد إذا غيرت حسابي البنكي؟",
+    "كم يستغرق أول صرف بعد تقديم الطلب؟",
+    "هل يصل المبلغ قبل يوم 8 أم في يوم 8؟",
+    "هل تُصرف الفاميلين بايهيلفه عن أطفال يقيمون خارج النمسا؟",
+    "هل ينتقل المبلغ تلقائياً للفئة الأعلى عند بلوغ الطفل 3 أو 10 أو 19 سنة؟"
+  ],
+  "differentiationIdeas": [
+    "إجابة مباشرة في الجملة الأولى: موعد أقصاه يوم 8 من كل شهر",
+    "عداد تنازلي يراعي العطل الرسمية النمساوية ويعرض آخر يوم عمل قبل يوم 8",
+    "جمع الموعد والمبالغ حسب العمر وقصة الـKinderabsetzbetrag في صفحة واحدة",
+    "روابط رسمية مباشرة لكل خطوة (الجدول، المبالغ، الطلب)",
+    "مقارنة صريحة مع الكيندرغيلد الألماني والكاف الفرنسي لمن له صلة بأكثر من بلد"
+  ],
+  "factSources": [
+    {
+      "label": "بوابة الأسرة النمساوية — مواعيد الصرف",
+      "url": "https://www.bundeskanzleramt.gv.at/familienportal/aktuell/auszahlungstermine-fuer-die-familienbeihilfe-im-jahr-2026.html"
+    },
+    {
+      "label": "oesterreich.gv.at — الدعم المالي للأسر",
+      "url": "https://www.oesterreich.gv.at/de/lebenslagen/Ich-bin-für-die-Erziehung-eines-Kindes-verantwortlich/Finanzielle-Unterstützung-mit-Kindern"
+    },
+    {
+      "label": "بوابة الأسرة النمساوية — الطلب عبر FinanzOnline",
+      "url": "https://www.bundeskanzleramt.gv.at/agenda/familie/familienbeihilfe/basisinformation-zur-familienbeihilfe/antragstellung/antrag-auf-familienbeihilfe-finanzonline.html"
+    }
+  ],
+  "notes": "لم تُنشر قائمة التواريخ الشهرية الكاملة لأنها تتغير كل سنة؛ العداد يحسبها من القاعدة. لم يُذكر مبلغ Kinderabsetzbetrag لعدم التحقق منه. الأثر الرجعي حتى 5 سنوات تأكد من بوابتي الأسرة وoesterreich.gv.at. لم نتحقق من صفحة bmf.gv.at (404) فاستُبدلت بصفحة الطلب على بوابة الأسرة. إدخال المنافس الثاني (مجموعات الجالية) وصف عام غير مرتبط برابط صفحة محددة."
+}

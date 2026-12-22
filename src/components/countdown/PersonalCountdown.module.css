@@ -1,0 +1,548 @@
+/*
+ * Personal countdown card. Colors come from the theme's --cd-* variables
+ * (src/lib/countdown/themes.js) set inline on .card, so the card looks the
+ * same in the site's light and dark modes and matches its share image.
+ * Flat surfaces only — no gradients, no decorative border stripes.
+ * Sizes use container query units (cqi) so the 4-unit row fits a 320px phone.
+ */
+
+.card {
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  border-radius: var(--radius-xl, 1.25rem);
+  border: 1px solid color-mix(in srgb, var(--cd-fg) 14%, transparent);
+  background: var(--cd-bg);
+  color: var(--cd-fg);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.iconChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--cd-accent) 22%, var(--cd-bg));
+  color: var(--cd-accent);
+}
+
+.eyebrow {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--cd-muted);
+}
+
+.iconButton {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-full);
+  border: 1px solid color-mix(in srgb, var(--cd-fg) 18%, transparent);
+  background: transparent;
+  color: var(--cd-fg);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background var(--duration-base) var(--ease-default);
+}
+
+.iconButton:hover {
+  background: var(--cd-surface);
+}
+
+.iconButton:focus-visible {
+  outline: 2px solid var(--cd-accent);
+  outline-offset: 2px;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.6rem, 7cqi, 2.75rem);
+  font-weight: var(--font-extrabold, 800);
+  line-height: 1.3;
+  color: var(--cd-fg);
+  overflow-wrap: anywhere;
+}
+
+.dateLine {
+  margin: calc(var(--space-2) * -1) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
+  row-gap: 0.15rem;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--cd-muted);
+}
+
+.hijri {
+  flex-basis: 100%;
+}
+
+/* ── Live numbers ── */
+.digits {
+  container-type: inline-size; /* digit size below is measured against this row */
+  display: grid;
+  grid-template-columns: repeat(var(--cd-units, 4), minmax(0, 1fr));
+  gap: clamp(0.4rem, 2cqi, 1rem);
+  margin-block: var(--space-2);
+}
+
+.unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: clamp(0.6rem, 3cqi, 1.25rem) 0.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--cd-surface);
+  min-width: 0;
+}
+
+/* Digit size = the row's width shared by units × characters (a tabular digit
+   is ~0.6em wide, 0.68 leaves breathing room), so 2 units get huge numbers and "4,108" still fits. */
+.number {
+  --cd-fit: calc(84cqi / (var(--cd-units, 4) * var(--cd-chars, 2) * 0.68));
+  font-size: clamp(1.75rem, var(--cd-fit), 6rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--cd-fg);
+}
+
+/* Digit styles chosen by the creator */
+.card[data-style='plain'] .unit {
+  background: transparent;
+  padding-inline: 0;
+  border-radius: 0;
+}
+
+.card[data-style='plain'] .unit + .unit {
+  border-inline-start: 1px solid color-mix(in srgb, var(--cd-fg) 16%, transparent);
+}
+
+.card[data-style='accent'] .unit {
+  background: var(--cd-accent);
+}
+
+.card[data-style='accent'] .number,
+.card[data-style='accent'] .unitLabel {
+  color: var(--cd-on-accent);
+}
+
+.card[data-style='accent'] .unitLabel {
+  opacity: 0.85;
+}
+
+/* Centred layout */
+.card[data-align='center'] {
+  text-align: center;
+}
+
+.card[data-align='center'] .head,
+.card[data-align='center'] .dateLine {
+  justify-content: center;
+}
+
+.card[data-align='center'] .milestone {
+  align-self: center;
+}
+
+/* Compact card inside the creator form preview */
+.card[data-preview='true'] {
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+}
+
+.card[data-preview='true'] .title {
+  font-size: clamp(1.25rem, 7cqi, 1.75rem);
+}
+
+.card[data-preview='true'] .dateLine {
+  margin-top: calc(var(--space-1) * -1);
+  font-size: var(--text-xs);
+}
+
+.unitLabel {
+  font-size: clamp(0.75rem, 3cqi, 0.95rem);
+  font-weight: var(--font-semibold);
+  color: var(--cd-muted);
+}
+
+.sinceNote,
+.milestone {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+
+.sinceNote {
+  color: var(--cd-muted);
+}
+
+.milestone {
+  align-self: flex-start;
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-full);
+  background: var(--cd-accent);
+  color: var(--cd-on-accent);
+  font-weight: var(--font-bold);
+}
+
+/* ── Progress since creation ── */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.progressTrack {
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--cd-surface);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--cd-accent);
+  transform-origin: right center;
+  transition: transform 600ms var(--ease-out, ease-out);
+}
+
+.progressCaption {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--cd-muted);
+}
+
+/* ── Alternative units ── */
+.facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+@container (min-width: 36rem) {
+  .facts {
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  }
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--cd-surface);
+}
+
+.fact dt {
+  font-size: var(--text-xs);
+  color: var(--cd-muted);
+}
+
+.fact dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+  color: var(--cd-fg);
+}
+
+/* ── Celebration ── */
+.celebrate {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-2);
+  text-align: center;
+}
+
+.celebrateIcon {
+  color: var(--cd-accent);
+}
+
+.celebrateMessage {
+  margin: 0;
+  font-size: clamp(1.25rem, 6cqi, 2rem);
+  font-weight: var(--font-bold);
+  line-height: 1.5;
+  color: var(--cd-fg);
+}
+
+.celebrateNote {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--cd-muted);
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti span {
+  position: absolute;
+  top: -1rem;
+  inset-inline-start: var(--x, 50%); /* spread set per piece in the component */
+  width: 0.5rem;
+  height: 0.85rem;
+  border-radius: 2px;
+  background: var(--cd-accent);
+  opacity: 0.85;
+  animation: confettiFall calc(2.6s + (var(--i) * 0.13s)) linear calc(var(--i) * -0.21s) 3;
+}
+
+.confetti span:nth-child(3n) {
+  background: var(--cd-fg);
+}
+
+.confetti span:nth-child(4n) {
+  background: var(--cd-muted);
+  border-radius: 50%;
+  width: 0.55rem;
+  height: 0.55rem;
+}
+
+@keyframes confettiFall {
+  from {
+    transform: translateY(0) rotate(0deg);
+  }
+  to {
+    transform: translateY(var(--cd-fall, 32rem)) rotate(540deg);
+  }
+}
+
+/* ── Fullscreen / display mode ───────────────────────────────────────────
+   One calm screen for a phone on a shelf, a laptop or a TV:
+     top bar    icon · exit (fade out after 3 s idle, with the cursor)
+     centre     title, one-line date, the numbers
+     bottom     a thin progress line (if shown)
+   Numbers are sized by BOTH width (cqi — the card is the viewport) and
+   height (dvh), so a phone in landscape never clips them. Facts are left
+   out here on purpose: one message per screen. Insets respect the notch /
+   home indicator. 'css' mode (iPhone) pins the card with position: fixed. */
+.card[data-fullscreen='true'] {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100svh;
+  padding:
+    max(clamp(1rem, 3vmin, 2.5rem), env(safe-area-inset-top))
+    max(clamp(1rem, 4vmin, 3.5rem), env(safe-area-inset-right))
+    max(clamp(1rem, 3vmin, 2.5rem), env(safe-area-inset-bottom))
+    max(clamp(1rem, 4vmin, 3.5rem), env(safe-area-inset-left));
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.card[data-fullscreen='true'] .confetti {
+  --cd-fall: 105dvh;
+}
+
+.card[data-fullscreen='true']::backdrop {
+  background: var(--cd-bg);
+}
+
+.card[data-fullscreen='true'] .head {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  transition: opacity 300ms var(--ease-out, ease-out);
+}
+
+.card[data-fullscreen='true'] .head .iconChip {
+  width: clamp(2.25rem, 5vmin, 3rem);
+  height: clamp(2.25rem, 5vmin, 3rem);
+}
+
+.card[data-fullscreen='true'] .iconButton {
+  width: auto;
+  height: 3rem;
+  gap: 0.5rem;
+  padding: 0 1.1rem;
+  background: var(--cd-surface);
+  border-color: transparent;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+}
+
+.exitLabel {
+  line-height: 1;
+}
+
+/* Idle: only the countdown stays on screen. */
+.card[data-idle='true'] {
+  cursor: none;
+}
+
+.card[data-idle='true'] .head {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card[data-idle='true'] .head:has(:focus-visible) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.stage {
+  display: contents;
+}
+
+.card[data-fullscreen='true'] .stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 3dvh, 2.5rem);
+  min-height: 0;
+  padding-block: clamp(0.5rem, 2dvh, 1.5rem);
+}
+
+.card[data-fullscreen='true'] .title {
+  margin: 0;
+  max-width: min(100%, 60rem);
+  font-size: clamp(1.5rem, min(6cqi, 8dvh), 4.5rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.card[data-fullscreen='true'] .dateLine {
+  margin: 0;
+  justify-content: center;
+  column-gap: 0.6em;
+  font-size: clamp(0.95rem, min(2.2cqi, 3.2dvh), 1.6rem);
+}
+
+@container (min-width: 40rem) {
+  .card[data-fullscreen='true'] .hijri {
+    flex-basis: auto;
+  }
+}
+
+.card[data-fullscreen='true'] .hijriJoin {
+  display: none;
+}
+
+@container (min-width: 40rem) {
+.card[data-fullscreen='true'] .dateLine > .hijri:not(:first-child)::before {
+  content: '·';
+  margin-inline-end: 0.6em;
+}
+}
+
+.card[data-fullscreen='true'] .digits {
+  width: min(100%, 84rem);
+  margin: 0;
+  gap: clamp(0.5rem, 2cqi, 1.75rem);
+}
+
+.card[data-fullscreen='true'] .unit {
+  padding: clamp(0.75rem, min(3cqi, 4dvh), 2.25rem) 0.25rem;
+  border-radius: clamp(0.75rem, 2cqi, 1.75rem);
+  gap: clamp(0.35rem, 1.2dvh, 0.9rem);
+}
+
+.card[data-fullscreen='true'] .number {
+  font-size: clamp(2.25rem, min(var(--cd-fit), 30dvh), 20rem);
+}
+
+.card[data-style='plain'][data-fullscreen='true'] .unit {
+  border-radius: 0;
+}
+
+/* Portrait phone: 4 units as a 2×2 grid — about twice the digit size of one
+   cramped row, and it uses the tall screen instead of leaving it empty. */
+@media (orientation: portrait) and (max-width: 40rem) {
+  .card[data-fullscreen='true'] .digits[data-count='4'] {
+    --cd-units: 2 !important; /* beats the inline value set by the component */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card[data-fullscreen='true'] .digits[data-count='4'] .number {
+    font-size: clamp(2.25rem, min(var(--cd-fit), 16dvh), 20rem);
+  }
+
+  .card[data-style='plain'][data-fullscreen='true'] .digits[data-count='4'] .unit:nth-child(3) {
+    border-inline-start: 0;
+  }
+}
+
+.card[data-fullscreen='true'] .unitLabel {
+  font-size: clamp(0.85rem, min(2.2cqi, 2.8dvh), 1.6rem);
+}
+
+.card[data-fullscreen='true'] .facts {
+  display: none;
+}
+
+.card[data-fullscreen='true'] .milestone {
+  align-self: center;
+  font-size: clamp(0.9rem, min(2cqi, 2.6dvh), 1.25rem);
+}
+
+.card[data-fullscreen='true'] .sinceNote {
+  max-width: 40rem;
+  font-size: clamp(0.9rem, min(2cqi, 2.6dvh), 1.25rem);
+}
+
+.card[data-fullscreen='true'] .celebrateMessage {
+  font-size: clamp(1.5rem, min(5cqi, 7dvh), 3.5rem);
+}
+
+.card[data-fullscreen='true'] .progress {
+  width: min(100%, 48rem);
+  justify-self: center;
+}
+
+.card[data-fullscreen='true'] .progressCaption {
+  font-size: clamp(0.75rem, min(1.6cqi, 2.2dvh), 1rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+  .progressFill,
+  .iconButton,
+  .head {
+    transition: none !important;
+  }
+}

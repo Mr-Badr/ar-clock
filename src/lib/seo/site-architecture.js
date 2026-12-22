@@ -1,5 +1,9 @@
 import { getSiteUrl } from '@/lib/site-config';
 import { ALL_CALCULATOR_SEO_ROUTES } from '@/lib/seo/calculator-route-manifest';
+import { ABROAD_SEO_ROUTES } from '@/lib/abroad/routes';
+import { LEARN_SEO_ROUTES } from '@/lib/learn/routes';
+import { TESTS_SEO_ROUTES } from '@/lib/tests/routes';
+import { CARDS_SEO_ROUTES } from '@/lib/cards/routes';
 
 function normalizePath(path) {
   const value = String(path || '').trim();
@@ -62,6 +66,7 @@ export const ROOT_SITEMAP_ROUTES = Object.freeze(dedupeRoutes([
   { path: '/holidays/country/australia', priority: 0.86, changeFrequency: 'daily', websitePart: true },
   { path: '/holidays/country/belgium', priority: 0.86, changeFrequency: 'daily', websitePart: true },
   { path: '/holidays/country/italy', priority: 0.86, changeFrequency: 'daily', websitePart: true },
+  { path: '/holidays/country/austria', priority: 0.86, changeFrequency: 'daily', websitePart: true },
   { path: '/time-difference', priority: 0.9, changeFrequency: 'daily', websitePart: true },
   { path: '/time-difference/converter', priority: 0.87, changeFrequency: 'weekly', websitePart: true },
   { path: '/date', priority: 0.9, changeFrequency: 'daily', websitePart: true },
@@ -82,6 +87,11 @@ export const ROOT_SITEMAP_ROUTES = Object.freeze(dedupeRoutes([
   // sitemap like holidays/time-now/date/imsakiya — this is deliberate duplication across two
   // sitemap files (harmless; Google doesn't penalize overlapping sitemap entries), not a bug.
   ...ALL_CALCULATOR_SEO_ROUTES.map((route) => ({
+    ...route,
+    websitePart: route.websitePart ?? true,
+  })),
+  // Kit sections (2026-12-21): every live page of /abroad, /learn, /tests, /cards.
+  ...[...ABROAD_SEO_ROUTES, ...LEARN_SEO_ROUTES, ...TESTS_SEO_ROUTES, ...CARDS_SEO_ROUTES].map((route) => ({
     ...route,
     websitePart: route.websitePart ?? true,
   })),
@@ -167,6 +177,34 @@ const FEATURE_ROUTE_FAMILIES = Object.freeze([
     label: 'Tools',
     exactPaths: ['/tools'],
     prefixPaths: ['/tools/'],
+    crawlScope: 'full',
+  },
+  {
+    id: 'abroad',
+    label: 'Arabs abroad guides',
+    exactPaths: ['/abroad'],
+    prefixPaths: ['/abroad/'],
+    crawlScope: 'full',
+  },
+  {
+    id: 'learn',
+    label: 'Language basics',
+    exactPaths: ['/learn'],
+    prefixPaths: ['/learn/'],
+    crawlScope: 'full',
+  },
+  {
+    id: 'tests',
+    label: 'Personality tests',
+    exactPaths: ['/tests'],
+    prefixPaths: ['/tests/'],
+    crawlScope: 'full',
+  },
+  {
+    id: 'cards',
+    label: 'Greeting cards',
+    exactPaths: ['/cards'],
+    prefixPaths: ['/cards/'],
     crawlScope: 'full',
   },
   {

@@ -39,22 +39,42 @@ const AFFILIATE_LINKS = {
 // (self-serve signup: affiliate-program.amazon.sa / .amazon.ae, needs a local
 // bank account per marketplace) — nothing else needs to change in code, a
 // button appears automatically for any marketplace with a non-empty tag.
+// 2026-12-21 (owner): SA, UK and US approved. France also has a second tracking ID, miqatona09-21
+// (unused; free for a separate campaign). Empty = not approved yet, button hidden.
 const AMAZON_ASSOCIATE_TAGS = {
   fr: 'miqatona-21',
-  sa: '',
+  sa: 'miqatona0e-21',
+  uk: 'miqatona04-21',
   ae: '',
+  de: '',
+  nl: '',
+  se: '',
+  us: 'miqatona-20',
+  ca: '',
 };
 
 const AMAZON_MARKETPLACE_LABELS = {
   fr: 'Amazon.fr',
   sa: 'Amazon.sa',
+  uk: 'Amazon.co.uk',
   ae: 'Amazon.ae',
+  de: 'Amazon.de',
+  nl: 'Amazon.nl',
+  se: 'Amazon.se',
+  us: 'Amazon.com',
+  ca: 'Amazon.ca',
 };
 
 const AMAZON_MARKETPLACE_DOMAINS = {
   fr: 'amazon.fr',
   sa: 'amazon.sa',
+  uk: 'amazon.co.uk',
   ae: 'amazon.ae',
+  de: 'amazon.de',
+  nl: 'amazon.nl',
+  se: 'amazon.se',
+  us: 'amazon.com',
+  ca: 'amazon.ca',
 };
 
 function normalizeLink(value) {
@@ -79,7 +99,7 @@ function buildAmazonSearchLink(marketplace, query) {
  * marketplace with no tag yet (e.g. 'sa'/'ae' today) is silently skipped —
  * filling in its tag later makes its button appear with zero other changes.
  *
- * @param {{fr?: string, sa?: string, ae?: string}} queriesByMarketplace
+ * @param {Partial<Record<'fr'|'sa'|'uk'|'ae'|'de'|'nl'|'se'|'us'|'ca', string>>} queriesByMarketplace
  * @returns {{store: string, href: string}[]}
  */
 export function buildAmazonStoreOptions(queriesByMarketplace = {}) {

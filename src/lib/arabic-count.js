@@ -10,6 +10,7 @@ export const ARABIC_UNITS = {
   day: ['يوم', 'يومان', 'أيام', 'يوماً'],
   month: ['شهر', 'شهران', 'أشهر', 'شهراً'],
   year: ['سنة', 'سنتان', 'سنوات'],
+  holiday: ['عطلة', 'عطلتان', 'عطل'],
 };
 
 export function arabicUnitLabel(value, [singular, dual, plural, tamyiz = singular]) {
@@ -27,6 +28,18 @@ export function formatArabicCount(value, unit, format = (n) => String(n)) {
   // The dual noun already carries the number: "ساعتان", never "2 ساعتان".
   if (n === 2) return forms[1];
   return `${format(n)} ${arabicUnitLabel(n, forms)}`;
+}
+
+/**
+ * Same as formatArabicCount, for a count after a preposition or adverb that
+ * takes the genitive (بعد، قبل، خلال، بـ، في، منذ): only the dual changes,
+ * "بعد يومين" not "بعد يومان", "خلال ساعتين". 11+ tamyiz stays "بعد 15 يوماً".
+ */
+export function formatArabicCountGenitive(value, unit, format = (n) => String(n)) {
+  const forms = Array.isArray(unit) ? unit : ARABIC_UNITS[unit];
+  const n = Math.abs(Math.trunc(Number(value) || 0));
+  if (n === 2) return forms[1].replace(/ان$/, 'ين');
+  return formatArabicCount(value, unit, format);
 }
 
 /** "9 ساعات و58 دقيقة" from a minute total. */

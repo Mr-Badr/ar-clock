@@ -1,0 +1,153 @@
+{
+  "slug": "ams-payment-austria",
+  "locale": "ar",
+  "capturedAt": "2026-12-20T00:00:00.000Z",
+  "primaryQueries": [
+    "متى ينزل راتب ams في النمسا {{year}}",
+    "موعد نزول راتب ams",
+    "راتب ams في النمسا {{year}}",
+    "متى ينزل راتب ams",
+    "كم باقي على راتب ams {{year}}",
+    "لماذا لم ينزل راتب ams بعد",
+    "الفرق بين Arbeitslosengeld وNotstandshilfe",
+    "متى ينزل راتب ams {{nextYear}}",
+    "متى ينزل راتب البطالة في النمسا",
+    "موعد صرف Arbeitslosengeld من AMS"
+  ],
+  "competitors": [
+    {
+      "site": "ams.at",
+      "type": "official",
+      "url": "https://www.ams.at/arbeitsuchende/arbeitslos-was-tun/auszahlungstermine",
+      "focus": [
+        "الجدول الرسمي الوحيد لتواريخ البنك والبريد لكل شهر",
+        "شرح الدفع بأثر رجعي وحالات عدم استلام الحوالة"
+      ],
+      "gaps": [
+        "ألمانية فقط، بلا شرح للقارئ العربي",
+        "لا عداد تنازلي ولا إجابة مباشرة عن سبب اختلاف التاريخ"
+      ]
+    },
+    {
+      "site": "kosmo.at",
+      "type": "competitor-de",
+      "url": "https://www.kosmo.at/ams-geld-im-november-an-diesen-tagen-wird-es-ausbezahlt/",
+      "focus": [
+        "مقال شهري يعلن تواريخ الدفع للشهر الحالي"
+      ],
+      "gaps": [
+        "ألماني فقط ويتجدد كل شهر دون صفحة دائمة",
+        "لا شرح للفرق بين الإعانتين ولا لخطوات التأخير"
+      ]
+    },
+    {
+      "site": "oesterreich.gv.at",
+      "type": "official",
+      "url": "https://www.oesterreich.gv.at/de/themen/steuern_und_finanzen/unterstuetzungen_beihilfen_und_foerderungen/unterstuetzungen_bzw_beihilfen_fuer_arbeitsuchende_sowie_arbeitgeber/1/1/Seite.3610010",
+      "focus": [
+        "شرح رسمي لشروط Arbeitslosengeld والتقديم"
+      ],
+      "gaps": [
+        "لا يذكر موعد الدفع الشهري",
+        "ألمانية فقط"
+      ]
+    },
+    {
+      "site": "finanzinfo.at",
+      "type": "competitor-de",
+      "url": "https://finanzinfo.at/arbeitnehmer/arbeitslosengeld/",
+      "focus": [
+        "شرح الحساب والمدة والعلاوات بالتفصيل"
+      ],
+      "gaps": [
+        "لا يركز على موعد الدفع",
+        "لا نسخة عربية"
+      ]
+    },
+    {
+      "site": "arabisch-oesterreich-guides",
+      "type": "competitor-ar",
+      "url": "https://www.ams.at/arbeitsuchende/faq",
+      "focus": [
+        "غياب شبه كامل لصفحة عربية مخصصة لموعد نزول راتب AMS؛ المحتوى العربي متناثر في مجموعات فيسبوك"
+      ],
+      "gaps": [
+        "لا مصدر رسمي ولا عداد ولا تفصيل البنك مقابل البريد"
+      ]
+    }
+  ],
+  "coverageMatrix": [
+    {
+      "keyword": "متى ينزل راتب ams في النمسا {{year}}",
+      "whyItMatters": "الاستعلام الأساسي الذي يتكرر شهرياً لدى كل مستفيد"
+    },
+    {
+      "keyword": "كم باقي على راتب ams {{year}}",
+      "whyItMatters": "نية عداد مباشرة لا تخدمها أي صفحة عربية"
+    },
+    {
+      "keyword": "لماذا يتغير موعد نزول راتب ams",
+      "whyItMatters": "يشرح أن AMS تعمل بجدول سنوي لا بيوم ثابت"
+    },
+    {
+      "keyword": "الفرق بين الدفع عبر البنك والبريد",
+      "whyItMatters": "يغير الموعد الفعلي بيومين إلى أربعة أيام"
+    },
+    {
+      "keyword": "لماذا لم ينزل راتب ams بعد",
+      "whyItMatters": "قلق متكرر عند التأخر ويحتاج خطوات واضحة"
+    },
+    {
+      "keyword": "متى تنزل أول دفعة بعد التسجيل في AMS",
+      "whyItMatters": "سؤال القادمين الجدد بعد أول تسجيل"
+    },
+    {
+      "keyword": "الفرق بين Arbeitslosengeld وNotstandshilfe",
+      "whyItMatters": "التباس شائع بين الإعانتين رغم أن موعدهما واحد"
+    },
+    {
+      "keyword": "هل تدفع AMS أيضاً مساعدة Sozialhilfe",
+      "whyItMatters": "يمنع الخلط بين AMS والمكتب الاجتماعي المحلي"
+    }
+  ],
+  "keywordGaps": [
+    "لا توجد صفحة عربية دائمة تربط موعد الراتب بجدول AMS الرسمي",
+    "لا عداد تنازلي في أي مصدر عربي أو ألماني لهذا الموضوع",
+    "لا تشرح المصادر العربية أن الدفع دائماً بأثر رجعي عن الشهر الماضي",
+    "لا شرح عربي للفرق الزمني بين التحويل البنكي والحوالة البريدية",
+    "لا خطوات عربية واضحة عند عدم وصول الدفعة",
+    "لا توضيح عربي أن Arbeitslosengeld وNotstandshilfe بنفس الجدول",
+    "لا تفرّق صفحة عربية بين AMS وSozialhilfe من حيث الجهة الدافعة",
+    "لا تحذير عربي من مخاطر عدم استلام الحوالة البريدية وإيقاف الدفعات"
+  ],
+  "unansweredQuestions": [
+    "لماذا لم ينزل راتب ams هذا الشهر؟",
+    "هل موعد البنك يختلف عن موعد البريد؟",
+    "متى تنزل أول دفعة بعد التسجيل في AMS؟",
+    "هل تتغير الدفعة إذا غيرت حسابي البنكي؟",
+    "ماذا يحدث إذا لم أستلم الحوالة البريدية؟",
+    "هل Notstandshilfe تنزل في نفس يوم Arbeitslosengeld؟"
+  ],
+  "differentiationIdeas": [
+    "إجابة مباشرة في الجملة الأولى: بين اليوم 3 و6 من الشهر التالي",
+    "عداد تنازلي حي مبني على التاريخ الرسمي للتحويل البنكي",
+    "شرح البنك مقابل البريد بفارق الأيام",
+    "خطوات عملية عند التأخر بدل جملة عامة",
+    "توضيح الفرق بين AMS وSozialhilfe في سؤال واحد"
+  ],
+  "factSources": [
+    {
+      "label": "AMS النمسا — جدول مواعيد الدفع الرسمي",
+      "url": "https://www.ams.at/arbeitsuchende/arbeitslos-was-tun/auszahlungstermine"
+    },
+    {
+      "label": "AMS النمسا — الأسئلة الشائعة للباحثين عن عمل",
+      "url": "https://www.ams.at/arbeitsuchende/faq"
+    },
+    {
+      "label": "بوابة oesterreich.gv.at — Arbeitslosengeld",
+      "url": "https://www.oesterreich.gv.at/de/themen/steuern_und_finanzen/unterstuetzungen_beihilfen_und_foerderungen/unterstuetzungen_bzw_beihilfen_fuer_arbeitsuchende_sowie_arbeitgeber/1/1/Seite.3610010"
+    }
+  ],
+  "notes": "لم يُنشر جدول الأشهر حرفياً لأنه يتغير كل سنة؛ الصفحة تشرح النمط وتحيل لجدول AMS الرسمي، والعداد يستخدم knownDates من core. تواريخ البريد تقريبية (يومان إلى أربعة بعد البنك). نسبة 55% لـ Arbeitslosengeld ومدة 52 أسبوعاً لـ Notstandshilfe من الأسئلة الشائعة الرسمية على ams.at؛ لم تُذكر نسبة Notstandshilfe ولا مبالغ. صفحة oesterreich.gv.at وصلنا إلى رابطها عبر نتائج البحث ولم نفتحها مباشرة. Sozialhilfe خارج النطاق."
+}
