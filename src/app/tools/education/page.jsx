@@ -32,7 +32,15 @@ const TYPE_GROUPS = [
     code: 'calendar',
     name: 'التقويم الدراسي',
     note: '',
-    slugs: ['saudi-school-calendar'],
+    slugs: [
+      'saudi-school-calendar',
+      'university-calendar',
+      'university-calendar-kau',
+      'university-calendar-uqu',
+      'university-calendar-imamu',
+      'university-calendar-ksu',
+      'university-calendar-kfupm',
+    ],
   },
   {
     code: 'student-tools',

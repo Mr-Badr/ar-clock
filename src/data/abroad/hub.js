@@ -7,13 +7,19 @@ export const hub = {
   path: '/abroad',
   title: 'دليل المغتربين العرب في أوروبا: إيطاليا وألمانيا وأكثر',
   description:
-    'أدلة عملية بالعربية للعمل والعيش في أوروبا: عقود عمل إيطاليا ومواعيدها، امتحان السواقة النظري في ألمانيا، والمزيد. من مصادر رسمية وبلغة بسيطة.',
+    'أدلة عملية بالعربية للعمل والدراسة والعيش في الخارج: تقويم المنح الدراسية، عقود عمل إيطاليا، امتحان السواقة في ألمانيا. من مصادر رسمية وبلغة بسيطة.',
   kicker: 'المغتربون',
   h1: 'دليل المغتربين العرب',
-  lead: 'إجابات واضحة عن أسئلتك العملية في أوروبا، كل سؤال في صفحة، وكل معلومة من مصدر رسمي.',
-  updated: '2026-12-21',
+  lead: 'إجابات واضحة عن أسئلتك العملية في الخارج: العمل والدراسة والمنح، كل سؤال في صفحة، ومن مصدر رسمي.',
+  updated: '2026-12-22',
   crumbs: [],
   featured: [
+    {
+      href: '/abroad/scholarships',
+      title: 'تقويم المنح الدراسية',
+      description: 'أي منحة ممولة بالكامل مفتوحة الآن، وأيها تفتح قريباً.',
+      cta: 'افتح التقويم',
+    },
     {
       href: '/abroad/italy/work-contracts',
       title: 'عقود عمل إيطاليا',
@@ -26,6 +32,32 @@ export const hub = {
     },
   ],
   groups: [
+    {
+      id: 'scholarships',
+      title: 'المنح الدراسية',
+      href: '/abroad/scholarships',
+      hrefLabel: 'تقويم المنح كاملاً',
+      items: [
+        {
+          status: 'live',
+          href: '/abroad/scholarships',
+          title: 'تقويم المنح الدراسية 2027',
+          description: 'حالة كل منحة الآن: مفتوحة أو تفتح قريباً أو مغلقة.',
+        },
+        {
+          status: 'live',
+          href: '/abroad/hungary/stipendium-hungaricum',
+          title: 'منحة المجر Stipendium Hungaricum 2027/2028',
+          description: 'آخر موعد 15 يناير 2027، والدول العربية المشمولة.',
+        },
+        {
+          status: 'live',
+          href: '/abroad/turkey/turkiye-burslari-scholarship',
+          title: 'المنحة التركية 2027 (Türkiye Bursları)',
+          description: 'الشروط والراتب الشهري والموعد المتوقع.',
+        },
+      ],
+    },
     {
       id: 'germany',
       country: 'germany',

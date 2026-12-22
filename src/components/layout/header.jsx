@@ -57,7 +57,8 @@ export const NAV_LINKS = [
     panelDescription: "أدلة عملية للمغتربين، ودروس لغات بنطق عربي، وبطاقات تهنئة، واختبارات",
     sublinks: [
       { href: "/abroad", label: "دليل المغتربين",   icon: "AirplaneTilt", description: "عقود العمل والامتحانات في أوروبا خطوة بخطوة" },
-      { href: "/learn",  label: "تعلّم اللغات",      icon: "Translate",    description: "الألمانية والفرنسية مع النطق بالعربي" },
+      { href: "/abroad/scholarships", label: "المنح الدراسية", icon: "GraduationCap", description: "المنح الممولة المفتوحة الآن ومواعيدها الرسمية" },
+      { href: "/learn",  label: "تعلّم اللغات",      icon: "Translate",    description: "الإنجليزية والفرنسية والألمانية بنطق عربي" },
       { href: "/cards",  label: "بطاقات التهنئة",    icon: "Gift",         description: "صمّم بطاقة عيد أو مناسبة وأرسلها" },
       { href: "/tests",  label: "اختبار الشخصية",    icon: "Brain",        description: "السمات الخمس الكبرى مع نتيجة فورية" },
     ],

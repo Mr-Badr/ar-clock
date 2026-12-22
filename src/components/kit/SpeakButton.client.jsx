@@ -15,12 +15,18 @@ function subscribeVoices(callback) {
   return () => window.speechSynthesis.removeEventListener?.('voiceschanged', callback);
 }
 
+// `lang` may be a base language ('en') or a full tag ('en-GB'): a full tag prefers that exact
+// voice and falls back to any voice of the same language.
 function findVoice(lang) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
-  const prefix = (LANG_TAGS[lang] || lang || '').toLowerCase();
-  if (!prefix) return null;
+  const tag = String(lang || '').toLowerCase().replace('_', '-');
+  const base = (LANG_TAGS[tag.split('-')[0]] || tag.split('-')[0] || '').toLowerCase();
+  if (!base) return null;
   const voices = window.speechSynthesis.getVoices() || [];
-  return voices.find((voice) => voice.lang?.toLowerCase().startsWith(prefix)) || null;
+  const norm = (voice) => voice.lang?.toLowerCase().replace('_', '-') || '';
+  return (tag.includes('-') && voices.find((voice) => norm(voice) === tag))
+    || voices.find((voice) => norm(voice).startsWith(base))
+    || null;
 }
 
 /** Small speech button for one word. Hidden when the browser has no voice for `lang`. */

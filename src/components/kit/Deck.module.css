@@ -721,3 +721,14 @@
     transition: none;
   }
 }
+
+/* Very short terms (letters "A a", numerals) get a big glyph instead of the fitted size. */
+.term[data-short='true'] {
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+/* Full-width phrase tiles: keep text clear of the speak button in the corner. */
+.tilesWide .front {
+  padding-inline: 2.75rem;
+}

@@ -74,7 +74,7 @@ export default function NextDateLive({ dates, localZones = [], title = 'المو
     : [];
 
   return (
-    <div className={styles.live}>
+    <div className={styles.live} data-upcoming="true">
       {head}
       <p className={styles.liveName}>{next.entry.label}</p>
       {parts ? (

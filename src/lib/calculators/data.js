@@ -1,4 +1,5 @@
 import { FUEL_PRICE_ROUTE_ENTRIES } from '@/lib/calculators/fuel-prices-registry';
+import { UNIVERSITY_CALENDAR_ROUTE_ENTRIES } from '@/lib/calculators/university-calendar';
 import {
   DE_MIN_WAGE,
   DE_MINIJOB_LIMIT,
@@ -2785,6 +2786,9 @@ const _CALCULATOR_ROUTES_RAW = [
       'التقويم الدراسي',
     ],
   },
+  // Saudi university calendars 1448 (hub + one page per university), generated from the
+  // official-source data in university-calendar.js.
+  ...UNIVERSITY_CALENDAR_ROUTE_ENTRIES,
   {
     slug: 'saudi-pay-dates',
     href: '/tools/gulf-finance/saudi-pay-dates',
@@ -4944,6 +4948,7 @@ export const CALCULATOR_HUBS = [
       'gpa-to-percent',
       'weighted-grade',
       'saudi-school-calendar',
+      'university-calendar',
     ],
   },
   {

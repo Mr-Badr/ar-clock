@@ -221,3 +221,30 @@ test('hub links only to built pages; planned items carry no href', () => {
   assert.ok(hub.faq.length >= 4);
   assert.ok(hub.description.length >= 90 && hub.description.length <= 175);
 });
+
+test('alphabet pages: 26 letter tiles A–Z with name, sound and an example', () => {
+  for (const language of ['english', 'french']) {
+    const page: any = getLearnPage(language, 'alphabet');
+    assert.ok(page, language);
+    const deck = page.sections[0].blocks[0];
+    assert.equal(deck.type, 'deck');
+    assert.equal(deck.lang, language === 'english' ? 'en' : 'fr');
+    assert.equal(deck.items.length, 26, language);
+    deck.items.forEach((item: any, index: number) => {
+      const upper = String.fromCharCode(65 + index);
+      assert.equal(item.word, `${upper} ${upper.toLowerCase()}`, `${language} letter ${index}`);
+      assert.ok(item.meaning && item.say.startsWith('صوته: '), `${language} ${upper}`);
+      assert.ok(item.example && item.exampleMeaning && item.chip, `${language} ${upper} example`);
+    });
+    // every tile names the letter in Arabic script only
+    for (const item of deck.items) assert.ok(!/[A-Za-z]/.test(item.meaning), `${language} ${item.word} name`);
+  }
+  assert.ok(LEARN_PAGES.some((p: any) => p.language === 'english'));
+});
+
+test('alphabet pages: vowel counts match the dictionaries (EN 5, FR 6 with y)', () => {
+  const count = (language: string) =>
+    getLearnPage(language, 'alphabet')!.sections[0].blocks[0].items.filter((i: any) => i.chip === 'حرف متحرك').length;
+  assert.equal(count('english'), 5);
+  assert.equal(count('french'), 6);
+});

@@ -20,7 +20,7 @@ export function NextDateCard({ dates, localZones = [], title, zoneLabel }) {
   return (
     <div className={styles.nextDate}>
       <NextDateLive dates={sorted} localZones={localZones} title={title} />
-      <ul className={styles.allDates} aria-label="كل المواعيد">
+      <ul className={styles.allDates} aria-label="كل المواعيد" data-single={sorted.length === 1 ? 'true' : undefined}>
         {sorted.map((item) => (
           <li key={`${item.iso}-${item.label}`}>
             <strong>{item.label}</strong>

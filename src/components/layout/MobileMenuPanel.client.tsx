@@ -12,7 +12,7 @@ import {
   Calendar, CalendarDots,
   ArrowsLeftRight,
   Globe,
-  AirplaneTilt, Translate, Gift, Brain,
+  AirplaneTilt, Translate, Gift, Brain, GraduationCap,
 } from "@phosphor-icons/react";
 import {
   Accordion,
@@ -43,7 +43,7 @@ function getPhosphorIcon(name: string | undefined): ElementType | null {
 
   const iconMap: Record<string, ElementType> = {
     Moon, Sun, ArrowsCounterClockwise, Calendar, CalendarDots,
-    ArrowsLeftRight, Globe, AirplaneTilt, Translate, Gift, Brain,
+    ArrowsLeftRight, Globe, AirplaneTilt, Translate, Gift, Brain, GraduationCap,
   };
 
   return iconMap[name] ?? null;
@@ -130,6 +130,10 @@ export default function MobileMenuPanel({
               const sublinkHrefs = link.sublinks.map((sublink) => sublink.href);
               const warm = link.href ? [link.href, ...sublinkHrefs] : sublinkHrefs;
               const groupActive = isGroupActive(link);
+              // Only the closest match lights up (/abroad/scholarships, not also /abroad).
+              const bestHref = link.sublinks
+                .filter((sublink) => isActive(sublink.href))
+                .sort((x, y) => y.href.length - x.href.length)[0]?.href;
               return (
                 <Accordion type="single" collapsible className="w-full">
                   <AccordionItem value={link.href ?? link.id ?? link.label} className="border-none">
@@ -147,7 +151,7 @@ export default function MobileMenuPanel({
                     <AccordionContent className="header-mobile-sublist">
                       {link.sublinks.map((sublink) => {
                         const SubIcon = getPhosphorIcon(sublink.icon);
-                        const active = link.href ? pathname === sublink.href : isActive(sublink.href);
+                        const active = link.href ? pathname === sublink.href : sublink.href === bestHref;
                         return (
                           <Link
                             key={sublink.href}

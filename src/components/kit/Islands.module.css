@@ -675,3 +675,10 @@
   70% { scale: 1.08; opacity: 1; }
   100% { scale: 1; opacity: 1; }
 }
+
+/* One date only: once the live card shows it with its countdown, the static line below would
+   repeat it. It stays in the HTML (the server text Google reads) and shows again if the date
+   has passed or before the live card loads. */
+.nextDate:has(.live[data-upcoming='true']) .allDates[data-single='true'] {
+  display: none;
+}

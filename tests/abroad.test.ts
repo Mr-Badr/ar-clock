@@ -9,6 +9,7 @@ import {
   ABROAD_HUB,
   ABROAD_PAGES,
   ABROAD_SEO_ROUTES,
+  ABROAD_STANDALONE_PAGES,
   getAbroadCountry,
   getAbroadPage,
   getLiveHub,
@@ -16,6 +17,8 @@ import {
   listAbroadParams,
   listPlannedAbroadTopics,
 } from '../src/lib/abroad/routes.js';
+import { SCHOLARSHIP_PROGRAMS } from '../src/data/abroad/scholarship-programs.js';
+import { getScholarshipStatus } from '../src/lib/abroad/scholarships.js';
 
 // Visual block types announced for the kit (2026-12-21) that may land in the registry after the
 // data files. Data may use them; the diagnostic below lists any the registry does not have yet.
@@ -28,7 +31,7 @@ type AnyRecord = Record<string, any>;
 const iconSource = readFileSync(new URL('../src/components/kit/kit-icons.js', import.meta.url), 'utf8');
 const iconBlock = iconSource.slice(iconSource.indexOf('KIT_ICONS = Object.freeze({'), iconSource.indexOf('});', iconSource.indexOf('KIT_ICONS')));
 const KIT_ICON_NAMES = new Set([...iconBlock.matchAll(/^\s+([a-z]+):/gm)].map((m) => m[1]));
-const pages = ABROAD_PAGES as AnyRecord[];
+const pages = [...ABROAD_PAGES, ...ABROAD_STANDALONE_PAGES] as AnyRecord[];
 const hubs = [ABROAD_HUB, ...ABROAD_COUNTRIES] as AnyRecord[];
 
 const len = (s: unknown) => (typeof s === 'string' ? [...s].length : 0);
@@ -121,7 +124,18 @@ test('routes match data paths; helpers resolve live pages only', () => {
   const routePaths = ABROAD_SEO_ROUTES.map((r: AnyRecord) => r.path);
   assert.deepEqual(
     [...routePaths].sort(),
-    ['/abroad', '/abroad/germany', '/abroad/germany/driving-theory-exam', '/abroad/italy', '/abroad/italy/work-contracts'].sort(),
+    [
+      '/abroad',
+      '/abroad/germany',
+      '/abroad/germany/driving-theory-exam',
+      '/abroad/hungary',
+      '/abroad/hungary/stipendium-hungaricum',
+      '/abroad/italy',
+      '/abroad/italy/work-contracts',
+      '/abroad/scholarships',
+      '/abroad/turkey',
+      '/abroad/turkey/turkiye-burslari-scholarship',
+    ].sort(),
   );
   for (const route of ABROAD_SEO_ROUTES as AnyRecord[]) {
     assert.ok(route.priority > 0 && route.priority <= 1);
@@ -163,6 +177,71 @@ test('hubs: planned topics never render as links; live links point to real pages
   }
   for (const item of ABROAD_HUB.featured as AnyRecord[]) assert.ok(livePaths.has(item.href), item.href);
   assert.ok(listPlannedAbroadTopics().length > 0);
+});
+
+const at = (iso: string) => Date.parse(iso);
+const program = (id: string) => SCHOLARSHIP_PROGRAMS.find((p: AnyRecord) => p.id === id) as AnyRecord;
+
+test('scholarships: status is computed from dated data (open / soon / expected / closed)', () => {
+  const sh = program('stipendium-hungaricum');
+  assert.deepEqual(getScholarshipStatus(sh, at('2026-12-22T10:00:00Z')), {
+    state: 'open',
+    closesMs: at('2027-01-15T13:00:00Z'), // 14:00 in Budapest (CET)
+    daysLeft: 24,
+  });
+  assert.equal(getScholarshipStatus(sh, at('2027-01-15T12:59:00Z'))?.state, 'open');
+  assert.equal(getScholarshipStatus(sh, at('2027-01-15T13:00:00Z'))?.state, 'closed');
+  assert.equal(getScholarshipStatus(sh, at('2026-12-01T00:00:00Z'))?.state, 'soon');
+
+  const tb = program('turkiye-burslari');
+  assert.equal(tb.current, undefined, 'Türkiye 2027 is not announced: no confirmed window');
+  assert.equal(getScholarshipStatus(tb, at('2026-12-22T10:00:00Z'))?.state, 'expected');
+  assert.equal(getScholarshipStatus(tb, at('2026-10-01T10:00:00Z'))?.state, 'closed');
+
+  const chevening = program('chevening');
+  assert.equal(getScholarshipStatus(chevening, at('2026-09-01T10:00:00Z'))?.state, 'open');
+  assert.equal(getScholarshipStatus(chevening, at('2026-12-22T10:00:00Z'))?.state, 'closed');
+  assert.equal(getScholarshipStatus(program('gks-graduate'), at('2026-12-22T10:00:00Z'))?.state, 'expected');
+  assert.equal(getScholarshipStatus(sh, Number.NaN), null);
+});
+
+test('scholarships: every programme is dated, sourced, honest about "expected", and links resolve', () => {
+  const livePaths = new Set(pages.map((p) => p.path));
+  const verified = at('2026-12-22T00:00:00Z');
+  for (const p of SCHOLARSHIP_PROGRAMS as AnyRecord[]) {
+    assert.ok(p.current || p.next, `${p.id} has no window`);
+    assert.ok(p.sources.length > 0, p.id);
+    for (const source of p.sources) {
+      assert.match(source.url, /^https:\/\//, p.id);
+      assert.match(source.checked, /^\d{4}-\d{2}-\d{2}$/, `${p.id} source checked`);
+    }
+    assert.match(p.official, /^https:\/\//, p.id);
+    if (p.guide) assert.ok(livePaths.has(p.guide), `${p.id} guide ${p.guide}`);
+    if (p.next) assert.match(p.next.label, /متوقع/, `${p.id} next window must say "expected"`);
+    if (p.current) {
+      const closes = Date.parse(`${p.current.closes}T00:00:00Z`);
+      // A window already closed when we verified it must read as closed, never as upcoming.
+      if (closes < verified) assert.match(p.current.label, /أغلق/, `${p.id} past window label`);
+      assert.ok(p.current.label.includes(String(Number(p.current.closes.slice(8)))), `${p.id} label day`);
+    }
+  }
+  for (const page of pages) {
+    for (const section of page.sections) {
+      for (const block of section.blocks) {
+        if (block.type === 'island' && block.name === 'scholarshipStatus') {
+          assert.ok(program(block.props.id), `${page.path} unknown programme ${block.props.id}`);
+        }
+      }
+    }
+  }
+});
+
+test('Hungary: deadline 15 Jan 2027 14:00 Budapest = 15:00 Cairo', () => {
+  const page = getAbroadPage('hungary', 'stipendium-hungaricum') as AnyRecord;
+  const block = page.sections.flatMap((s: AnyRecord) => s.blocks).find((b: AnyRecord) => b.type === 'nextDate');
+  assert.deepEqual(block.dates.map((d: AnyRecord) => [d.iso, d.time, d.timeZone]), [['2027-01-15', '14:00', 'Europe/Budapest']]);
+  const cairo = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }).format(new Date('2027-01-15T13:00:00Z'));
+  assert.equal(cairo, '15:00');
 });
 
 test('diagnostic: announced block types used by data but not yet in the kit registry', (t) => {

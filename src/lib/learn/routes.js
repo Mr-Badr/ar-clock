@@ -2,6 +2,8 @@
  * /learn registry: which pages exist, how to find them, and what goes into the sitemap and
  * discovery surfaces. Pages are data files in src/data/learn (drawn by the kit's PageRenderer).
  */
+import { page as englishAlphabet } from '@/data/learn/english-alphabet';
+import { page as frenchAlphabet } from '@/data/learn/french-alphabet';
 import { page as frenchDaysOfTheWeek } from '@/data/learn/french-days-of-the-week';
 import { page as frenchMonths } from '@/data/learn/french-months';
 import { page as germanDaysOfTheWeek } from '@/data/learn/german-days-of-the-week';
@@ -10,14 +12,17 @@ import { page as germanNumbers } from '@/data/learn/german-numbers';
 export const LEARN_LANGUAGES = Object.freeze({
   german: { slug: 'german', name: 'الألمانية', lang: 'de' },
   french: { slug: 'french', name: 'الفرنسية', lang: 'fr' },
+  english: { slug: 'english', name: 'الإنجليزية', lang: 'en' },
 });
 
 /** Every published /learn page, in hub order. */
 export const LEARN_PAGES = Object.freeze([
   germanDaysOfTheWeek,
   germanNumbers,
+  frenchAlphabet,
   frenchDaysOfTheWeek,
   frenchMonths,
+  englishAlphabet,
 ]);
 
 const PAGE_BY_KEY = new Map(LEARN_PAGES.map((page) => [`${page.language}/${page.topic}`, page]));

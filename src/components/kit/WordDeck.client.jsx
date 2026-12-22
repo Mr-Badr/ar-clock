@@ -49,7 +49,7 @@ function Tile({ item, lang, speak }) {
     <li className={styles.tile} data-flipped={flipped ? 'true' : 'false'} data-badge={item.badge ? 'true' : 'false'}>
       <div className={`${styles.face} ${styles.front}`}>
         {item.badge ? <span className={styles.badge} aria-hidden="true">{item.badge}</span> : null}
-        <p className={styles.term} lang={lang} dir="ltr" style={{ '--len': Math.max(4, longestWord(item.word)) }}>{item.word}</p>
+        <p className={styles.term} lang={lang} dir="ltr" data-short={String(item.word).replace(/\s/g, '').length <= 3 ? 'true' : undefined} style={{ '--len': Math.max(4, longestWord(item.word)) }}>{item.word}</p>
         <p className={styles.meaning}>
           {item.badge ? <span className="sr-only">{item.badge}: </span> : null}
           {item.meaning}
@@ -79,7 +79,7 @@ function Tile({ item, lang, speak }) {
       ) : null}
       {speak ? (
         <span className={styles.speakSlot}>
-          <SpeakButton text={item.word} lang={lang} />
+          <SpeakButton text={item.speak || item.word} lang={lang} />
         </span>
       ) : null}
     </li>
@@ -160,7 +160,7 @@ function Flashcards({ list, lang, speak }) {
         </div>
         {speak ? (
           <span className={styles.cardSpeak}>
-            <SpeakButton text={item.word} lang={lang} />
+            <SpeakButton text={item.speak || item.word} lang={lang} />
           </span>
         ) : null}
       </div>

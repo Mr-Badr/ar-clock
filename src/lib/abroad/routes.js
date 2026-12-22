@@ -4,20 +4,30 @@
 import { hub } from '../../data/abroad/hub.js';
 import { country as germany } from '../../data/abroad/countries/germany.js';
 import { country as italy } from '../../data/abroad/countries/italy.js';
+import { country as turkey } from '../../data/abroad/countries/turkey.js';
+import { country as hungary } from '../../data/abroad/countries/hungary.js';
 import { page as germanyDrivingTheoryExam } from '../../data/abroad/germany-driving-theory-exam.js';
 import { page as italyWorkContracts } from '../../data/abroad/italy-work-contracts.js';
+import { page as turkiyeBurslari } from '../../data/abroad/turkiye-burslari-scholarship.js';
+import { page as stipendiumHungaricum } from '../../data/abroad/hungary-stipendium-hungaricum.js';
+import { page as scholarshipsHub } from '../../data/abroad/scholarships-hub.js';
 
 /** Live topic pages, keyed by "<country>/<topic>". */
 const PAGES = Object.freeze({
   'italy/work-contracts': italyWorkContracts,
   'germany/driving-theory-exam': germanyDrivingTheoryExam,
+  'turkey/turkiye-burslari-scholarship': turkiyeBurslari,
+  'hungary/stipendium-hungaricum': stipendiumHungaricum,
 });
 
-const COUNTRIES = Object.freeze({ italy, germany });
+const COUNTRIES = Object.freeze({ italy, germany, turkey, hungary });
 
 export const ABROAD_HUB = hub;
 export const ABROAD_PAGES = Object.freeze(Object.values(PAGES));
 export const ABROAD_COUNTRIES = Object.freeze(Object.values(COUNTRIES));
+/** Cross-country topic pages with their own static route (src/app/abroad/<slug>/page.jsx). */
+export const ABROAD_SCHOLARSHIPS_PAGE = scholarshipsHub;
+export const ABROAD_STANDALONE_PAGES = Object.freeze([scholarshipsHub]);
 
 /** getAbroadPage('italy', 'work-contracts') → page data, or null for anything not live. */
 export function getAbroadPage(country, topic) {
@@ -69,6 +79,7 @@ export function listPlannedAbroadTopics() {
 export const ABROAD_SEO_ROUTES = Object.freeze([
   { path: hub.path, priority: 0.8, changeFrequency: 'weekly' },
   ...ABROAD_COUNTRIES.map((c) => ({ path: c.path, priority: 0.75, changeFrequency: 'weekly' })),
+  ...ABROAD_STANDALONE_PAGES.map((p) => ({ path: p.path, priority: 0.8, changeFrequency: 'weekly' })),
   ...ABROAD_PAGES.map((p) => ({ path: p.path, priority: 0.8, changeFrequency: 'monthly' })),
 ]);
 
@@ -88,10 +99,33 @@ const DISCOVERY_QUERIES = Object.freeze({
     'Führerschein Theorieprüfung Arabisch',
     'استبدال رخصة القيادة في ألمانيا',
   ],
+  '/abroad/scholarships': [
+    'المنح الدراسية',
+    'منح دراسية',
+    'منح دراسية مجانية',
+    'منح ممولة بالكامل',
+    'منح ماجستير',
+    'مواعيد المنح الدراسية',
+  ],
+  '/abroad/turkey/turkiye-burslari-scholarship': [
+    'المنحة التركية',
+    'منحة تركيا',
+    'منح تركيا',
+    'Türkiye Bursları',
+    'شروط المنحة التركية',
+    'راتب المنحة التركية',
+  ],
+  '/abroad/hungary/stipendium-hungaricum': [
+    'منحة المجر',
+    'المنحة المجرية',
+    'Stipendium Hungaricum',
+    'شروط منحة المجر',
+    'منح المجر',
+  ],
 });
 
 export const ABROAD_DISCOVERY_ITEMS = Object.freeze(
-  ABROAD_PAGES.map((p) => ({
+  [...ABROAD_STANDALONE_PAGES, ...ABROAD_PAGES].map((p) => ({
     href: p.path,
     title: p.h1,
     description: p.description,
