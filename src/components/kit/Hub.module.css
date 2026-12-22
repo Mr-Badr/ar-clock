@@ -105,12 +105,11 @@
 .groups {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-14);
 }
 
 .group {
-  padding-block-start: var(--space-6);
-  border-block-start: 1px solid var(--border-subtle);
+  padding-block-start: 0;
 }
 
 /* Group heading row: title + count, and (when the group has its own hub) a quiet link to it. */

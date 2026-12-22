@@ -37,6 +37,7 @@ Leave a field blank if you haven't signed up yet. Delete a row only if you've de
 ## For the newborn-essentials-guide (`/blog/newborn-essentials-guide`, currently hidden)
 
 ### Amazon Associates — multi-marketplace, one button per marketplace (not OneLink redirect)
+**2026-12-22: owner re-confirmed these IDs** (FR miqatona-21 + miqatona09-21, UK miqatona04-21, US miqatona-20, SA miqatona0e-21).
 **2026-12-21 status:** live tags in `AMAZON_ASSOCIATE_TAGS` — FR `miqatona-21` (spare ID `miqatona09-21`),
 SA `miqatona0e-21`, UK `miqatona04-21`, US `miqatona-20`. Still empty (send the tag to switch them on, no
 other code change): **DE, NL, SE, CA, AE**. Used by the Mother's Day gift block

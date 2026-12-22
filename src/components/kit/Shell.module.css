@@ -474,7 +474,8 @@
   margin-block-end: var(--space-2);
   padding-block: var(--space-2);
   background: var(--bg-base);
-  border-block-end: 1px solid var(--border-subtle);
+  /* A soft fall-off shadow, not a hairline: separates the sticky bar from scrolling text. */
+  box-shadow: 0 10px 16px -14px color-mix(in srgb, var(--text-primary) 35%, transparent);
 }
 
 @media (max-width: 767px) {
@@ -598,15 +599,18 @@
 }
 
 /* ── Sections ────────────────────────────────────────────────── */
+/* Spacing rhythm (owner 2026-12-22: "more white space, no lines"): three clear tiers.
+   Between sections 80px phone / 112px desktop (2 × padding) > between blocks 24–32px >
+   paragraph spacing. Sections are separated by space only, never by a line. */
 .section {
   position: relative;
   scroll-margin-block-start: calc(var(--app-header-height) + 4.5rem);
-  padding-block: var(--space-8);
+  padding-block: var(--space-10);
 }
 
 @media (min-width: 768px) {
   .section {
-    padding-block: var(--space-10);
+    padding-block: var(--space-14);
   }
 }
 
@@ -657,7 +661,7 @@
 }
 
 .sectionTitle {
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--space-5);
   color: var(--text-primary);
   font-family: var(--font-heading);
   font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
@@ -701,7 +705,7 @@
 .sectionBody {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-8);
 }
 
 .nextTeaser {
@@ -821,8 +825,7 @@
 }
 
 .endBlock {
-  padding-block: var(--space-8);
-  border-block-start: 1px solid var(--border-subtle);
+  padding-block: var(--space-12);
 }
 
 .endTitle {
@@ -906,15 +909,20 @@
 }
 
 /* ── FAQ (native details: answers stay in server HTML) ───────── */
+/* Each question is its own soft card with space between: no hairlines (owner 2026-12-22). */
 .faqList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-start: 1px solid var(--border-subtle);
 }
 
 .faqItem {
-  border-block-end: 1px solid var(--border-subtle);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--bg-subtle);
 }
 
 .faqItem summary {
@@ -1142,23 +1150,35 @@
 .stat:nth-child(3n + 3) svg { color: var(--amber-text); }
 
 .sectionCompact {
-  padding-block: var(--space-6);
+  padding-block: var(--space-10);
+}
+
+@media (min-width: 768px) {
+  .sectionCompact {
+    padding-block: var(--space-14);
+  }
 }
 
 .sectionCompact .sectionTitle {
-  margin-block-end: var(--space-2);
+  margin-block-end: var(--space-3);
   font-size: clamp(1.3125rem, 1.15rem + 0.8vw, 1.625rem);
 }
 
 .sectionCompact .sectionIntro {
-  margin-block-end: var(--space-4);
+  margin-block-end: var(--space-6);
   color: var(--text-secondary);
   font-size: var(--text-base);
   line-height: 1.7;
 }
 
 .sectionCompact .sectionBody {
-  gap: var(--space-4);
+  gap: var(--space-6);
+}
+
+@media (min-width: 768px) {
+  .sectionCompact .sectionBody {
+    gap: var(--space-8);
+  }
 }
 
 /* Chip strip scroll hint (phones/tablets): the edge with more chips fades out. A mask, not a

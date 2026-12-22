@@ -188,18 +188,20 @@
   margin: 0;
 }
 
+/* Separate soft cards with space between, no hairlines (owner 2026-12-22). */
 .accordion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  overflow: hidden;
 }
 
-.accordion > li + li {
-  border-block-start: 1px solid var(--border-subtle);
+.accordion > li {
+  border-radius: var(--radius-lg);
+  background: var(--bg-subtle);
+  overflow: hidden;
 }
 
 .accItem summary {
@@ -359,8 +361,7 @@
 
 .bestFor {
   margin: auto 0 0;
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--border-subtle);
+  padding-block-start: var(--space-4);
   color: var(--text-primary);
   font-size: var(--text-sm);
   line-height: 1.7;

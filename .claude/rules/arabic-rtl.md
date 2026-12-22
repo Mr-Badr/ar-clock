@@ -26,6 +26,12 @@ Two patterns look "generated" on sight, no matter how they're colored — never 
   `border-inline-end: 3px solid var(--color)`) added to a card "for visual identity." A colored line
   slapped on a box is exactly as templated-looking as a gradient — it's not a real design decision.
 
+**White space, not lines (owner, 2026-12-22)** — never separate sections with lines (`border-top`/
+`border-bottom` dividers, `<hr>`, rule-lines between every block). Separate with generous space: the gap
+between sections is clearly larger than the gap between blocks, which is larger than paragraph spacing.
+A page reads as one calm product on mobile and desktop. Apply skill `ui-ux-pro-max:ui-ux-pro-max` with
+`impeccable` on every new page, and check the rhythm in 375/1440 screenshots before calling it done.
+
 **What to do instead** — carry color with actual visual weight, not a line:
 - **Icon chip**: small circular badge (`border-radius: var(--radius-full)`, ~2–2.25rem), tinted
   background (`var(--{color}-subtle)`), matching icon color (`var(--{color}-text)`) — the icon

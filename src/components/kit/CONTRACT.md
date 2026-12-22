@@ -153,3 +153,13 @@ large and readable. Alternate section surfaces for rhythm. Motion only under `pr
 Write TO the reader (أنت/لك), like a well-informed friend; short sentences; no filler openings; never mention
 "keywords", "research" or "search intent"; every number has a source in `sources` or the fact's `source`;
 mark uncertainty honestly ("تحقق من مركز الامتحان"). No em dashes in UI copy.
+
+## Spacing and separation (owner rule, 2026-12-22)
+
+- Sections are separated by **white space only**: never a line (`border-top/bottom`, `<hr>`) between
+  sections or between rows of a list. Lists (FAQ, sources, accordion, date lists) are soft tinted cards
+  (`--bg-subtle`, `--radius-lg`) with a 8–12px gap. Data tables keep their row lines.
+- Rhythm, three tiers: between sections 80px phone / 112px desktop (section padding `--space-10` /
+  `--space-14`) > between blocks 24–32px (`--space-6` / `--space-8`) > paragraph spacing.
+- Check every new page at 375 and 1440 in screenshots before calling it done; apply
+  `ui-ux-pro-max:ui-ux-pro-max` with `impeccable`.
